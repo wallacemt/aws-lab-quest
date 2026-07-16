@@ -5,10 +5,11 @@ import { callAI, AiNotConfiguredError } from "@/lib/ai";
 type GenerateBody = {
   simuladoName?: string;
   customPrompt?: string;
+  model?: string;
 };
 
 const POLLINATIONS_BASE = "https://gen.pollinations.ai/image";
-const POLLINATIONS_MODEL = "flux";
+const DEFAULT_POLLINATIONS_MODEL = "flux";
 const IMAGE_WIDTH = 512;
 const IMAGE_HEIGHT = 512;
 const MAX_FETCH_ATTEMPTS = 3;
@@ -42,14 +43,14 @@ async function generateImagePromptFromName(simuladoName: string): Promise<string
   return cleaned;
 }
 
-async function fetchPollinationsImage(prompt: string, seed: number): Promise<{ dataUrl: string }> {
+async function fetchPollinationsImage(prompt: string, seed: number, model: string): Promise<{ dataUrl: string }> {
   const apiKey = process.env.POLLINATIONS_API_KEY;
   if (!apiKey) {
     throw new Error("POLLINATIONS_API_KEY nao configurada.");
   }
 
   const encoded = encodeURIComponent(prompt);
-  const url = `${POLLINATIONS_BASE}/${encoded}?model=${POLLINATIONS_MODEL}&width=${IMAGE_WIDTH}&height=${IMAGE_HEIGHT}&seed=${seed}&key=${apiKey}`;
+  const url = `${POLLINATIONS_BASE}/${encoded}?model=${model}&width=${IMAGE_WIDTH}&height=${IMAGE_HEIGHT}&seed=${seed}&key=${apiKey}`;
 
   let lastError = "";
   for (let attempt = 1; attempt <= MAX_FETCH_ATTEMPTS; attempt += 1) {
@@ -77,6 +78,7 @@ export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => ({}))) as Partial<GenerateBody>;
   const simuladoName = body.simuladoName?.trim() ?? "";
   const customPrompt = body.customPrompt?.trim() ?? "";
+  const model = body.model?.trim() || DEFAULT_POLLINATIONS_MODEL;
 
   if (!simuladoName && !customPrompt) {
     return NextResponse.json(
@@ -91,7 +93,7 @@ export async function POST(request: NextRequest) {
       : await generateImagePromptFromName(simuladoName);
 
     const seed = Math.floor(Math.random() * 999_999);
-    const { dataUrl } = await fetchPollinationsImage(prompt, seed);
+    const { dataUrl } = await fetchPollinationsImage(prompt, seed, model);
 
     return NextResponse.json({ prompt, dataUrl, seed });
   } catch (err) {
