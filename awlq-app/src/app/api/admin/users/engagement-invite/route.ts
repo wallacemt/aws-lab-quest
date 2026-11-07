@@ -1,14 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAdminAudit } from "@/features/audit/server/with-admin-audit";
 import { requireAdmin } from "@/lib/admin-auth";
+import {
+  buildTemplateVariables,
+  ensureSystemTemplates,
+  renderTemplateWithVariables,
+} from "@/lib/admin-email-templates";
 import { devAuditLog } from "@/lib/dev-audit";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { renderDailyPraticeInviteTemplate } from "@/features/admin/email/templates";
 
+const TEMPLATE_CODE = "daily-practice-invite";
+
 type Body = {
   userIds?: string[];
 };
+
+async function resolveTemplate() {
+  let template = await prisma.adminEmailTemplate.findUnique({ where: { code: TEMPLATE_CODE } });
+  if (!template) {
+    await ensureSystemTemplates();
+    template = await prisma.adminEmailTemplate.findUnique({ where: { code: TEMPLATE_CODE } });
+  }
+  return template && template.active ? template : null;
+}
 
 export const POST = withAdminAudit("users/engagement-invite", async (request: NextRequest) => {
   const adminCheck = await requireAdmin(request);
@@ -37,15 +53,27 @@ export const POST = withAdminAudit("users/engagement-invite", async (request: Ne
     take: 500,
   });
 
+  const dbTemplate = await resolveTemplate();
+
   let sent = 0;
 
   for (const user of users) {
     try {
-      const content = renderDailyPraticeInviteTemplate({ name: user.name });
+      let subject: string;
+      let html: string;
+      if (dbTemplate) {
+        const variables = buildTemplateVariables({ name: user.name ?? "aluno" });
+        subject = renderTemplateWithVariables(dbTemplate.subject, variables);
+        html = renderTemplateWithVariables(dbTemplate.html, variables);
+      } else {
+        const content = renderDailyPraticeInviteTemplate({ name: user.name });
+        subject = content.subject;
+        html = content.html;
+      }
       await sendEmail({
         to: user.email,
-        subject: content.subject,
-        html: content.html,
+        subject,
+        html,
         from: process.env.RESEND_FROM_ENGAGEMENT_EMAIL,
       });
       sent += 1;
