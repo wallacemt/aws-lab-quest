@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { NextRequest } from "next/server";
 import { runInAdminContext, type McpPrincipal } from "@/lib/admin-request-context";
 import { redis } from "@/lib/redis";
 import { finalizeEvent, recordEvent, startPendingEvent } from "@/features/audit/server/audit-service";
@@ -81,7 +82,7 @@ export async function executeTool(tool: AdminToolDef, input: unknown, principal:
     headers.set("X-AWLQ-Request-Id", requestId);
     const appUrl = process.env.APP_URL;
     if (!appUrl) throw new Error("APP_URL não configurada");
-    const synthetic = new Request(`${appUrl.replace(/\/$/, "")}/api/admin/${path}${queryString}`, {
+    const synthetic = new NextRequest(`${appUrl.replace(/\/$/, "")}/api/admin/${path}${queryString}`, {
       method: tool.method, headers, ...(hasBody ? { body: JSON.stringify(body) } : {}),
     });
     const handler = await tool.handler();
