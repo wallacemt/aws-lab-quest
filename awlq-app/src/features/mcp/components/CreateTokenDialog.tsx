@@ -54,7 +54,7 @@ export function CreateTokenDialog({ open, onClose, onCreated }: CreateTokenDialo
       const payload: CreateTokenPayload = {
         name: name.trim(),
         expiresInDays,
-        scopes,
+        scopes: danger ? [...scopes, "danger"] : scopes,
       };
       const response = await createMcpToken(payload);
       onCreated(response);
