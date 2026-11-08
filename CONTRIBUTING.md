@@ -198,6 +198,12 @@ git rebase upstream/main   # prefira rebase para histórico limpo
 - Falhas silenciosas aceitáveis apenas para deduplicação (usageHash collision)
 - Logar progresso em jobs longos com `logger.info`
 
+### Rotas administrativas e MCP
+
+- Toda nova rota mutante em `/api/admin/*` deve usar `withAdminAudit` para registrar a ação na auditoria administrativa.
+- Toda tool nova em `src/features/mcp/server/catalog/*.ts` que retorna dados de usuário passa automaticamente por `maskPersonalData()` no `executor.ts`. Revise se os novos campos precisam ser adicionados a `ALWAYS_REDACTED_KEYS` em `pii-mask.ts`.
+- Tools com potencial de ação irreversível (como exclusões ou envio de email em massa) devem usar `tier: "danger"` no catálogo, nunca `write`.
+
 ---
 
 ## Pull Requests
