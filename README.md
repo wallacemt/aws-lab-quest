@@ -28,6 +28,7 @@
 - [Configuração local](#configuração-local)
 - [Variáveis de ambiente](#variáveis-de-ambiente)
 - [Autenticação e controle de acesso](#autenticação-e-controle-de-acesso)
+- [MCP e auditoria](#mcp-e-auditoria)
 - [Testes](#testes)
 - [Deploy com Docker](#deploy-com-docker)
 - [Estrutura do projeto](#estrutura-do-projeto)
@@ -262,6 +263,18 @@ A autenticação usa Better Auth 1.5 (email/senha), com configuração em `lib/a
 - Novos usuários entram como `accessStatus: pending`.
 - A aprovação acontece em `/admin/users` (ou via `SystemConfig.auto_approve_users`).
 - Rotas `api/admin/*` usam `requireAdmin(request)` e validam sessão **e** `role === "admin"`.
+
+---
+
+## MCP e auditoria
+
+O servidor MCP (`POST /api/mcp`) permite que agentes de IA operem recursos do painel administrativo por meio de tools, com permissões por escopo e registro de auditoria. Tokens são criados e gerenciados em `/admin/integracoes`, onde também é possível consultar o catálogo de tools disponíveis.
+
+Os tokens têm validade configurável (1, 7, 30 ou 90 dias) e escopos por domínio (`users`, `questions`, `ingestion`, `simulados`, `gamification`, `content`, `email`, `ops` e `metrics`), com permissões de leitura e escrita; `metrics` é somente leitura. Tools são classificadas como `read`, `write` ou `danger`. Ações irreversíveis exigem o escopo global `danger`, concedido explicitamente.
+
+Chamadas de tools que alteram dados são registradas em `/admin/logs`. O painel também registra ações mutantes feitas por administradores nas rotas admin. Os eventos de auditoria são retidos por 180 dias e expurgados automaticamente. Dados pessoais nas respostas e nos argumentos registrados são mascarados automaticamente: emails são parcialmente ofuscados, nomes são reduzidos a iniciais e IPs, telefones, CPFs e datas de nascimento são redigidos como `[redacted]`.
+
+A flag `mcp_enabled`, editável em `/admin/integracoes`, permite desabilitar globalmente o servidor sem remover os tokens. A ingestão de PDF por URL também é limitada pela allowlist de domínios `pdf_url_allowlist`.
 
 ---
 
