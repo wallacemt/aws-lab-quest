@@ -83,6 +83,8 @@ export type SimulatedExamSession = {
 
 export type SimuladoDraft = {
   sessionId: string;
+  packId: string | null;
+  packName: string | null;
   questions: StudyQuestion[];
   answers: Record<string, StudyAnswerValue | undefined>;
   currentIndex: number;

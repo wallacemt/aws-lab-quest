@@ -408,13 +408,15 @@ export function SimuladoScreen() {
     if (!inExamFlow || questions.length === 0 || !session) return;
     const draft: SimuladoDraft = {
       sessionId: session.id,
+      packId: currentPackId,
+      packName: currentPackName,
       questions,
       answers,
       currentIndex,
       markedForReview: Array.from(markedForReview),
     };
     safeLocalStorageSet(STORAGE_KEYS.simuladoDraft, draft);
-  }, [inExamFlow, questions, answers, currentIndex, markedForReview, session]);
+  }, [inExamFlow, questions, answers, currentIndex, markedForReview, session, currentPackId, currentPackName]);
 
   // Auto-pause when tab goes hidden (crash / browser close recovery)
   useEffect(() => {
@@ -1215,6 +1217,8 @@ export function SimuladoScreen() {
             timerLabel={timerLabel}
             onResume={() => {
               if (!resumeDraft) return;
+              setCurrentPackId(resumeDraft.packId);
+              setCurrentPackName(resumeDraft.packName);
               setQuestions(resumeDraft.questions);
               setAnswers(resumeDraft.answers as StudyAnswerMap);
               setCurrentIndex(resumeDraft.currentIndex);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { listAdminUsers } from "@/features/admin/services/admin-api";
 import { AdminUserEditModal } from "@/features/admin/components/AdminUserEditModal";
@@ -32,19 +32,23 @@ export function AdminUsersScreen() {
   const [autoApproveLoading, setAutoApproveLoading] = useState(false);
   const [editingUser, setEditingUser] = useState<AdminUserListItem | null>(null);
   const [guests, setGuests] = useState<{ guestSessionId: string; displayName: string; lastSeen: string }[]>([]);
+  const [guestsError, setGuestsError] = useState(false);
+  const requestSeqRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
     const loadGuests = async () => {
+      const localSeq = ++requestSeqRef.current;
       try {
         const response = await fetch("/api/admin/guests", { cache: "no-store", credentials: "include" });
-        if (!response.ok) return;
+        if (!response.ok) throw new Error("Failed to load guests");
         const payload = (await response.json()) as { guests?: typeof guests };
-        if (!cancelled) {
+        if (!cancelled && requestSeqRef.current === localSeq) {
           setGuests(payload.guests ?? []);
+          setGuestsError(false);
         }
       } catch {
-        // Guest tracking is best effort.
+        if (!cancelled && requestSeqRef.current === localSeq) setGuestsError(true);
       }
     };
     void loadGuests();
@@ -339,7 +343,7 @@ export function AdminUsersScreen() {
                     </td>
                   </tr>
                 ))}
-                {(!search && !role && !accessStatus && !active && !certificationCode) && guests.length > 0 && guests.map((guest) => (
+                {page === 1 && (!search && !role && !accessStatus && !active && !certificationCode) && guests.slice(0, 50).map((guest) => (
                   <tr key={`guest-${guest.guestSessionId}`} className="border-b border-dashed border-[#334155] bg-[#0f172a]/60 text-[#cbd5e1]">
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
@@ -363,8 +367,11 @@ export function AdminUsersScreen() {
                     <td className="px-3 py-2 text-xs text-[#64748b]">—</td>
                   </tr>
                 ))}
-                {!search && !role && !accessStatus && !active && !certificationCode && guests.length === 0 && (
-                  <tr><td colSpan={10} className="px-3 py-3 text-center text-xs text-[#64748b]">Nenhum convidado online.</td></tr>
+                {page === 1 && !search && !role && !accessStatus && !active && !certificationCode && guests.length > 50 && (
+                  <tr><td colSpan={10} className="px-3 py-3 text-center text-xs text-[#64748b]">+{guests.length - 50} convidados online (lista truncada).</td></tr>
+                )}
+                {page === 1 && !search && !role && !accessStatus && !active && !certificationCode && guests.length === 0 && (
+                  <tr><td colSpan={10} className="px-3 py-3 text-center text-xs text-[#64748b]">{guestsError ? "Não foi possível carregar convidados online." : "Nenhum convidado online."}</td></tr>
                 )}
               </tbody>
             </table>

@@ -61,6 +61,9 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
       (onboardingStep === "manual" && pathname === "/help") ||
       (onboardingStep === "profile" && pathname === "/profile") ||
       (!onboardingStep && (pathname === "/profile" || pathname === "/help")));
+  const guestOnProtectedRoute = Boolean(
+    isGuest && pathname && authRequiredPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)),
+  );
 
   useEffect(() => {
     hydrateAdminMode();
@@ -180,6 +183,10 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
         </main>
       </div>
     );
+  }
+
+  if (guestOnProtectedRoute) {
+    return <div className="min-h-screen pb-12"><main className="flex min-h-[60vh] items-center justify-center px-4"><RetroLoading /></main></div>;
   }
 
   // Admin chose "admin" mode — redirect is in flight, show loading
