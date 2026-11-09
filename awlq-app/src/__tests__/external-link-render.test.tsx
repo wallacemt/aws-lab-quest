@@ -60,6 +60,20 @@ describe("ExternalLink rendering", () => {
     expect(external).not.toContain("var(--pixel-accent)");
   });
 
+  it("renders untrusted references as text with hostnames and no anchors", () => {
+    const html = renderToStaticMarkup(<ReferenceLinks trusted={false} references={[
+      { href: "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html", hostname: "docs.aws.amazon.com", label: "AWS Docs" },
+      { href: "https://example.com/questions/123", hostname: "example.com", label: "Leia aqui" },
+    ]} />);
+    expect(html).not.toContain("<a");
+    expect(html).toContain("AWS · FONTE OFICIAL");
+    expect(html).toContain("EXTERNOS · NÃO VERIFICADOS");
+    expect(html).toContain("AWS Docs");
+    expect(html).toContain("docs.aws.amazon.com");
+    expect(html).toContain("example.com");
+    expect(html).not.toContain("MAIS");
+  });
+
   it("preserves the complete collapsed code in the DOM", () => {
     const text = Array.from({ length: 20 }, (_, i) => `line-${i + 1}`).join("\n");
     const html = renderToStaticMarkup(<TooltipProvider><CodeBlock text={text} language="json" /></TooltipProvider>);

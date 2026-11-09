@@ -65,6 +65,7 @@ describe("guest auth entry points", () => {
   it.each(["/profile", "/minha-conta", "/history", "/achievements/nivel"])("redirects guest route %s to login", async (pathname) => {
     mocks.pathname = pathname;
     render(<AppRouteShell><div>Conteúdo</div></AppRouteShell>);
+    expect(screen.queryByText("Conteúdo")).toBeNull();
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith(`/login?from=${encodeURIComponent(pathname)}`));
   });
 
