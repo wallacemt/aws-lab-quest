@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseSafeExternalUrl } from "@/lib/safe-url";
+import { formatLinkLabel, parseSafeExternalUrl } from "@/lib/safe-url";
 import { extractReferenceLinks } from "@/lib/reference-links";
 
 describe("safe external URLs", () => {
@@ -11,6 +11,21 @@ describe("safe external URLs", () => {
   });
   it("keeps link validation in the ExternalLink component", () => {
     expect(parseSafeExternalUrl("javascript:alert(1)")).toBeNull();
+  });
+});
+
+describe("formatLinkLabel", () => {
+  it("formats AWS docs URLs with service and page slugs", () => {
+    const safe = parseSafeExternalUrl("https://docs.aws.amazon.com/apigateway/latest/developerguide/stage-variables.html")!;
+    expect(formatLinkLabel(safe).label).toBe("AWS Docs · apigateway › stage-variables");
+  });
+  it("uses visible markdown text and exposes its hostname", () => {
+    const safe = parseSafeExternalUrl("https://example.com/a")!;
+    expect(formatLinkLabel(safe, "guia")).toEqual({ label: "guia", hostname: "example.com" });
+  });
+  it("does not treat AWS lookalikes as AWS", () => {
+    const safe = parseSafeExternalUrl("https://docs.aws.amazon.com.evil.example/foo")!;
+    expect(formatLinkLabel(safe).label).toBe("docs.aws.amazon.com.evil.example/foo");
   });
 });
 
