@@ -167,6 +167,16 @@ html {
   animation: pixel-caret-blink 1s steps(2, start) infinite;
 }
 
+.pixel-fade-steps {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 0 25%,
+    color-mix(in srgb, var(--fade-bg) 35%, transparent) 25% 50%,
+    color-mix(in srgb, var(--fade-bg) 65%, transparent) 50% 75%,
+    color-mix(in srgb, var(--fade-bg) 90%, transparent) 75% 100%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pixel-caret { animation: none; }
 }

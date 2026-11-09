@@ -29,7 +29,7 @@ import { formatCompact } from "@/utils/number-format";
 export const Header = () => {
   const { theme } = useTheme();
 
-  const { user, signOut } = useAuth();
+  const { user, isAuthenticated, isPending, signOut } = useAuth();
   const { onlineCount } = useOnlineUsers();
   const { isActive: simulatedExamActive, remainingSeconds } = useSimulatedExam();
   const router = useRouter();
@@ -76,11 +76,6 @@ export const Header = () => {
     frameId = window.requestAnimationFrame(animate);
     return () => window.cancelAnimationFrame(frameId);
   }, [xpTarget]);
-
-  async function handleSignOut() {
-    await signOut();
-    router.replace("/login");
-  }
 
   const simMinutes = Math.floor(Math.max(0, remainingSeconds) / 60)
     .toString()
@@ -129,17 +124,19 @@ export const Header = () => {
               </Tooltip>
             )}
             {/* XP Badge */}
-            <Tooltip>
-              <TooltipTrigger>
-                <div className="flex items-center gap-1.5 bg-pixel-card retro-border border-2 px-2 md:px-2 py-1 rounded-lg retro-shadow-sm">
-                  <Star className="w-4 h-4 text-primary fill-primary" />
-                  <span className="font-mono font-bold text-pixel-text text-[0.6rem]  ">
-                    {formatCompact(displayXp)}
-                  </span>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>XP Acumulado</TooltipContent>
-            </Tooltip>
+            {isAuthenticated && (
+              <Tooltip>
+                <TooltipTrigger>
+                  <div className="flex items-center gap-1.5 bg-pixel-card retro-border border-2 px-2 md:px-2 py-1 rounded-lg retro-shadow-sm">
+                    <Star className="w-4 h-4 text-primary fill-primary" />
+                    <span className="font-mono font-bold text-pixel-text text-[0.6rem]  ">
+                      {formatCompact(displayXp)}
+                    </span>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>XP Acumulado</TooltipContent>
+              </Tooltip>
+            )}
           </>
         )}
 
@@ -219,7 +216,12 @@ export const Header = () => {
           </DropdownMenu>
 
           {/* Avatar */}
-          {!simulatedExamActive && (
+          {!simulatedExamActive && !isPending && !isAuthenticated && (
+            <Button asChild className="border-2 border-[var(--pixel-border)] bg-pixel-card px-3 font-mono text-xs uppercase text-pixel-text shadow-[3px_3px_0_0_var(--pixel-shadow)] hover:bg-pixel-muted">
+              <Link href="/login">Entrar</Link>
+            </Button>
+          )}
+          {!simulatedExamActive && isAuthenticated && (
             <>
               <DropdownMenu>
                 <Tooltip>
@@ -264,7 +266,7 @@ export const Header = () => {
                         Meu Perfil
                       </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={handleSignOut}>
+                    <DropdownMenuItem onClick={signOut}>
                       <div className="block w-full px-3 py-2 text-left font-mono text-[0.6rem] uppercase text-red-500 hover:bg-muted">
                         Sair
                       </div>

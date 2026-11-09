@@ -34,6 +34,7 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
   const { mode: adminMode, hydrated: adminModeHydrated, hydrate: hydrateAdminMode, setMode } = useAdminModeStore();
   const isAdmin = profile.role === "admin";
   const [disabledRoutes, setDisabledRoutes] = useState<Set<string>>(new Set());
+  const authRequiredPrefixes = ["/profile", "/minha-conta", "/history", "/achievements"];
 
   const {
     hydrated: simHydrated,
@@ -122,6 +123,13 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
       document.documentElement.removeAttribute("data-arena-bg");
     }
   }, [arenaBattleActive]);
+
+  useEffect(() => {
+    if (!pathname || authPending || !isGuest) return;
+    if (authRequiredPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+      router.replace(`/login?from=${encodeURIComponent(pathname)}`);
+    }
+  }, [authPending, isGuest, pathname, router]);
 
   useEffect(() => {
     if (!pathname || !hydrated || authPending) {
