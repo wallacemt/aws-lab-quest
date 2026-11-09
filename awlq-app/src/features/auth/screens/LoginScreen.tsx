@@ -22,6 +22,8 @@ export function AdminLoginScreen() {
 
 function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
   const router = useRouter();
+  const from = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("from") : null;
+  const safeTarget = from && from.startsWith("/") && !from.startsWith("//") && from !== "/" ? from : "/home";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -92,9 +94,6 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
       setLoading(false);
       return;
     }
-
-    const from = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("from") : null;
-    const safeTarget = from && from.startsWith("/") && !from.startsWith("//") && from !== "/" ? from : "/home";
 
     const isAdmin = await checkAdminAccess();
 
@@ -220,7 +219,7 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
               {loading ? "Entrando..." : "Entrar no Jogo"}
             </PixelButton>
           </form>
-          {mode !== "admin" && <SocialLoginButtons disabled={loading} onError={setError} />}
+          {mode !== "admin" && <SocialLoginButtons disabled={loading} onError={setError} callbackURL={safeTarget} />}
           {mode !== "admin" && (
             <p className="text-center font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">
               Não tem conta?{" "}

@@ -133,9 +133,9 @@ export function QuestionReviewPanel({
             </div>
 
             {showExplanations && item.explanation && (
-              <p className="min-w-0 max-w-prose [overflow-wrap:anywhere] font-[var(--font-body)] text-sm leading-relaxed text-gray-400">
+              <div className="min-w-0 max-w-prose [overflow-wrap:anywhere] font-[var(--font-body)] text-sm leading-relaxed text-gray-400">
                 <RichText text={item.explanation} showReferences />
-              </p>
+              </div>
             )}
             {!showExplanations && (
               <p className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">Explicacao oculta.</p>

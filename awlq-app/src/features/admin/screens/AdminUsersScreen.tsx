@@ -1,11 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { listAdminUsers } from "@/features/admin/services/admin-api";
 import { AdminUserEditModal } from "@/features/admin/components/AdminUserEditModal";
 import { AdminUserListItem, CertificationOption, PaginatedResult } from "@/features/admin/types";
-import { PixelCard } from "@/components/ui/pixel-card";
 
 const ONLINE_WINDOW_MS = 5 * 60 * 1000;
 
@@ -33,22 +32,23 @@ export function AdminUsersScreen() {
   const [autoApproveLoading, setAutoApproveLoading] = useState(false);
   const [editingUser, setEditingUser] = useState<AdminUserListItem | null>(null);
   const [guests, setGuests] = useState<{ guestSessionId: string; displayName: string; lastSeen: string }[]>([]);
-  // Captured alongside each guest fetch so render can stay pure (no Date.now() in JSX).
-  const [guestsLoadedAt, setGuestsLoadedAt] = useState(() => Date.now());
+  const [guestsError, setGuestsError] = useState(false);
+  const requestSeqRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
     const loadGuests = async () => {
+      const localSeq = ++requestSeqRef.current;
       try {
         const response = await fetch("/api/admin/guests", { cache: "no-store", credentials: "include" });
-        if (!response.ok) return;
+        if (!response.ok) throw new Error("Failed to load guests");
         const payload = (await response.json()) as { guests?: typeof guests };
-        if (!cancelled) {
+        if (!cancelled && requestSeqRef.current === localSeq) {
           setGuests(payload.guests ?? []);
-          setGuestsLoadedAt(Date.now());
+          setGuestsError(false);
         }
       } catch {
-        // Guest tracking is best effort.
+        if (!cancelled && requestSeqRef.current === localSeq) setGuestsError(true);
       }
     };
     void loadGuests();
@@ -183,25 +183,6 @@ export function AdminUsersScreen() {
           )}
         </div>
       </header>
-
-      <PixelCard className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="font-mono text-xs uppercase text-[var(--pixel-primary)]">Convidados online agora</h2>
-          <span className="font-mono text-[10px] text-[var(--pixel-subtext)]">{guests.length}</span>
-        </div>
-        {guests.length ? (
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {guests.map((guest) => {
-              const seconds = Math.max(0, Math.floor((guestsLoadedAt - new Date(guest.lastSeen).getTime()) / 1000));
-              const age = seconds < 60 ? `visto há ${seconds}s` : `visto há ${Math.floor(seconds / 60)}min`;
-              return <li key={guest.guestSessionId} className="border border-[var(--pixel-border)] bg-[var(--pixel-bg)] p-3">
-                <p className="font-[var(--font-body)] text-sm text-[var(--pixel-text)]">{guest.displayName} <span className="font-mono text-[10px] text-[var(--pixel-primary)]">guest</span></p>
-                <p className="font-mono text-[10px] text-[var(--pixel-subtext)]">{age}</p>
-              </li>;
-            })}
-          </ul>
-        ) : <p className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">Nenhum convidado online.</p>}
-      </PixelCard>
 
       {/* Filters */}
       <section className="border border-[#1e293b] bg-[#111827] p-4">
@@ -362,6 +343,36 @@ export function AdminUsersScreen() {
                     </td>
                   </tr>
                 ))}
+                {page === 1 && (!search && !role && !accessStatus && !active && !certificationCode) && guests.slice(0, 50).map((guest) => (
+                  <tr key={`guest-${guest.guestSessionId}`} className="border-b border-dashed border-[#334155] bg-[#0f172a]/60 text-[#cbd5e1]">
+                    <td className="px-3 py-2">
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm">{guest.displayName}</p>
+                        <span className="border border-purple-700 bg-purple-900/20 px-1.5 py-0.5 font-mono text-[10px] uppercase text-purple-300">Convidado</span>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 text-xs text-[#64748b]">—</td>
+                    <td className="px-3 py-2 text-xs text-[#64748b]">—</td>
+                    <td className="px-3 py-2 text-xs text-[#64748b]">—</td>
+                    <td className="px-3 py-2 text-xs text-[#64748b]">—</td>
+                    <td className="px-3 py-2 text-center">
+                      <span className="relative mx-auto flex h-2.5 w-2.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-400" />
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-center text-xs text-[#64748b]">—</td>
+                    <td className="px-3 py-2 text-center text-xs text-[#64748b]">—</td>
+                    <td className="px-3 py-2 text-xs text-[#64748b]">{new Date(guest.lastSeen).toLocaleDateString("pt-BR")}</td>
+                    <td className="px-3 py-2 text-xs text-[#64748b]">—</td>
+                  </tr>
+                ))}
+                {page === 1 && !search && !role && !accessStatus && !active && !certificationCode && guests.length > 50 && (
+                  <tr><td colSpan={10} className="px-3 py-3 text-center text-xs text-[#64748b]">+{guests.length - 50} convidados online (lista truncada).</td></tr>
+                )}
+                {page === 1 && !search && !role && !accessStatus && !active && !certificationCode && guests.length === 0 && (
+                  <tr><td colSpan={10} className="px-3 py-3 text-center text-xs text-[#64748b]">{guestsError ? "Não foi possível carregar convidados online." : "Nenhum convidado online."}</td></tr>
+                )}
               </tbody>
             </table>
           </section>

@@ -34,6 +34,7 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
   const { mode: adminMode, hydrated: adminModeHydrated, hydrate: hydrateAdminMode, setMode } = useAdminModeStore();
   const isAdmin = profile.role === "admin";
   const [disabledRoutes, setDisabledRoutes] = useState<Set<string>>(new Set());
+  const authRequiredPrefixes = ["/profile", "/minha-conta", "/history", "/achievements"];
 
   const {
     hydrated: simHydrated,
@@ -60,6 +61,9 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
       (onboardingStep === "manual" && pathname === "/help") ||
       (onboardingStep === "profile" && pathname === "/profile") ||
       (!onboardingStep && (pathname === "/profile" || pathname === "/help")));
+  const guestOnProtectedRoute = Boolean(
+    isGuest && pathname && authRequiredPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)),
+  );
 
   useEffect(() => {
     hydrateAdminMode();
@@ -124,6 +128,13 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
   }, [arenaBattleActive]);
 
   useEffect(() => {
+    if (!pathname || authPending || !isGuest) return;
+    if (authRequiredPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+      router.replace(`/login?from=${encodeURIComponent(pathname)}`);
+    }
+  }, [authPending, isGuest, pathname, router]);
+
+  useEffect(() => {
     if (!pathname || !hydrated || authPending) {
       return;
     }
@@ -172,6 +183,10 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
         </main>
       </div>
     );
+  }
+
+  if (guestOnProtectedRoute) {
+    return <div className="min-h-screen pb-12"><main className="flex min-h-[60vh] items-center justify-center px-4"><RetroLoading /></main></div>;
   }
 
   // Admin chose "admin" mode — redirect is in flight, show loading
