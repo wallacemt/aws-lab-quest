@@ -31,6 +31,12 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
+
+  function resetCaptcha() {
+    setCaptchaToken(null);
+    setCaptchaKey((k) => k + 1);
+  }
 
   async function checkAdminAccess(): Promise<boolean> {
     const response = await fetch("/api/admin/status", {
@@ -76,6 +82,7 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
     if (authError) {
       setError(authError.message ?? "Credenciais inválidas. Verifique e-mail e senha.");
       setLoading(false);
+      resetCaptcha();
       return;
     }
 
@@ -84,6 +91,7 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
       await authClient.signOut();
       setError("Conta desativada. Entre em contato com o administrador.");
       setLoading(false);
+      resetCaptcha();
       return;
     }
 
@@ -91,6 +99,7 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
       await authClient.signOut();
       setError("Cadastro recebido. Aguarde a aprovacao de um administrador para acessar.");
       setLoading(false);
+      resetCaptcha();
       return;
     }
 
@@ -98,6 +107,7 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
       await authClient.signOut();
       setError("Seu cadastro foi recusado. Entre em contato com o administrador.");
       setLoading(false);
+      resetCaptcha();
       return;
     }
 
@@ -108,6 +118,7 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
         await authClient.signOut();
         setError("Conta sem permissao de administrador.");
         setLoading(false);
+        resetCaptcha();
         return;
       }
 
@@ -215,7 +226,7 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
               </div>
             )}
 
-            <Turnstile onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(null)} />
+            <Turnstile key={captchaKey} onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(null)} />
 
             {error && (
               <PixelCard className="border-red-500 bg-red-900/30 py-2">

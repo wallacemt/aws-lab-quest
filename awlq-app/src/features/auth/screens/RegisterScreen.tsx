@@ -27,6 +27,12 @@ export function RegisterScreen() {
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
+
+  function resetCaptcha() {
+    setCaptchaToken(null);
+    setCaptchaKey((k) => k + 1);
+  }
 
   function normalizeUsername(value: string) {
     return value
@@ -84,6 +90,7 @@ export function RegisterScreen() {
     if (authError) {
       setError(authError.message ?? "Erro ao criar conta. Tente novamente.");
       setLoading(false);
+      resetCaptcha();
       return;
     }
 
@@ -268,7 +275,7 @@ export function RegisterScreen() {
               </span>
             </label>
 
-            <Turnstile onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(null)} />
+            <Turnstile key={captchaKey} onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(null)} />
 
             {error && (
               <PixelCard className="border-red-500 bg-red-900/30 py-2">
