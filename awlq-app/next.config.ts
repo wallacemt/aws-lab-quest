@@ -54,7 +54,10 @@ const nextConfig: NextConfig = {
               `script-src 'self' 'unsafe-inline' ${umamiOrigin} https://challenges.cloudflare.com`,
               "style-src 'self' 'unsafe-inline'",
               "font-src 'self'",
-              `connect-src 'self' https://*.supabase.co wss://*.supabase.co ${umamiOrigin} https://challenges.cloudflare.com`,
+              // Turnstile's anti-bot fingerprint/private-access-token calls hit randomly
+              // named subdomains of challenges.cloudflare.com (e.g. brunhild.challenges...),
+              // not the bare domain — a wildcard is required or verification silently breaks.
+              `connect-src 'self' https://*.supabase.co wss://*.supabase.co ${umamiOrigin} https://challenges.cloudflare.com https://*.challenges.cloudflare.com`,
               // https://*.supabase.co: PdfViewer embeds signed Storage URLs (PDF/SLIDES library content) in an <iframe>.
               // https://challenges.cloudflare.com: Turnstile widget renders inside an iframe.
               "frame-src 'self' https://www.youtube.com https://*.supabase.co https://challenges.cloudflare.com",
