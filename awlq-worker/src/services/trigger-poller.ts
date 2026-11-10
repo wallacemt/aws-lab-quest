@@ -85,6 +85,38 @@ async function processOneTrigger(): Promise<void> {
         break;
       }
 
+      // Fired by the admin duplicate-resolution flow when a retired near-duplicate
+      // question had no suitable active replacement for its topic/difficulty band.
+      case "generate-targeted-questions": {
+        const payload = trigger.payload as { topic?: string; difficulty?: string; count?: number } | null;
+        if (!trigger.certificationPresetId || !payload?.topic) {
+          logger.warn({ triggerId: trigger.id }, "generate-targeted-questions trigger missing certificationPresetId or topic");
+          break;
+        }
+        const cert = await prisma.certificationPreset.findUnique({
+          where: { id: trigger.certificationPresetId },
+          select: { id: true, code: true, name: true },
+        });
+        if (!cert) {
+          logger.warn({ triggerId: trigger.id }, "generate-targeted-questions trigger has unknown certificationPresetId");
+          break;
+        }
+        await questionGenerationQueue.add(
+          `targeted-${cert.code}-${payload.topic}`,
+          {
+            certificationPresetId: cert.id,
+            certificationCode: cert.code,
+            certificationName: cert.name,
+            triggerType: "manual",
+            domains: [{ domainName: payload.topic, weightPercent: 100, subTopics: [] }],
+            targetCount: payload.count ?? 5,
+            difficulty: (payload.difficulty as "easy" | "medium" | "hard" | undefined) ?? "medium",
+          },
+          { priority: 1 },
+        );
+        break;
+      }
+
       case "analyze-feedback": {
         const certs = trigger.certificationPresetId
           ? await prisma.certificationPreset.findMany({
