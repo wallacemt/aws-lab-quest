@@ -7,6 +7,7 @@ import Image from "next/image";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { PixelCard } from "@/components/ui/pixel-card";
 import { authClient } from "@/lib/auth-client";
+import { Turnstile } from "@/components/auth/Turnstile";
 import { SocialLoginButtons } from "@/features/auth/components/SocialLoginButtons";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { EyeClosed, EyeIcon, HomeIcon } from "lucide-react";
@@ -29,6 +30,7 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 
   async function checkAdminAccess(): Promise<boolean> {
     const response = await fetch("/api/admin/status", {
@@ -65,7 +67,11 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
     setError(null);
     setLoading(true);
 
-    const { error: authError } = await authClient.signIn.email({ email, password });
+    const { error: authError } = await authClient.signIn.email({
+      email,
+      password,
+      fetchOptions: captchaToken ? { headers: { "x-captcha-response": captchaToken } } : undefined,
+    });
 
     if (authError) {
       setError(authError.message ?? "Credenciais inválidas. Verifique e-mail e senha.");
@@ -209,13 +215,19 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
               </div>
             )}
 
+            <Turnstile onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(null)} />
+
             {error && (
               <PixelCard className="border-red-500 bg-red-900/30 py-2">
                 <p className="font-[var(--font-body)] text-sm text-red-300">{error}</p>
               </PixelCard>
             )}
 
-            <PixelButton type="submit" disabled={loading} className="w-full">
+            <PixelButton
+              type="submit"
+              disabled={loading || (Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) && !captchaToken)}
+              className="w-full"
+            >
               {loading ? "Entrando..." : "Entrar no Jogo"}
             </PixelButton>
           </form>

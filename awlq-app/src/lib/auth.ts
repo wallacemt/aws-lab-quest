@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { captcha } from "better-auth/plugins/captcha";
 import {
   buildTemplateVariables,
   ensureSystemTemplates,
@@ -101,6 +102,15 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24, // refresh if older than 1 day
   },
   trustedOrigins: [process.env.BETTER_AUTH_URL ?? "http://localhost:3000"],
+  plugins: process.env.TURNSTILE_SECRET_KEY
+    ? [
+        captcha({
+          provider: "cloudflare-turnstile",
+          secretKey: process.env.TURNSTILE_SECRET_KEY,
+          endpoints: ["/sign-up/email", "/sign-in/email"],
+        }),
+      ]
+    : [],
   // LSF-2026-209: throttle credential-stuffing / brute-force attempts on auth endpoints
   rateLimit: {
     enabled: true,

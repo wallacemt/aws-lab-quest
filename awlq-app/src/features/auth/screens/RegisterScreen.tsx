@@ -7,6 +7,7 @@ import Image from "next/image";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { PixelCard } from "@/components/ui/pixel-card";
 import { authClient } from "@/lib/auth-client";
+import { Turnstile } from "@/components/auth/Turnstile";
 import { SocialLoginButtons } from "@/features/auth/components/SocialLoginButtons";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { EyeClosed, EyeIcon } from "lucide-react";
@@ -25,6 +26,7 @@ export function RegisterScreen() {
   const [loading, setLoading] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 
   function normalizeUsername(value: string) {
     return value
@@ -72,7 +74,12 @@ export function RegisterScreen() {
 
     setLoading(true);
 
-    const { error: authError } = await authClient.signUp.email({ name, email, password });
+    const { error: authError } = await authClient.signUp.email({
+      name,
+      email,
+      password,
+      fetchOptions: captchaToken ? { headers: { "x-captcha-response": captchaToken } } : undefined,
+    });
 
     if (authError) {
       setError(authError.message ?? "Erro ao criar conta. Tente novamente.");
@@ -261,6 +268,8 @@ export function RegisterScreen() {
               </span>
             </label>
 
+            <Turnstile onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(null)} />
+
             {error && (
               <PixelCard className="border-red-500 bg-red-900/30 py-2">
                 <p className="font-[var(--font-body)] text-sm text-red-300">{error}</p>
@@ -273,7 +282,16 @@ export function RegisterScreen() {
               </PixelCard>
             )}
 
-            <PixelButton type="submit" disabled={loading || !ageConfirmed || !privacyAccepted} className="w-full">
+            <PixelButton
+              type="submit"
+              disabled={
+                loading ||
+                !ageConfirmed ||
+                !privacyAccepted ||
+                (Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) && !captchaToken)
+              }
+              className="w-full"
+            >
               {loading ? "Criando conta..." : "Criar Conta"}
             </PixelButton>
           </form>

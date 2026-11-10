@@ -17,6 +17,15 @@
         "value": "animate-bounce",
         "createdAt": "2026-11-02T23:16:24.413Z",
         "reason": "user confirmed: keep as designed"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/__tests__/guest-auth-entry.test.tsx"
+        ],
+        "createdAt": "2026-11-09T16:42:00.508Z",
+        "reason": "mock de next/image dentro de teste unitário (vi.mock), nunca renderizado de fato"
       }
     ]
   }

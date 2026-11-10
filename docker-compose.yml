@@ -31,6 +31,7 @@ services:
       args:
         NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}
         NEXT_PUBLIC_UMAMI_SCRIPT_URL: ${NEXT_PUBLIC_UMAMI_SCRIPT_URL:-https://analytics.wallacedev.com.br/script.js}
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
     container_name: rt-awslq-app
     restart: unless-stopped
     environment:
@@ -46,6 +47,7 @@ services:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
       BETTER_AUTH_URL:  ${BETTER_AUTH_URL}
       APP_URL:  ${APP_URL}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
 
       # Supabase (storage for avatars + badges)
       SUPABASE_URL:  ${SUPABASE_URL}
