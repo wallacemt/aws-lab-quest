@@ -119,9 +119,8 @@ async function processOneTrigger(): Promise<void> {
       }
 
       // One-off backfill for StudyQuestion rows created before pgvector embeddings
-      // existed. Processes everything with embedding IS NULL in small batches with
-      // a short delay between calls so it doesn't blow through OpenRouter's rate
-      // limit — fine for a background job, not meant to be fast.
+      // existed. Embeddings run locally (CPU inference, no API/rate limit), so
+      // this just processes everything with embedding IS NULL in batches.
       case "backfill-embeddings": {
         const rows = await prisma.$queryRaw<{ id: string; statement: string }[]>`
           SELECT id, statement FROM "StudyQuestion" WHERE embedding IS NULL LIMIT 5000
@@ -138,7 +137,6 @@ async function processOneTrigger(): Promise<void> {
           } catch (err) {
             logger.warn({ err, questionId: row.id }, "backfill-embeddings: failed for question");
           }
-          await new Promise((r) => setTimeout(r, 250));
         }
         logger.info({ done, total: rows.length }, "backfill-embeddings: batch complete");
         if (rows.length === 5000) {
