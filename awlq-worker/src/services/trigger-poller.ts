@@ -353,10 +353,19 @@ async function processOneTrigger(): Promise<void> {
 export function startTriggerPoller(): NodeJS.Timeout {
   logger.info("WorkerTrigger poller started");
 
+  // Guards against overlapping ticks: most actions just enqueue a job and
+  // return fast, but a long-running one (e.g. backfill-embeddings) can take
+  // minutes — without this, setInterval fires again mid-run and picks up the
+  // same still-unprocessed trigger, running it concurrently with itself.
+  let running = false;
   const interval = setInterval(() => {
-    processOneTrigger().catch((err) =>
-      logger.error({ err }, "Trigger poller iteration error")
-    );
+    if (running) return;
+    running = true;
+    processOneTrigger()
+      .catch((err) => logger.error({ err }, "Trigger poller iteration error"))
+      .finally(() => {
+        running = false;
+      });
   }, config.worker.triggerPollIntervalMs);
 
   return interval;
