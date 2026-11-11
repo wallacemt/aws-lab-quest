@@ -35,16 +35,31 @@ RUN rm -rf awlq-worker/node_modules/@prisma/client && \
     cp -r packages/db/generated/client awlq-worker/node_modules/@prisma/client
 
 # Bundle everything into a single self-contained file.
-# @prisma/client is externalized because it contains WASM and generated
-# types that must be loaded at runtime, not inlined.
-# bun's bundler resolves all workspace symlinks automatically.
+# @prisma/client and @xenova/transformers are externalized: @prisma/client
+# contains WASM/generated types that must load at runtime, and
+# @xenova/transformers' onnxruntime-node dependency ships a native .node
+# binary that bun's bundler can't inline — it leaves a require() with a path
+# relative to node_modules, which breaks unless the real package tree ships
+# alongside the bundle (handled below).
 WORKDIR /app/awlq-worker
 RUN bun build src/index.ts \
     --outfile dist/index.js \
     --target bun \
     --bundle \
     --external @prisma/client \
+    --external @xenova/transformers \
     --define 'process.env.NODE_ENV="production"'
+
+# bun's workspace linking resolves @xenova/transformers (and its sibling deps
+# — onnxruntime-node, @huggingface/jinja, sharp) through a content-addressed
+# .bun store with symlinks; -L dereferences all of that into real files so
+# the runner stage can copy a flat, self-contained node_modules/ without
+# depending on the store's internal layout.
+WORKDIR /app
+RUN set -e; \
+    SRC=$(ls -d node_modules/.bun/@xenova+transformers@*/node_modules) && \
+    mkdir -p /app/xenova-deps && \
+    cp -rL "$SRC"/. /app/xenova-deps/
 
 FROM oven/bun:1-alpine AS runner
 WORKDIR /app
@@ -54,10 +69,13 @@ ENV NODE_ENV=production
 # LSF-2026-205: run as an unprivileged user, not the image default (root).
 RUN addgroup -S app && adduser -S app -G app
 
-# Bundle is one file; only @prisma/client must live in node_modules.
+# Bundle is one file; @prisma/client and the flattened @xenova/transformers
+# tree (incl. onnxruntime-node's native binary) are the only node_modules
+# content that must survive into the runner.
 COPY --from=builder --chown=app:app /app/awlq-worker/dist/index.js ./dist/index.js
 COPY --from=builder --chown=app:app /app/awlq-worker/node_modules/@prisma/client ./node_modules/@prisma/client
 COPY --from=builder --chown=app:app /app/packages/db/node_modules/@prisma/client-runtime-utils ./node_modules/@prisma/client-runtime-utils
+COPY --from=builder --chown=app:app /app/xenova-deps/ ./node_modules/
 
 USER app
 CMD ["bun", "dist/index.js"]
