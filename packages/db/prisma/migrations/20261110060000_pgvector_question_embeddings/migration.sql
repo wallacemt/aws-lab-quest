@@ -4,9 +4,9 @@
 -- Already enabled manually on production; this migration keeps dev/CI in sync.
 CREATE EXTENSION IF NOT EXISTS vector;
 
--- text-embedding-3-small (OpenRouter) produces 1536-dim vectors. Nullable: only
--- populated going forward (new ingestion) and via the backfill-embeddings
--- WorkerTrigger for pre-existing rows.
+-- Nullable: only populated going forward (new ingestion) and via the
+-- backfill-embeddings WorkerTrigger for pre-existing rows. Dimension is
+-- corrected to 2048 by the next migration (nvidia/nemotron-3-embed-1b:free).
 ALTER TABLE "StudyQuestion" ADD COLUMN IF NOT EXISTS embedding vector(1536);
 
 -- HNSW over cosine distance — fine at 7K rows today, keeps duplicate-detection

@@ -1,9 +1,12 @@
 import { loadOpenRouterKey } from "./ai-config.js";
 
 const EMBEDDING_URL = "https://openrouter.ai/api/v1/embeddings";
-const EMBEDDING_MODEL = "openai/text-embedding-3-small";
+// Free tier — the account's OpenRouter key has a $0 usage limit, so any paid
+// embedding model (e.g. text-embedding-3-small) 403s. Confirmed 2048 dims via
+// a live call; StudyQuestion.embedding is sized to match.
+const EMBEDDING_MODEL = "nvidia/nemotron-3-embed-1b:free";
 
-/** Returns a 1536-dim embedding for the given text via OpenRouter, or null if embeddings aren't available. */
+/** Returns a 2048-dim embedding for the given text via OpenRouter, or null if embeddings aren't available. */
 export async function getEmbedding(text: string): Promise<number[] | null> {
   const apiKey = await loadOpenRouterKey();
   if (!apiKey) return null;
