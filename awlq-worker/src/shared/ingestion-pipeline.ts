@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { StudyQuestionDifficulty, StudyQuestionType, StudyQuestionUsage } from "@prisma/client";
 import { prisma } from "../prisma.js";
+import { getEmbedding, toVectorLiteral } from "../embedding.js";
 
 export type QuestionOption = "A" | "B" | "C" | "D" | "E";
 
@@ -277,6 +278,18 @@ export async function persistQuestion(
     });
 
     if (result.duplicate) return { saved: false, reason: "duplicate" };
+
+    // Best-effort: feeds semantic near-duplicate detection (resolve/route.ts).
+    // Never fail ingestion over an embedding-provider hiccup.
+    try {
+      const embedding = await getEmbedding(question.statement);
+      if (embedding) {
+        await prisma.$executeRaw`UPDATE "StudyQuestion" SET embedding = ${toVectorLiteral(embedding)}::vector WHERE id = ${result.id}`;
+      }
+    } catch (err) {
+      console.warn("[ingestion] embedding computation failed:", err instanceof Error ? err.message : err);
+    }
+
     return { saved: true, id: result.id };
   } catch (err) {
     return {

@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 
 const SIMILARITY_THRESHOLD = 0.8;
+const EMBEDDING_SIMILARITY_THRESHOLD = 0.9;
 
 type Body = {
   certificationCode?: string;
@@ -42,10 +43,14 @@ async function buildPlan(certificationCode: string) {
     LEFT JOIN "CertificationPreset" cp1 ON q1."certificationPresetId" = cp1.id
     LEFT JOIN "CertificationPreset" cp2 ON q2."certificationPresetId" = cp2.id
     WHERE q1.active AND q2.active
-      AND similarity(
-        LOWER(REGEXP_REPLACE(q1.statement, '\s+', ' ', 'g')),
-        LOWER(REGEXP_REPLACE(q2.statement, '\s+', ' ', 'g'))
-      ) > ${SIMILARITY_THRESHOLD}
+      AND (
+        similarity(
+          LOWER(REGEXP_REPLACE(q1.statement, '\s+', ' ', 'g')),
+          LOWER(REGEXP_REPLACE(q2.statement, '\s+', ' ', 'g'))
+        ) > ${SIMILARITY_THRESHOLD}
+        OR (q1.embedding IS NOT NULL AND q2.embedding IS NOT NULL
+            AND 1 - (q1.embedding <=> q2.embedding) > ${EMBEDDING_SIMILARITY_THRESHOLD})
+      )
       ${certificationCode ? Prisma.sql`AND (cp1.code = ${certificationCode} OR cp2.code = ${certificationCode})` : Prisma.empty}
   `;
 

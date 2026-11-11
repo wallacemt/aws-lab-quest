@@ -93,10 +93,18 @@ export async function GET(request: NextRequest) {
       JOIN "StudyQuestion" q2 ON q1.id < q2.id
       LEFT JOIN "CertificationPreset" cp1 ON q1."certificationPresetId" = cp1.id
       LEFT JOIN "CertificationPreset" cp2 ON q2."certificationPresetId" = cp2.id
-      WHERE similarity(
-          LOWER(REGEXP_REPLACE(q1.statement, '\\s+', ' ', 'g')),
-          LOWER(REGEXP_REPLACE(q2.statement, '\\s+', ' ', 'g'))
-        ) > 0.80
+      WHERE q1.active AND q2.active
+        AND (
+          similarity(
+            LOWER(REGEXP_REPLACE(q1.statement, '\\s+', ' ', 'g')),
+            LOWER(REGEXP_REPLACE(q2.statement, '\\s+', ' ', 'g'))
+          ) > 0.80
+          -- trigram misses AI-paraphrased questions (same scenario, different nouns);
+          -- cosine similarity over embeddings catches those. 0.90 is a starting point,
+          -- tune after reviewing real matches.
+          OR (q1.embedding IS NOT NULL AND q2.embedding IS NOT NULL
+              AND 1 - (q1.embedding <=> q2.embedding) > 0.90)
+        )
       LIMIT 500
     `;
 

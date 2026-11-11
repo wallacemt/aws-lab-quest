@@ -1,5 +1,6 @@
 import { prisma } from "../prisma.js";
 import { logger } from "../shared/logger.js";
+import { getEmbedding, toVectorLiteral } from "../embedding.js";
 import {
   questionGenerationQueue,
   feedbackAnalysisQueue,
@@ -114,6 +115,35 @@ async function processOneTrigger(): Promise<void> {
           },
           { priority: 1 },
         );
+        break;
+      }
+
+      // One-off backfill for StudyQuestion rows created before pgvector embeddings
+      // existed. Processes everything with embedding IS NULL in small batches with
+      // a short delay between calls so it doesn't blow through OpenRouter's rate
+      // limit — fine for a background job, not meant to be fast.
+      case "backfill-embeddings": {
+        const rows = await prisma.$queryRaw<{ id: string; statement: string }[]>`
+          SELECT id, statement FROM "StudyQuestion" WHERE embedding IS NULL LIMIT 5000
+        `;
+        logger.info({ count: rows.length }, "backfill-embeddings: starting batch");
+        let done = 0;
+        for (const row of rows) {
+          try {
+            const embedding = await getEmbedding(row.statement);
+            if (embedding) {
+              await prisma.$executeRaw`UPDATE "StudyQuestion" SET embedding = ${toVectorLiteral(embedding)}::vector WHERE id = ${row.id}`;
+              done++;
+            }
+          } catch (err) {
+            logger.warn({ err, questionId: row.id }, "backfill-embeddings: failed for question");
+          }
+          await new Promise((r) => setTimeout(r, 250));
+        }
+        logger.info({ done, total: rows.length }, "backfill-embeddings: batch complete");
+        if (rows.length === 5000) {
+          await prisma.workerTrigger.create({ data: { action: "backfill-embeddings", source: "manual" } });
+        }
         break;
       }
 
