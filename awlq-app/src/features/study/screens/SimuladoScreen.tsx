@@ -704,7 +704,8 @@ export function SimuladoScreen() {
     try {
       const saveResult = await saveStudyHistory({
         sessionType: "SIMULADO",
-        title: `Simulado ${session.certificationCode}`,
+        // SimuladoPack.name already includes the "Simulado" prefix (e.g. "Simulado Neo").
+        title: currentPackName ?? `Simulado ${session.certificationCode}`,
         certificationCode: session.certificationCode,
         gainedXp,
         scorePercent,
