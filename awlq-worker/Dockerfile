@@ -77,10 +77,16 @@ RUN groupadd -r app && useradd -r -g app app
 # Bundle is one file; @prisma/client and the flattened @xenova/transformers
 # tree (incl. onnxruntime-node's native binary) are the only node_modules
 # content that must survive into the runner.
+#
+# xenova-deps is copied FIRST: the .bun store has other @prisma/client
+# entries (different resolution contexts) mixed in with everything else
+# it flattened, and those are stub/incomplete clients missing the actual
+# generated .prisma/client/default file. The real generated client,
+# copied last, must win the overlap.
 COPY --from=builder --chown=app:app /app/awlq-worker/dist/index.js ./dist/index.js
+COPY --from=builder --chown=app:app /app/xenova-deps/ ./node_modules/
 COPY --from=builder --chown=app:app /app/awlq-worker/node_modules/@prisma/client ./node_modules/@prisma/client
 COPY --from=builder --chown=app:app /app/packages/db/node_modules/@prisma/client-runtime-utils ./node_modules/@prisma/client-runtime-utils
-COPY --from=builder --chown=app:app /app/xenova-deps/ ./node_modules/
 
 USER app
 CMD ["bun", "dist/index.js"]
