@@ -50,16 +50,16 @@ RUN bun build src/index.ts \
     --external @xenova/transformers \
     --define 'process.env.NODE_ENV="production"'
 
-# bun's workspace linking resolves @xenova/transformers (and its sibling deps
-# — onnxruntime-node, @huggingface/jinja, sharp) through a content-addressed
-# .bun store with symlinks; -L dereferences all of that into real files so
-# the runner stage can copy a flat, self-contained node_modules/ without
-# depending on the store's internal layout.
+# bun's workspace linking resolves @xenova/transformers' dependency tree
+# through a content-addressed .bun store: each package's own store entry
+# holds symlinks to ITS siblings, one flat level at a time (not a single
+# tree). @xenova+transformers' entry gives onnxruntime-node directly, but
+# onnxruntime-node's OWN entry is needed too for its onnxruntime-common
+# dependency — merge both, deref'd with -L, into one flat node_modules.
 WORKDIR /app
-RUN set -e; \
-    SRC=$(ls -d node_modules/.bun/@xenova+transformers@*/node_modules) && \
-    mkdir -p /app/xenova-deps && \
-    cp -rL "$SRC"/. /app/xenova-deps/
+RUN mkdir -p /app/xenova-deps && \
+    cp -rL node_modules/.bun/@xenova+transformers@*/node_modules/. /app/xenova-deps/ && \
+    cp -rL node_modules/.bun/onnxruntime-node@*/node_modules/. /app/xenova-deps/
 
 FROM oven/bun:1-alpine AS runner
 WORKDIR /app
