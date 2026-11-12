@@ -1,5 +1,5 @@
 # Build context: aws-lab-quest/ (monorepo root)
-FROM oven/bun:1-alpine AS deps
+FROM oven/bun:1 AS deps
 WORKDIR /app
 
 # All workspace manifests so bun resolves packages/db as a workspace member
@@ -12,7 +12,7 @@ COPY awlq-worker/package.json ./awlq-worker/
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install
 
-FROM oven/bun:1-alpine AS builder
+FROM oven/bun:1 AS builder
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
@@ -61,13 +61,16 @@ RUN mkdir -p /app/xenova-deps && \
     cp -rL node_modules/.bun/@xenova+transformers@*/node_modules/. /app/xenova-deps/ && \
     cp -rL node_modules/.bun/onnxruntime-node@*/node_modules/. /app/xenova-deps/
 
-FROM oven/bun:1-alpine AS runner
+FROM oven/bun:1 AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
 
 # LSF-2026-205: run as an unprivileged user, not the image default (root).
-RUN addgroup -S app && adduser -S app -G app
+# Debian's useradd/groupadd (not Alpine's busybox addgroup/adduser) — the
+# base image switched to glibc (oven/bun:1) because onnxruntime-node's
+# native binary is glibc-linked and can't load under musl/Alpine.
+RUN groupadd -r app && useradd -r -g app app
 
 # Bundle is one file; @prisma/client and the flattened @xenova/transformers
 # tree (incl. onnxruntime-node's native binary) are the only node_modules
