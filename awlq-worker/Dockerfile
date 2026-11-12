@@ -52,14 +52,16 @@ RUN bun build src/index.ts \
 
 # bun's workspace linking resolves @xenova/transformers' dependency tree
 # through a content-addressed .bun store: each package's own store entry
-# holds symlinks to ITS siblings, one flat level at a time (not a single
-# tree). @xenova+transformers' entry gives onnxruntime-node directly, but
-# onnxruntime-node's OWN entry is needed too for its onnxruntime-common
-# dependency — merge both, deref'd with -L, into one flat node_modules.
+# holds symlinks to ITS siblings, one flat level at a time, not a single
+# merged tree — onnxruntime-node needs onnxruntime-common from ITS OWN
+# entry, sharp needs @img/colour from ITS OWN entry, and so on, each one
+# only discoverable by hitting the next "Cannot find module" at runtime.
+# Flattening every store entry (deref'd with -L) sidesteps chasing this
+# chain by hand — some unrelated packages come along for the ride, but
+# disk space on the target host isn't the constraint here.
 WORKDIR /app
 RUN mkdir -p /app/xenova-deps && \
-    cp -rL node_modules/.bun/@xenova+transformers@*/node_modules/. /app/xenova-deps/ && \
-    cp -rL node_modules/.bun/onnxruntime-node@*/node_modules/. /app/xenova-deps/
+    for d in node_modules/.bun/*/node_modules; do cp -rL "$d"/. /app/xenova-deps/; done
 
 FROM oven/bun:1 AS runner
 WORKDIR /app
