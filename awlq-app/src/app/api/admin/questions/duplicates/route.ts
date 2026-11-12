@@ -100,10 +100,11 @@ export async function GET(request: NextRequest) {
             LOWER(REGEXP_REPLACE(q2.statement, '\\s+', ' ', 'g'))
           ) > 0.80
           -- trigram misses AI-paraphrased questions (same scenario, different nouns);
-          -- cosine similarity over embeddings catches those. 0.90 is a starting point,
-          -- tune after reviewing real matches.
+          -- cosine similarity over embeddings catches those. Lowered from 0.90 to
+          -- 0.80 after the "Neo" pack test found real duplicates scoring as low
+          -- as 0.80 with the local all-MiniLM-L6-v2 model.
           OR (q1.embedding IS NOT NULL AND q2.embedding IS NOT NULL
-              AND 1 - (q1.embedding <=> q2.embedding) > 0.90)
+              AND 1 - (q1.embedding <=> q2.embedding) > 0.80)
         )
       LIMIT 500
     `;

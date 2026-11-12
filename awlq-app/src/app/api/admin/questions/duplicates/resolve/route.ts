@@ -5,7 +5,10 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 
 const SIMILARITY_THRESHOLD = 0.8;
-const EMBEDDING_SIMILARITY_THRESHOLD = 0.9;
+// Lowered from 0.90: the "Neo" pack test found real paraphrased duplicates
+// (same scenario, different company/sector names) scoring as low as 0.80
+// cosine with the local all-MiniLM-L6-v2 model — 0.90 missed most of them.
+const EMBEDDING_SIMILARITY_THRESHOLD = 0.8;
 
 type Body = {
   certificationCode?: string;
