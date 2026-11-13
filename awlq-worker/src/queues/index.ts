@@ -21,11 +21,14 @@ export type QuestionGenerationJobData = {
   certificationPresetId: string;
   certificationCode: string;
   certificationName: string;
+  examLevel: string | null;
   triggerType: "scheduled" | "weak_area" | "manual";
   domains: Array<{
+    id: string;
     domainName: string;
     weightPercent: number;
     subTopics: string[];
+    examGuideSection: string;
   }>;
   targetCount: number;
   difficulty?: "easy" | "medium" | "hard" | "mixed";
@@ -44,6 +47,7 @@ export type FeedbackAnalysisJobData = {
 
 export type PerformanceComputeJobData = {
   certificationPresetId?: string;
+  certificationCode?: string;
   forceRecompute?: boolean;
 };
 

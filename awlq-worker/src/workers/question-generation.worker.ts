@@ -3,6 +3,7 @@ import { connection, QuestionGenerationJobData } from "../queues/index.js";
 import { prisma } from "../prisma.js";
 import { generateAndPersistQuestions } from "../services/question-builder.js";
 import { logger } from "../shared/logger.js";
+import { extractExamGuideSection } from "../services/blueprint-parser.js";
 
 export function createQuestionGenerationWorker(): Worker {
   return new Worker<QuestionGenerationJobData>(
@@ -10,12 +11,26 @@ export function createQuestionGenerationWorker(): Worker {
     async (job) => {
       const data = job.data;
 
+      const domains = await prisma.examBlueprintDomain.findMany({
+        where: { certificationPresetId: data.certificationPresetId, active: true },
+        select: { id: true, domainName: true, weightPercent: true, subTopics: true },
+      });
+      if (domains.length === 0) {
+        logger.warn({ certificationPresetId: data.certificationPresetId }, "question-generation: skipped, no active ExamBlueprintDomain");
+        return;
+      }
+      const cert = await prisma.certificationPreset.findUnique({
+        where: { id: data.certificationPresetId },
+        select: { examGuide: true, examLevel: true },
+      });
+      const guide = cert?.examGuide ?? "";
+
       logger.info(
         {
           cert: data.certificationCode,
           trigger: data.triggerType,
           target: data.targetCount,
-          domains: data.domains.length,
+          domains: domains.length,
         },
         "question-generation: starting"
       );
@@ -24,7 +39,14 @@ export function createQuestionGenerationWorker(): Worker {
         certificationPresetId: data.certificationPresetId,
         certificationCode: data.certificationCode,
         certificationName: data.certificationName,
-        domains: data.domains,
+        domains: domains.map((domain, index) => ({
+          id: domain.id,
+          domainName: domain.domainName,
+          weightPercent: domain.weightPercent,
+          subTopics: Array.isArray(domain.subTopics) ? (domain.subTopics as string[]) : [],
+          examGuideSection: extractExamGuideSection(guide, domain.domainName, domains[index + 1]?.domainName),
+        })),
+        examLevel: cert?.examLevel ?? null,
         totalTarget: data.targetCount,
         difficulty: data.difficulty,
         triggerType: data.triggerType,

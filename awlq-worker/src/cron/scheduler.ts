@@ -15,6 +15,7 @@ import {
 import { prisma } from "../prisma.js";
 import { config } from "../config.js";
 import { logger } from "../shared/logger.js";
+import { extractExamGuideSection } from "../services/blueprint-parser.js";
 
 async function getActiveCerts() {
   return prisma.certificationPreset.findMany({
@@ -23,9 +24,11 @@ async function getActiveCerts() {
       id: true,
       code: true,
       name: true,
+      examGuide: true,
+      examLevel: true,
       blueprintDomains: {
         where: { active: true },
-        select: { domainName: true, weightPercent: true, subTopics: true },
+        select: { id: true, domainName: true, weightPercent: true, subTopics: true },
       },
     },
   });
@@ -309,19 +312,23 @@ export async function expandCronJob(
   if (type === "question-generation") {
     const certs = await getActiveCerts();
     for (const cert of certs) {
-      const domains =
-        cert.blueprintDomains.length > 0
-          ? cert.blueprintDomains.map((d) => ({
+      if (cert.blueprintDomains.length === 0) {
+        logger.warn({ certificationPresetId: cert.id }, "question-generation: skipped, no active ExamBlueprintDomain");
+        continue;
+      }
+      const domains = cert.blueprintDomains.map((d, index) => ({
+              id: d.id,
               domainName: d.domainName,
               weightPercent: d.weightPercent,
               subTopics: Array.isArray(d.subTopics) ? (d.subTopics as string[]) : [],
-            }))
-          : [{ domainName: "General AWS", weightPercent: 100, subTopics: [] }];
+              examGuideSection: extractExamGuideSection(cert.examGuide ?? "", d.domainName, cert.blueprintDomains[index + 1]?.domainName),
+            }));
 
       await questionGenerationQueue.add(`gen-${cert.code}`, {
         certificationPresetId: cert.id,
         certificationCode: cert.code,
         certificationName: cert.name,
+        examLevel: cert.examLevel,
         triggerType: "scheduled",
         domains,
         targetCount: 15,

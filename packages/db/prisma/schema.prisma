@@ -17,6 +17,13 @@ enum UserAccessStatus {
   rejected
 }
 
+enum ExamLevel {
+  FOUNDATIONAL
+  ASSOCIATE
+  PROFESSIONAL
+  SPECIALTY
+}
+
 // ─── Better Auth required tables ──────────────────────────────────────────────
 
 model User {
@@ -192,6 +199,7 @@ model CertificationPreset {
   name             String
   description      String
   examGuide        String?
+  examLevel        ExamLevel?
   examMinutes      Int                    @default(90)
   passingScorePercent Int                 @default(70)
   active           Boolean                @default(true)
@@ -347,6 +355,8 @@ model StudyQuestion {
   active                Boolean                 @default(true)
   certificationPresetId String?
   certificationPreset   CertificationPreset?    @relation(fields: [certificationPresetId], references: [id], onDelete: SetNull)
+  domainId              String?
+  domain                ExamBlueprintDomain?    @relation(fields: [domainId], references: [id], onDelete: SetNull)
   awsServiceId          String?
   awsService            AwsService?             @relation(fields: [awsServiceId], references: [id], onDelete: SetNull)
   sourceUploadedFileId  String?
@@ -367,6 +377,7 @@ model StudyQuestion {
   @@index([difficulty, active])
   @@index([questionType, active])
   @@index([certificationPresetId])
+  @@index([domainId])
   @@index([awsServiceId])
   @@index([sourceUploadedFileId])
   @@index([cachedExplainAt])
@@ -701,6 +712,7 @@ model ExamBlueprintDomain {
   domainName            String
   weightPercent         Float
   subTopics             Json?
+  questions             StudyQuestion[]
   active                Boolean             @default(true)
   createdAt             DateTime            @default(now())
   updatedAt             DateTime            @updatedAt
