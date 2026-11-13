@@ -26,6 +26,9 @@ export function AdminCertificationDetailScreen({ certificationId }: Props) {
   const [passingScorePercent, setPassingScorePercent] = useState(70);
   const [active, setActive] = useState(true);
   const [displayOrder, setDisplayOrder] = useState(0);
+  const [badgeImageFile, setBadgeImageFile] = useState<File | null>(null);
+  const [badgeImagePreview, setBadgeImagePreview] = useState<string | null>(null);
+  const [badgeUploading, setBadgeUploading] = useState(false);
   const [editSaving, setEditSaving] = useState(false);
   const [editMsg, setEditMsg] = useState<string | null>(null);
   const [editError, setEditError] = useState<string | null>(null);
@@ -66,12 +69,25 @@ export function AdminCertificationDetailScreen({ certificationId }: Props) {
     setEditError(null);
     setEditMsg(null);
     try {
-      await updateAdminCertification(certificationId, { name, description, examMinutes, passingScorePercent, active, displayOrder });
+      let badgeImageUrl = data?.badgeImageUrl;
+      if (badgeImageFile) {
+        setBadgeUploading(true);
+        const formData = new FormData();
+        formData.set("image", badgeImageFile);
+        const response = await fetch("/api/user/badge-image", { method: "POST", credentials: "include", body: formData });
+        const result = await response.json() as { imageUrl?: string; error?: string };
+        if (!response.ok || !result.imageUrl) throw new Error(result.error ?? "Falha ao enviar imagem.");
+        badgeImageUrl = result.imageUrl;
+      }
+      await updateAdminCertification(certificationId, { name, description, examMinutes, passingScorePercent, active, displayOrder, ...(badgeImageFile ? { badgeImageUrl } : {}) });
+      setBadgeImageFile(null);
+      setBadgeImagePreview(null);
       setEditMsg("Certificacao atualizada.");
       await loadDetail();
     } catch (err) {
       setEditError(err instanceof Error ? err.message : "Erro ao salvar.");
     } finally {
+      setBadgeUploading(false);
       setEditSaving(false);
     }
   }
@@ -204,13 +220,21 @@ export function AdminCertificationDetailScreen({ certificationId }: Props) {
         </div>
 
         <div className="flex items-center gap-3">
+          {badgeImagePreview || data.badgeImageUrl ? <img src={badgeImagePreview ?? data.badgeImageUrl ?? ""} alt={`Badge ${data.name}`} className="h-16 w-16 object-contain" /> : <span className="grid h-16 w-16 place-items-center border border-[#334155] font-mono text-[9px] text-[#64748b]">Sem badge</span>}
+          <label className="space-y-1">
+            <span className="block font-mono text-[10px] uppercase text-[#64748b]">Imagem do badge (JPEG, PNG ou WebP, até 4 MB)</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0] ?? null; if (file && (file.size > 4 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type))) { setEditError("Imagem deve ser JPEG, PNG ou WebP e ter no maximo 4 MB."); event.target.value = ""; return; } setBadgeImageFile(file); setBadgeImagePreview(file ? URL.createObjectURL(file) : null); }} className="block text-xs text-[#e2e8f0]" />
+          </label>
+        </div>
+
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => void handleSaveEdit()}
             disabled={editSaving}
             className="border border-[#f97316] px-3 py-1.5 font-mono text-xs uppercase text-[#f97316] hover:bg-[#f97316]/10 disabled:opacity-50"
           >
-            {editSaving ? "Salvando..." : "Salvar alteracoes"}
+            {editSaving || badgeUploading ? "Salvando..." : "Salvar alteracoes"}
           </button>
           {editMsg && <p className="font-mono text-xs text-[#86efac]">{editMsg}</p>}
           {editError && <p className="font-mono text-xs text-[#fca5a5]">{editError}</p>}

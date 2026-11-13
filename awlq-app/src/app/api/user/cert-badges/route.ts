@@ -43,9 +43,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "badgeUrl invalido." }, { status: 400 });
   }
 
-  const badgeImageUrl = typeof body.badgeImageUrl === "string" && body.badgeImageUrl.trim()
+  let badgeImageUrl = typeof body.badgeImageUrl === "string" && body.badgeImageUrl.trim()
     ? body.badgeImageUrl.trim()
     : null;
+  if (!badgeImageUrl && body.certificationPresetId) {
+    const preset = await prisma.certificationPreset.findUnique({ where: { id: body.certificationPresetId }, select: { badgeImageUrl: true } });
+    badgeImageUrl = preset?.badgeImageUrl ?? null;
+  }
 
   const userId = auth.user.id;
 

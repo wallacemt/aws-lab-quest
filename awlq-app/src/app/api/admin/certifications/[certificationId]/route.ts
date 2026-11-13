@@ -36,6 +36,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
       passingScorePercent: true,
       active: true,
       displayOrder: true,
+      badgeImageUrl: true,
       examGuide: true,
       createdAt: true,
       updatedAt: true,
@@ -73,6 +74,7 @@ export const PATCH = withAdminAudit("certifications/[certificationId]", async (r
     passingScorePercent?: number;
     active?: boolean;
     displayOrder?: number;
+    badgeImageUrl?: string | null;
   };
   try {
     body = await request.json();
@@ -92,6 +94,7 @@ export const PATCH = withAdminAudit("certifications/[certificationId]", async (r
     passingScorePercent?: number;
     active?: boolean;
     displayOrder?: number;
+    badgeImageUrl?: string | null;
   } = {};
 
   if (body.name !== undefined) {
@@ -128,6 +131,17 @@ export const PATCH = withAdminAudit("certifications/[certificationId]", async (r
   }
 
   if (body.active !== undefined) data.active = Boolean(body.active);
+
+  if (body.badgeImageUrl !== undefined) {
+    if (body.badgeImageUrl !== null && typeof body.badgeImageUrl !== "string") {
+      return NextResponse.json({ error: "badgeImageUrl invalido." }, { status: 422 });
+    }
+    const url = body.badgeImageUrl?.trim() ?? "";
+    if (url) {
+      try { new URL(url); } catch { return NextResponse.json({ error: "badgeImageUrl invalido." }, { status: 422 }); }
+    }
+    data.badgeImageUrl = url || null;
+  }
 
   if (body.displayOrder !== undefined) {
     if (!Number.isFinite(body.displayOrder)) {

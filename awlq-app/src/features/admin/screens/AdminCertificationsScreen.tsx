@@ -105,6 +105,7 @@ export function AdminCertificationsScreen() {
               <tr>
                 <th className="px-3 py-2">Codigo</th>
                 <th className="px-3 py-2">Nome</th>
+                <th className="px-3 py-2">Badge</th>
                 <th className="px-3 py-2 text-center">Ativa</th>
                 <th className="px-3 py-2 text-center">Questoes</th>
                 <th className="px-3 py-2 text-center">Usuarios alvo</th>
@@ -117,6 +118,9 @@ export function AdminCertificationsScreen() {
                 <tr key={cert.id} className="border-b border-[#1e293b] text-[#e2e8f0] hover:bg-white/[0.02]">
                   <td className="px-3 py-2 font-mono text-xs">{cert.code}</td>
                   <td className="px-3 py-2 text-sm">{cert.name}</td>
+                  <td className="px-3 py-2">
+                    {cert.badgeImageUrl ? <img src={cert.badgeImageUrl} alt={`Badge ${cert.name}`} className="h-10 w-10 object-contain" /> : <span className="grid h-10 w-10 place-items-center border border-[#334155] font-mono text-[8px] text-[#64748b]">—</span>}
+                  </td>
                   <td className="px-3 py-2 text-center">
                     <span
                       className={`border px-1.5 py-0.5 font-mono text-[10px] ${
@@ -154,7 +158,7 @@ export function AdminCertificationsScreen() {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-3 py-6 text-center font-mono text-xs text-[#64748b]">
+                  <td colSpan={8} className="px-3 py-6 text-center font-mono text-xs text-[#64748b]">
                     Nenhuma certificacao encontrada.
                   </td>
                 </tr>

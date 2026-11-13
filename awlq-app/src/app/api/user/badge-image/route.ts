@@ -3,6 +3,7 @@ import { requireApprovedUser } from "@/lib/user-auth";
 import { verifyImageMagicBytes } from "@/lib/input-validation";
 import { supabase } from "@/lib/supabase";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { requireAdmin } from "@/lib/admin-auth";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 4 * 1024 * 1024; // 4 MB
@@ -14,7 +15,8 @@ const EXT_MAP: Record<string, string> = {
 };
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApprovedUser(request);
+  const admin = await requireAdmin(request);
+  const auth = admin.ok ? { user: { id: admin.userId }, response: null } : await requireApprovedUser(request);
   if (auth.response) return auth.response;
 
   // LSF-2026-209: throttle uploads per user

@@ -95,6 +95,7 @@ export type AdminCertificationListItem = {
   active: boolean;
   displayOrder: number;
   hasExamGuide: boolean;
+  badgeImageUrl: string | null;
   updatedAt: string;
   _count: {
     questions: number;
@@ -119,6 +120,7 @@ export type AdminCertificationUpdatePayload = {
   passingScorePercent?: number;
   active?: boolean;
   displayOrder?: number;
+  badgeImageUrl?: string | null;
 };
 
 export type AdminCertificationCreatePayload = {
