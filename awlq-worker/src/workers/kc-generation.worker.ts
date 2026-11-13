@@ -17,7 +17,7 @@ export function createKcGenerationWorker(): Worker {
     },
     {
       connection,
-      // Low concurrency — each job makes a Gemini call; the rate limiter in ai.ts
+      // Low concurrency — each job makes an AI call; the rate limiter in ai.ts
       // serializes them, but cap concurrency to avoid memory pressure.
       concurrency: 2,
       // AI retries in callAI() can push a single job close to BullMQ's 30s default lock.

@@ -101,7 +101,7 @@ Before opening a PR, `CONTRIBUTING.md`'s minimum bar is: `npm run lint`, `npx ts
 ```
 StudySessionHistory (user answers)
   → feedback-analysis.worker    (flags weak areas, correctRate < 60%)
-  → question-generation.worker  (Gemini prompt weighted by ExamBlueprintDomain)
+  → question-generation.worker  (OpenRouter prompt weighted by ExamBlueprintDomain)
   → performance-compute.worker   (correctRate, discrimination index)
   → quality-review.worker        (AI retires or rewrites low-quality questions)
   → back into the study pool
@@ -141,11 +141,11 @@ Better Auth 1.5 (email/password) — config in `lib/auth.ts`, client helpers in 
 
 ### AI integration
 
-`lib/ai.ts` + `lib/ai-config.ts` resolve the Gemini API key/model per-context from the admin-editable `SystemConfig` table, falling back to `GEMINI_API_KEY` / `GEMINI_MODEL` env vars (default `gemini-2.5-flash`). The worker (`awlq-worker/src/ai.ts`) has its own token-bucket rate limiter to respect Gemini RPM/TPM quotas — it does not share the app's client.
+`lib/ai.ts` + `lib/ai-config.ts` call OpenRouter and resolve the API key/model per-context from the admin-editable `SystemConfig` table, falling back to `OPENROUTER_API_KEY` / `AI_MODEL` (default `openrouter/free`). The worker (`awlq-worker/src/ai.ts`) has its own rate limiter; it does not share the app's client.
 
 ### PDF ingestion pipeline
 
-Admin uploads a PDF → Supabase Storage → `AdminUploadedFile` row → `AdminIngestionJob` row → `question-generation.worker` extracts structured question blocks via Gemini → `usageHash` dedup → persisted as `StudyQuestion`.
+Admin uploads a PDF → Supabase Storage → `AdminUploadedFile` row → `AdminIngestionJob` row → `question-generation.worker` extracts structured question blocks via OpenRouter → `usageHash` dedup → persisted as `StudyQuestion`.
 
 ## Design system
 

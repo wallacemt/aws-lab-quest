@@ -112,7 +112,7 @@ Mecanismo central do produto para manter o banco de questões atualizado e calib
 ```text
 StudySessionHistory (respostas do usuário)
   → feedback-analysis.worker    (marca áreas fracas, correctRate < 60%)
-  → question-generation.worker  (prompt Gemini ponderado por ExamBlueprintDomain)
+  → question-generation.worker  (prompt OpenRouter ponderado por ExamBlueprintDomain)
   → performance-compute.worker  (correctRate, índice de discriminação)
   → quality-review.worker       (IA aposenta ou reescreve questões de baixa qualidade)
   → de volta ao pool de estudo
@@ -136,7 +136,7 @@ Cada worker possui concorrência limitada (`concurrency: 1` para jobs que usam I
 | Auth | Better Auth 1.5 (email/senha, sessões) |
 | ORM | Prisma 7 + PostgreSQL |
 | Storage & Realtime | Supabase |
-| AI | Google Gemini API (`@google/generative-ai`) |
+| AI | OpenRouter API |
 | Estado | Zustand 5 |
 | Animações | Framer Motion 12 |
 | Email | Resend (HTTP API) |
@@ -147,7 +147,7 @@ Cada worker possui concorrência limitada (`concurrency: 1` para jobs que usam I
 |---|---|
 | Filas | BullMQ 5 + IORedis |
 | ORM | Prisma 7 (DB compartilhado) |
-| AI | Google Gemini API |
+| AI | OpenRouter API |
 | Logs | Pino 9 |
 | Runtime | Node.js 22 / Bun |
 
@@ -157,7 +157,7 @@ Cada worker possui concorrência limitada (`concurrency: 1` para jobs que usam I
 
 - Node.js 22+ (ou Bun)
 - Docker + Docker Compose
-- Conta Google Cloud com Gemini API habilitada
+- Chave OpenRouter (configurável no painel ou por `OPENROUTER_API_KEY`)
 - Projeto Supabase (Storage + Realtime)
 - Domínio de envio verificado no Resend
 
@@ -235,7 +235,7 @@ Crie os arquivos `.env` a partir de [`.env.example`](.env.example).
 | `REDIS_URL` | URL do Redis (ex.: `redis://localhost:6379`) |
 | `BETTER_AUTH_SECRET` | String aleatória com pelo menos 32 caracteres |
 | `BETTER_AUTH_URL` | URL base da aplicação |
-| `GEMINI_API_KEY` | Chave da Google Generative AI |
+| `OPENROUTER_API_KEY` | Chave da API OpenRouter (opcional se configurada no painel) |
 | `SUPABASE_URL` | URL do projeto Supabase |
 | `SUPABASE_SERVICE_ROLE_KEY` | Service role JWT do Supabase |
 | `SUPABASE_ANON_KEY` | Anon key do Supabase |
@@ -246,7 +246,7 @@ Crie os arquivos `.env` a partir de [`.env.example`](.env.example).
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Modelo Gemini para geração |
+| `AI_MODEL` | `openrouter/free` | Modelo OpenRouter padrão |
 | `POLLINATIONS_API_KEY` | — | Chave para geração de imagens de badges |
 | `ADMIN_EMAIL` | — | Email do admin inicial (seed) |
 | `ADMIN_PASSWORD` | — | Senha do admin inicial (seed) |
@@ -377,7 +377,7 @@ Convenção no app: `src/app/` permanece fino (roteamento + data fetch no servid
 ### Pipeline de questões via IA
 
 ```text
-PDF/Markdown → Extração → Segmentação de blocos → Gemini API
+PDF/Markdown → Extração → Segmentação de blocos → OpenRouter API
 → Validação (schema, mínimo de opções) → Deduplicação (usageHash)
 → Persistência no banco
 ```

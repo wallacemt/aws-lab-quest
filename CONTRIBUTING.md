@@ -50,7 +50,7 @@ Ao participar deste projeto, você concorda em seguir nosso [Código de Conduta]
 
 - Node.js 22+
 - Docker + Docker Compose
-- Chave da API Gemini (Google AI Studio)
+- Chave da API OpenRouter (ou configure-a no painel admin)
 - Projeto Supabase
 
 ### Passos
