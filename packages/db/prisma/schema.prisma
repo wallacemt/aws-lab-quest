@@ -443,6 +443,7 @@ model StudySessionHistory {
   totalQuestions    Int
   durationSeconds   Int?
   answersSnapshot   Json
+  resultSummary     Json?
   completedAt       DateTime
   createdAt         DateTime              @default(now())
   // LGPD retention: set to true when session is older than the retention window.

@@ -19,6 +19,9 @@ import { normalizeOptionText } from "@/lib/study-option-text";
 import { isCorrectAnswer, normalizeQuestionType } from "@/lib/study-answer-utils";
 import { QuestionOption } from "@/lib/types";
 import { useReviewExplanations } from "@/features/study/review/hooks/useReviewExplanations";
+import { fromHistorySnapshot } from "@/features/study/review/adapters";
+import { filterReviewItems } from "@/features/study/review/review-filters";
+import { SimuladoReviewFilters } from "@/features/study/components/simulado/SimuladoReviewFilters";
 
 type ReviewFilter = "all" | "wrong" | "correct";
 type ResultTab = "score" | "review" | "gaps";
@@ -36,6 +39,10 @@ export function SimuladoHistoryReviewScreen({ historyId }: SimuladoHistoryReview
   const [nextStepsOpen, setNextStepsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [filter, setFilter] = useState<ReviewFilter>("all");
+  const [topicFilter, setTopicFilter] = useState("all");
+  const [timeFilter, setTimeFilter] = useState<"all" | "fast" | "slow">("all");
+  const [markedOnly, setMarkedOnly] = useState(false);
+  const [confidenceFilter, setConfidenceFilter] = useState<"all" | "false-belief" | "lucky-guess">("all");
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [showExplanations, setShowExplanations] = useState(true);
   const explanationState = useReviewExplanations({ historyId });
@@ -95,6 +102,14 @@ export function SimuladoHistoryReviewScreen({ historyId }: SimuladoHistoryReview
   }, [historyId]);
 
   const snapshots = useMemo(() => session?.answersSnapshot ?? [], [session?.answersSnapshot]);
+  const historyReviewItems = useMemo(() => session ? fromHistorySnapshot(snapshots, session).items : [], [session, snapshots]);
+  const filteredReviewItems = useMemo(() => filterReviewItems(historyReviewItems, {
+    outcome: filter,
+    topic: topicFilter,
+    time: timeFilter,
+    markedOnly,
+    confidence: confidenceFilter,
+  }), [historyReviewItems, filter, topicFilter, timeFilter, markedOnly, confidenceFilter]);
 
   const snapshotsWithResult = useMemo(
     () =>
@@ -117,17 +132,9 @@ export function SimuladoHistoryReviewScreen({ historyId }: SimuladoHistoryReview
     [snapshots],
   );
 
-  const filteredSnapshots = useMemo(() => {
-    if (filter === "wrong") {
-      return snapshotsWithResult.filter((item) => !item.correct);
-    }
-
-    if (filter === "correct") {
-      return snapshotsWithResult.filter((item) => item.correct);
-    }
-
-    return snapshotsWithResult;
-  }, [filter, snapshotsWithResult]);
+  const filteredQuestionIds = new Set(filteredReviewItems.map((item) => item.questionId));
+  const filteredSnapshots = snapshotsWithResult.filter((item) => filteredQuestionIds.has(item.questionId));
+  const historyTopics = [...new Set(historyReviewItems.map((item) => item.topic?.trim() || "OUTROS"))];
 
   const selectedIndex = filteredSnapshots.findIndex((item) => item.questionId === selectedQuestionId);
   const selectedQuestion = selectedIndex >= 0 ? filteredSnapshots[selectedIndex] : (filteredSnapshots[0] ?? null);
@@ -345,7 +352,7 @@ export function SimuladoHistoryReviewScreen({ historyId }: SimuladoHistoryReview
             }} className="flex flex-wrap border-b border-[var(--pixel-border)]">
               {([["score", "Score"], ["review", "Revisão"], ["gaps", "Pontos fortes e fracos"]] as const).map(([tab, label], index) => <button key={tab} ref={(element) => { tabRefs.current[index] = element; }} id={`history-simulado-tab-${tab}`} type="button" role="tab" aria-selected={resultTab === tab} aria-controls={`history-simulado-panel-${tab}`} tabIndex={resultTab === tab ? 0 : -1} onClick={() => setResultTab(tab)} className={`border-b-2 px-4 py-3 font-mono text-[10px] uppercase ${resultTab === tab ? "border-[var(--pixel-primary)] text-[var(--pixel-primary)]" : "border-transparent text-[var(--pixel-subtext)]"}`}>{label}</button>)}
             </div>
-            {resultTab === "score" && <div id="history-simulado-panel-score" role="tabpanel" aria-labelledby="history-simulado-tab-score" tabIndex={0}><SimuladoResultOverview overview={{ points: scorePoints, maxPoints: 1000, minimumCertificationPoints: 700, bestArea: null, weakestArea: null }} calculating={false} submitted loadingMotivationalMessage={false} motivationalMessage={null} /></div>}
+            {resultTab === "score" && <div id="history-simulado-panel-score" role="tabpanel" aria-labelledby="history-simulado-tab-score" tabIndex={0}><SimuladoResultOverview overview={{ points: scorePoints, maxPoints: 1000, minimumCertificationPoints: 700, bestArea: session.resultSummary?.bestArea ?? null, weakestArea: session.resultSummary?.weakestArea ?? null }} calculating={false} submitted loadingMotivationalMessage={false} motivationalMessage={session.resultSummary?.motivationalMessage ?? null} /></div>}
             {resultTab === "gaps" && <div id="history-simulado-panel-gaps" role="tabpanel" aria-labelledby="history-simulado-tab-gaps" tabIndex={0} className="space-y-3">
               {historicalWeakServices.length ? historicalWeakServices.map((item) => <p key={`${item.serviceCode}-${item.topic}`} className="font-[var(--font-body)] text-sm">{item.topic}: {item.errors}/{item.attempts} erros ({item.errorRate}%)</p>) : <p className="font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">Ainda não há pontos fracos históricos disponíveis.</p>}
             </div>}
@@ -371,6 +378,7 @@ export function SimuladoHistoryReviewScreen({ historyId }: SimuladoHistoryReview
                     </PixelButton>
                   </div>
                 </div>
+                <SimuladoReviewFilters outcome={filter} onOutcomeChange={setFilter} topic={topicFilter} onTopicChange={setTopicFilter} topics={historyTopics} time={timeFilter} onTimeChange={setTimeFilter} confidence={confidenceFilter} onConfidenceChange={setConfidenceFilter} markedOnly={markedOnly} onMarkedOnlyChange={setMarkedOnly} />
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">

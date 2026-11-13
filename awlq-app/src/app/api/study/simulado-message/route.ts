@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireApprovedUser } from "@/lib/user-auth";
-import { callAIWithSystem } from "@/lib/ai";
+import { generateSimuladoMessage } from "@/lib/simulado-message";
 
 type Body = {
   userName?: string;
@@ -13,60 +13,23 @@ type Body = {
   weakestArea?: string | null;
 };
 
-function fallbackMessage(passed: boolean, firstName: string): string {
-  if (passed) {
-    return `Excelente desempenho, ${firstName}! Voce provou que esta pronto para a certificacao. Eu acredito em voce!`;
-  }
-  return `Nao desanime, ${firstName}! Cada tentativa e um passo a mais na sua jornada. Continue praticando — acreditamos em voce!`;
-}
-
-function firstName(name: string): string {
-  return (name.trim().split(/\s+/)[0] ?? name).trim();
-}
-
 export async function POST(request: NextRequest) {
   const auth = await requireApprovedUser(request);
   if (auth.response) return auth.response;
 
   const body = (await request.json().catch(() => ({}))) as Body;
 
-  const name = typeof body.userName === "string" && body.userName.trim() ? body.userName.trim() : "estudante";
-  const first = firstName(name);
-  const cert = body.certificationCode ?? "AWS";
   const score = typeof body.scorePercent === "number" ? body.scorePercent : 0;
   const passed = body.passed ?? score >= 70;
-  const correct = body.correctAnswers ?? 0;
-  const total = body.totalQuestions ?? 0;
-  const bestArea = body.bestArea ?? null;
-  const weakestArea = body.weakestArea ?? null;
-
-  const context = [
-    `Nome: ${name}`,
-    `Certificacao: ${cert}`,
-    `Resultado: ${score}% (${correct}/${total} questoes corretas)`,
-    `Status: ${passed ? "APROVADO" : "NAO APROVADO"}`,
-    bestArea ? `Melhor area: ${bestArea}` : null,
-    weakestArea ? `Area mais fraca: ${weakestArea}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  const systemPrompt = passed
-    ? `Voce e o tutor motivacional do AWS Quest, um app gamificado de estudos para certificacoes AWS. Escreva uma mensagem curta (3-4 frases) em portugues, calorosa e pessoal, parabenizando o estudante por ter atingido a pontuacao minima no simulado. Mencione o esforco e dedicacao, nao apenas o resultado. Se houver uma area de destaque, elogie especificamente. Termine SEMPRE com a frase exata: "Eu acredito em voce!". Escreva apenas o texto da mensagem, sem aspas, sem prefixo.`
-    : `Voce e o tutor motivacional do AWS  Quest, um app gamificado de estudos para certificacoes AWS. Escreva uma mensagem curta (3-4 frases) em portugues, acolhedora e encorajadora, para um estudante que nao atingiu a pontuacao minima no simulado. Mostre empatia real, normalize o erro como parte da jornada, e aponte um caminho concreto de melhora (se houver area fraca, mencione-a). Termine SEMPRE com a frase exata: "Nos acreditamos em voce!". Escreva apenas o texto da mensagem, sem aspas, sem prefixo.`;
-
-  const userPrompt = `Dados do simulado:\n${context}\n\nEscreva a mensagem personalizada para ${first}:`;
-
-  try {
-    const text = await Promise.race([
-      callAIWithSystem(userPrompt, "SIMULADO_MESSAGE", systemPrompt),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), 12000)),
-    ]);
-
-    const message = text.trim().length > 20 ? text.trim() : fallbackMessage(passed, first);
-
-    return NextResponse.json({ message });
-  } catch {
-    return NextResponse.json({ message: fallbackMessage(passed, first) });
-  }
+  const message = await generateSimuladoMessage({
+    userName: typeof body.userName === "string" ? body.userName : "estudante",
+    certificationCode: body.certificationCode,
+    scorePercent: score,
+    passed,
+    correctAnswers: body.correctAnswers ?? 0,
+    totalQuestions: body.totalQuestions ?? 0,
+    bestArea: body.bestArea ?? null,
+    weakestArea: body.weakestArea ?? null,
+  });
+  return NextResponse.json({ message });
 }

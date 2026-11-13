@@ -73,6 +73,11 @@ export type StudyHistoryItem = {
   durationSeconds?: number | null;
   completedAt: string;
   answersSnapshot: StudyAnswerSnapshotPayload[];
+  resultSummary?: {
+    bestArea: import("@/types/questions").TopicPerformance | null;
+    weakestArea: import("@/types/questions").TopicPerformance | null;
+    motivationalMessage: string | null;
+  } | null;
   packName?: string | null;
   packArtworkUrl?: string | null;
 };
@@ -114,6 +119,7 @@ export type NewAchievementPayload = {
 export type SaveStudyHistoryResult = {
   ok: boolean;
   itemId?: string;
+  resultSummary?: StudyHistoryItem["resultSummary"];
   prevXp?: number;
   newXp?: number;
   newAchievements?: NewAchievementPayload[];
@@ -330,12 +336,13 @@ export async function saveStudyHistory(payload: SaveStudyHistoryPayload): Promis
     return { ok: false };
   }
 
-  type HistoryResponse = { item?: { id?: string }; prevXp?: number; newXp?: number; newAchievements?: NewAchievementPayload[] };
+  type HistoryResponse = { item?: { id?: string; resultSummary?: StudyHistoryItem["resultSummary"] }; prevXp?: number; newXp?: number; newAchievements?: NewAchievementPayload[] };
   const data = await parseJson<HistoryResponse>(response).catch((): HistoryResponse => ({}));
 
   return {
     ok: true,
     itemId: typeof data.item?.id === "string" ? data.item.id : undefined,
+    resultSummary: data.item?.resultSummary,
     prevXp: typeof data.prevXp === "number" ? data.prevXp : undefined,
     newXp: typeof data.newXp === "number" ? data.newXp : undefined,
     newAchievements: Array.isArray(data.newAchievements) ? data.newAchievements : undefined,
