@@ -194,6 +194,10 @@ export function SimuladoExamFlow() {
     action();
   }
 
+  function openPreSubmitSummary() {
+    advance(() => setShowPreSubmitSummary(true));
+  }
+
   return (
     <>
       {inReviewFlow && scoreOverview && (
@@ -477,17 +481,17 @@ export function SimuladoExamFlow() {
                                 return;
                               }
                               if (action === "show-summary") {
-                                setShowPreSubmitSummary(true);
+                                openPreSubmitSummary();
                                 return;
                               }
                               if (action === "submit") {
-                                setShowPreSubmitSummary(true);
+                                openPreSubmitSummary();
                                 return;
                               }
                               advance(() => void goToQuestion(currentIndex + 1));
                             }}
                             onMouseEnter={openConfidencePromptIfNeeded}
-                            disabled={reviewEachAnswer ? (!confirmedAnswers.has(currentQuestion.id) && !normalizeAnswerValue(answers[currentQuestion.id]).length) : currentIndex === questions.length - 1}
+                            disabled={reviewEachAnswer ? (!confirmedAnswers.has(currentQuestion.id) && !normalizeAnswerValue(answers[currentQuestion.id]).length) : false}
                           >
                             {reviewEachAnswer && !submitted && !confirmedAnswers.has(currentQuestion.id) ? "Conferir resposta" : currentIndex === questions.length - 1 ? "Enviar simulado" : "Proxima →"}
                           </PixelButton>
@@ -513,7 +517,7 @@ export function SimuladoExamFlow() {
                             Encerrar
                           </PixelButton>
                           <PixelButton
-                            onClick={() => setShowPreSubmitSummary(true)}
+                            onClick={openPreSubmitSummary}
                             disabled={!allQuestionsAnswered}
                             className="justify-center"
                           >
@@ -549,7 +553,7 @@ export function SimuladoExamFlow() {
                   {inExamFlow && (
                     <div className="flex flex-col gap-2 border-t border-[var(--pixel-border)] pt-3">
                       <PixelButton
-                        onClick={() => setShowPreSubmitSummary(true)}
+                        onClick={openPreSubmitSummary}
                         disabled={!allQuestionsAnswered}
                         className="w-full justify-center"
                       >
