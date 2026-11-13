@@ -293,6 +293,7 @@ export function SimuladoHistoryReviewScreen({ historyId }: SimuladoHistoryReview
   return (
     <AppLayout>
       <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 xl:px-8">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <PixelCard className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -335,6 +336,23 @@ export function SimuladoHistoryReviewScreen({ historyId }: SimuladoHistoryReview
             </div>
           )}
         </PixelCard>
+        {session && (
+          <PixelCard className="flex flex-col items-center justify-center gap-3 text-center">
+            <div className="h-40 w-40 overflow-hidden border-2 border-[var(--pixel-border)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={session.packArtworkUrl ?? "https://djitwkagdqgbhanenonk.supabase.co/storage/v1/object/public/aws-lab-quest/cert-badges/527007c2-c79f-4240-8a20-4b502c2f5b04.png"}
+                alt={session.packName ?? session.title}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div>
+              <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Pack do simulado</p>
+              <h2 className="font-[var(--font-body)] text-lg">{session.packName ?? session.title}</h2>
+            </div>
+          </PixelCard>
+        )}
+        </div>
 
         {!loading && !error && session && (
           <>
