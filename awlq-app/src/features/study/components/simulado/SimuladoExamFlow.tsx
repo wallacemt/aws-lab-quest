@@ -14,7 +14,7 @@ import { ReportQuestionModal } from "@/features/study/components/ReportQuestionM
 import { SimuladoPreSubmitModal } from "@/features/study/components/simulado/SimuladoPreSubmitModal";
 import { useSimuladoContext } from "@/features/study/context/SimuladoContext";
 import { resolvePrimaryAction } from "@/features/study/components/simulado/primary-action";
-import { isAnswerCorrect, normalizeAnswerValue } from "@/features/study/services";
+import { isAnswerCorrect, normalizeAnswerValue, normalizeCorrectOptions } from "@/features/study/services";
 import { buildTopicPerformance, getAverageQuestionTime } from "@/features/utils/funcs/simulado-utils";
 import { fromLiveSimulado } from "@/features/study/review/adapters";
 import { filterReviewItems } from "@/features/study/review/review-filters";
@@ -172,12 +172,16 @@ export function SimuladoExamFlow() {
     !!currentQuestion &&
     normalizeAnswerValue(answers[currentQuestion.id]).length > 0 &&
     !confidenceByQuestion[currentQuestion.id];
+  const missingMultiOptions = currentQuestion?.questionType === "multi"
+    ? Math.max(0, normalizeCorrectOptions(currentQuestion).length - normalizeAnswerValue(answers[currentQuestion.id]).length)
+    : 0;
 
   function openConfidencePromptIfNeeded() {
     if (!reviewEachAnswer && needsConfidencePrompt) setConfidencePromptOpen(true);
   }
 
   function advance(action: () => void) {
+    if (missingMultiOptions > 0) return;
     // First click (or hover) surfaces the prompt; clicking again while it's already open
     // skips the rating and advances anyway, so it never traps the user.
     if (needsConfidencePrompt && !confidencePromptOpen) {
@@ -192,6 +196,10 @@ export function SimuladoExamFlow() {
     if (currentQuestion) setConfidenceForQuestion(currentQuestion.id, confidence);
     setConfidencePromptOpen(false);
     action();
+  }
+
+  function openPreSubmitSummary() {
+    advance(() => setShowPreSubmitSummary(true));
   }
 
   return (
@@ -477,19 +485,19 @@ export function SimuladoExamFlow() {
                                 return;
                               }
                               if (action === "show-summary") {
-                                setShowPreSubmitSummary(true);
+                                openPreSubmitSummary();
                                 return;
                               }
                               if (action === "submit") {
-                                setShowPreSubmitSummary(true);
+                                openPreSubmitSummary();
                                 return;
                               }
                               advance(() => void goToQuestion(currentIndex + 1));
                             }}
                             onMouseEnter={openConfidencePromptIfNeeded}
-                            disabled={reviewEachAnswer ? (!confirmedAnswers.has(currentQuestion.id) && !normalizeAnswerValue(answers[currentQuestion.id]).length) : currentIndex === questions.length - 1}
+                            disabled={missingMultiOptions > 0 || (reviewEachAnswer ? (!confirmedAnswers.has(currentQuestion.id) && !normalizeAnswerValue(answers[currentQuestion.id]).length) : false)}
                           >
-                            {reviewEachAnswer && !submitted && !confirmedAnswers.has(currentQuestion.id) ? "Conferir resposta" : currentIndex === questions.length - 1 ? "Enviar simulado" : "Proxima →"}
+                            {missingMultiOptions > 0 ? `Falta${missingMultiOptions === 1 ? "" : "m"} marcar mais ${missingMultiOptions} ${missingMultiOptions === 1 ? "opção" : "opções"}` : reviewEachAnswer && !submitted && !confirmedAnswers.has(currentQuestion.id) ? "Conferir resposta" : currentIndex === questions.length - 1 ? "Enviar simulado" : "Proxima →"}
                           </PixelButton>
                         </ConfidenceGate>
                       </div>
@@ -513,7 +521,7 @@ export function SimuladoExamFlow() {
                             Encerrar
                           </PixelButton>
                           <PixelButton
-                            onClick={() => setShowPreSubmitSummary(true)}
+                            onClick={openPreSubmitSummary}
                             disabled={!allQuestionsAnswered}
                             className="justify-center"
                           >
@@ -549,7 +557,7 @@ export function SimuladoExamFlow() {
                   {inExamFlow && (
                     <div className="flex flex-col gap-2 border-t border-[var(--pixel-border)] pt-3">
                       <PixelButton
-                        onClick={() => setShowPreSubmitSummary(true)}
+                        onClick={openPreSubmitSummary}
                         disabled={!allQuestionsAnswered}
                         className="w-full justify-center"
                       >

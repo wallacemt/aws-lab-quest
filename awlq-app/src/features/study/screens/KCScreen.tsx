@@ -353,6 +353,11 @@ export function KCScreen() {
       setFlowError("Selecione uma alternativa antes de enviar.");
       return;
     }
+    const missingMultiOptions = normalizeCorrectOptions(currentQuestion).length - normalizedAnswer.length;
+    if (currentQuestion.questionType === "multi" && missingMultiOptions > 0) {
+      setFlowError(`Falta${missingMultiOptions === 1 ? "" : "m"} marcar mais ${missingMultiOptions} ${missingMultiOptions === 1 ? "opção" : "opções"}.`);
+      return;
+    }
     setFlowError(null);
     setSubmittingAnswer(true);
     if (explanationByQuestion[currentQuestion.id]) {

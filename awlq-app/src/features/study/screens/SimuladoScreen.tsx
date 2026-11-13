@@ -495,6 +495,7 @@ export function SimuladoScreen() {
     safeLocalStorageRemove(STORAGE_KEYS.simuladoDraft);
     setShowResumeModal(false);
     setResumeDraft(null);
+    confettiFiredRef.current = false;
     setLoading(true);
 
     try {
@@ -686,6 +687,16 @@ export function SimuladoScreen() {
       ) / ["easy", "medium", "hard"].length,
     );
     const gainedXp = Math.max(30, Math.round(difficultyWeight / 4)) * correctAnswers;
+    const passingScorePercent = certInfo?.passingScorePercent ?? 70;
+    const passed = correctAnswers / totalQuestions >= passingScorePercent / 100;
+
+    // Keep Web Audio inside the submit click's user activation context.
+    confettiFiredRef.current = false;
+    if (passed && !confettiFiredRef.current) {
+      confettiFiredRef.current = true;
+      playSuccessSound();
+      void triggerConfetti();
+    }
 
     const totalDurationSeconds = Math.max(
       0,
@@ -771,18 +782,11 @@ export function SimuladoScreen() {
     setShowPreSubmitSummary(false);
     setCurrentIndex(0);
     const performance = buildTopicPerformance(questions, answers);
-    const overview = buildScoreOverview(correctAnswers, totalQuestions, performance, certInfo?.passingScorePercent ?? 70);
+    const overview = buildScoreOverview(correctAnswers, totalQuestions, performance, passingScorePercent);
     setScoreOverview(overview);
     setShowScoreOverview(true);
     setCalculating(false);
 
-    if (!confettiFiredRef.current && overview.points >= overview.minimumCertificationPoints) {
-      confettiFiredRef.current = true;
-      playSuccessSound();
-      void triggerConfetti();
-    }
-
-    const passed = overview.points >= overview.minimumCertificationPoints;
     setMotivationalMessage(null);
     setLoadingMotivationalMessage(true);
     void (async () => {

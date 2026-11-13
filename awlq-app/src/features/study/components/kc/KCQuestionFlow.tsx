@@ -92,6 +92,10 @@ export function KCQuestionFlow({
   onSubmitReport,
   onConfidenceSelect,
 }: Props) {
+  const selectedCount = normalizeAnswerValue(answers[currentQuestion.id]).length;
+  const missingMultiOptions = currentQuestion.questionType === "multi"
+    ? Math.max(0, normalizeCorrectOptions(currentQuestion).length - selectedCount)
+    : 0;
   return (
     <>
       <PixelCard className="flex flex-wrap items-center justify-between gap-2">
@@ -198,8 +202,8 @@ export function KCQuestionFlow({
             Denunciar questao
           </PixelButton>
           {!submittedCurrent ? (
-            <PixelButton onClick={onSubmitAnswer} disabled={loadingExplanation || submittingAnswer}>
-              {submittingAnswer ? "Gerando feedback..." : "Enviar resposta"}
+            <PixelButton onClick={onSubmitAnswer} disabled={loadingExplanation || submittingAnswer || missingMultiOptions > 0}>
+              {missingMultiOptions > 0 ? `Falta${missingMultiOptions === 1 ? "" : "m"} marcar mais ${missingMultiOptions} ${missingMultiOptions === 1 ? "opção" : "opções"}` : submittingAnswer ? "Gerando feedback..." : "Enviar resposta"}
             </PixelButton>
           ) : currentIndex < questions.length - 1 ? (
             <PixelButton onClick={onNextQuestion}>Proxima</PixelButton>
