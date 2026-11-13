@@ -127,7 +127,7 @@ Fatos verificados no código que condicionam o Blueprint:
 | FEAT-03.3 | Links para trilhas relacionadas ao serviço do gap | feat | S |
 
 **FEAT-03.1 — Detalhe do gap com chat IA**
-- Descrição: ao clicar num serviço com gap priorizado, abrir tela dedicada. Layout `[PERGUNTAS | CHAT]` com o chat em `Drawer` (shadcn) abrível/fechável. Lista as questões que o usuário **errou** naquele serviço (de `StudySessionHistory`) com alternativas certas/erradas e explicação detalhada. O chat usa "RAG simples": o contexto injetado é **apenas** a questão atual + o serviço (não a base toda) — o prompt do sistema transforma o Gemini em "especialista naquele assunto". Botão em destaque "Fazer KC sobre \<assunto\>" que entra direto no fluxo de KC pré-filtrado por aquele serviço.
+- Descrição: ao clicar num serviço com gap priorizado, abrir tela dedicada. Layout `[PERGUNTAS | CHAT]` com o chat em `Drawer` (shadcn) abrível/fechável. Lista as questões que o usuário **errou** naquele serviço (de `StudySessionHistory`) com alternativas certas/erradas e explicação detalhada. O chat usa "RAG simples": o contexto injetado é **apenas** a questão atual + o serviço (não a base toda) — o prompt do sistema orienta o modelo de IA a atuar como especialista naquele assunto. Botão em destaque "Fazer KC sobre \<assunto\>" que entra direto no fluxo de KC pré-filtrado por aquele serviço.
 - Critérios de aceite:
   - AC: clicar num gap abre a tela específica.
   - AC: questões erradas listadas com explicação das alternativas.

@@ -4,6 +4,7 @@ import { prisma } from "../prisma.js";
 import { analyzeWeakAreas } from "../services/weak-area-analyzer.js";
 import { aggregateFalseBeliefs } from "../services/false-belief-aggregator.js";
 import { logger } from "../shared/logger.js";
+import { extractExamGuideSection } from "../services/blueprint-parser.js";
 
 export function createFeedbackAnalysisWorker(): Worker {
   return new Worker<FeedbackAnalysisJobData>(
@@ -35,24 +36,28 @@ export function createFeedbackAnalysisWorker(): Worker {
       // Fetch blueprint domains to use as context for generation
       const domains = await prisma.examBlueprintDomain.findMany({
         where: { certificationPresetId, active: true },
-        select: { domainName: true, weightPercent: true, subTopics: true },
+        select: { id: true, domainName: true, weightPercent: true, subTopics: true },
       });
 
       const cert = await prisma.certificationPreset.findUnique({
         where: { id: certificationPresetId },
-        select: { name: true },
+        select: { name: true, examGuide: true, examLevel: true },
       });
+
+      if (domains.length === 0) {
+        logger.warn({ certificationPresetId }, "question-generation: skipped, no active ExamBlueprintDomain");
+        return;
+      }
 
       // Enqueue one generation job per weak area (priority = 10)
       for (const area of analysis.weakAreas) {
-        const relevantDomains =
-          domains.length > 0
-            ? domains.map((d) => ({
+        const relevantDomains = domains.map((d) => ({
+                id: d.id,
                 domainName: d.domainName,
                 weightPercent: d.weightPercent,
                 subTopics: Array.isArray(d.subTopics) ? (d.subTopics as string[]) : [],
-              }))
-            : [{ domainName: "General", weightPercent: 100, subTopics: [] }];
+                examGuideSection: extractExamGuideSection(cert?.examGuide ?? "", d.domainName, domains[domains.indexOf(d) + 1]?.domainName),
+              }));
 
         await questionGenerationQueue.add(
           `weak-area-${area.dimensionId}`,
@@ -60,6 +65,7 @@ export function createFeedbackAnalysisWorker(): Worker {
             certificationPresetId,
             certificationCode,
             certificationName: cert?.name ?? certificationCode,
+            examLevel: cert?.examLevel ?? null,
             triggerType: "weak_area",
             domains: relevantDomains,
             targetCount: area.targetCount,

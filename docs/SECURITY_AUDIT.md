@@ -43,7 +43,7 @@ Como usar este documento: cada item é um checkbox. Ao corrigir um achado, marqu
   **Resolvido**: `isAllowedFeedUrl` aplicado em `ingestion-sources/route.ts`; `pdf-fetcher.ts` ganhou `redirect: "manual"` + rejeição de status 3xx (defesa contra bypass via redirect).
 
 - [x] **LSF-2026-202** — Prompt injection na pipeline de ingestão de PDF (worker)
-  Texto extraído de PDF/Exam Guide entra no prompt do Gemini sem sanitização (o app tem `containsPromptInjection`, o worker não).
+  Texto extraído de PDF/Exam Guide entra no prompt do OpenRouter sem sanitização (o app tem `containsPromptInjection`, o worker não).
   `awlq-worker/src/services/question-builder.ts:136-147`, `awlq-worker/src/services/blueprint-parser.ts`
   **Resolvido**: `containsPromptInjection` portado para `awlq-worker/src/shared/ingestion-pipeline.ts`; `blueprint-parser.ts#extractDomainsWithAI` loga um warning quando detecta padrões suspeitos e envolve o excerto do PDF em delimitadores `"""..."""` com instrução explícita de tratar como DADOS, nunca como instruções (mesmo estilo de `api/generate/route.ts`). `question-builder.ts#buildPrompt` não embute texto bruto (só campos estruturados), fora de escopo.
 

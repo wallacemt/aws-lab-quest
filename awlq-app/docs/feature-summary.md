@@ -12,7 +12,7 @@
 
 | Feature | Route | What it does |
 |---|---|---|
-| **Lab** | `/lab` | User descreve um tópico ou serviço AWS; a IA (Gemini) gera um lab prático com tarefas graduadas por dificuldade (easy → nightmare). Draft salvo no localStorage. |
+| **Lab** | `/lab` | User descreve um tópico ou serviço AWS; a IA via OpenRouter gera um lab prático com tarefas graduadas por dificuldade (easy → nightmare). Draft salvo no localStorage. |
 | **Quest** | `/quest` | Board ativo do lab em andamento — kanban/checklist de tarefas com painel de XP. Só existe enquanto há um lab ativo. |
 | **Revisão** | `/revisao` | Detecta os 20 serviços com pior desempenho e sugere um lab de fechamento de gaps direcionado a esses tópicos. |
 | **KC (Knowledge Check)** | `/kc` | Quiz de múltipla escolha. Usuário escolhe serviços AWS, dificuldade e quantidade de questões; o sistema serve questões do banco + IA. Exibe resumo com acertos/erros e XP ganho. |
@@ -82,7 +82,7 @@ Dashboard com seletor de período (14 / 30 / 60 / 90 dias) e 5 abas:
 **Rotas:** `/admin/upload` (novo upload) e `/admin/uploads` (histórico)
 
 - Upload de PDF para Supabase Storage → cria `AdminUploadedFile` + `AdminIngestionJob`.
-- Worker processa o job: Gemini extrai blocos de questões estruturadas.
+- Worker processa o job: OpenRouter extrai blocos de questões estruturadas.
 - Deduplicação por `usageHash` (SHA-256 do texto normalizado).
 - Histórico mostra status de cada job (pending → processing → done / error).
 
@@ -131,7 +131,7 @@ Configuração de modelo + API key por contexto, sem reiniciar o servidor:
 | `SIMULADO_MESSAGE` | Mensagem motivacional ao finalizar simulado. |
 | `LAB_GENERATION` | Geração de labs práticos. |
 
-Suporte a múltiplos provedores: Gemini, OpenAI, Anthropic. Fallback para variáveis de ambiente (`GEMINI_API_KEY`, `GEMINI_MODEL`).
+As chamadas de IA usam OpenRouter. A chave pode ser configurada por contexto no painel ou via `OPENROUTER_API_KEY`; o modelo padrão vem de `AI_MODEL` (`openrouter/free`).
 
 ### E-mail
 

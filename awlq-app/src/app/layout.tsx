@@ -41,7 +41,6 @@ export const metadata: Metadata = {
     "leaderboard",
     "badges",
     "retro learning",
-    "gemini",
   ],
   authors: [{ name: "AWS  Quest Team" }],
   creator: "AWS  Quest",

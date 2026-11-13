@@ -64,7 +64,7 @@ export default function PrivacidadePage() {
         <p>Seus dados podem ser processados pelos seguintes terceiros:</p>
         <ul className="ml-4 list-disc space-y-1">
           <li>
-            <strong>Google / Gemini AI:</strong> geracao de questoes de estudo. Nenhum dado pessoal identificavel e
+            <strong>OpenRouter:</strong> processamento de textos de contexto tecnico para geracao de questoes de estudo. Nenhum dado pessoal identificavel e
             enviado; apenas textos de contexto tecnico.
           </li>
           <li>
@@ -81,7 +81,7 @@ export default function PrivacidadePage() {
       <section className="mb-6 space-y-3">
         <h2 className="font-mono text-xs uppercase text-[var(--pixel-primary)]">5. Transferencia internacional</h2>
         <p>
-          Alguns prestadores de servico (Google, Supabase) operam servidores fora do Brasil. Quando dados sao
+          Alguns prestadores de servico (OpenRouter, Supabase) operam servidores fora do Brasil. Quando dados sao
           transferidos internacionalmente, exigimos garantias contratuais adequadas conforme a LGPD (Art. 33).
         </p>
       </section>

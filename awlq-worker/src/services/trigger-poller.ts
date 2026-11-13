@@ -18,6 +18,8 @@ import {
   weeklyChallengeQueue,
 } from "../queues/index.js";
 import { config } from "../config.js";
+import { extractExamGuideSection } from "./blueprint-parser.js";
+import { backfillQuestionDomains } from "./domain-backfill.js";
 
 async function processOneTrigger(): Promise<void> {
   // scheduledFor is an absolute UTC instant (Prisma DateTime), so this comparison
@@ -37,38 +39,46 @@ async function processOneTrigger(): Promise<void> {
 
   try {
     switch (trigger.action) {
+      case "backfill-question-domains": {
+        await backfillQuestionDomains(trigger.certificationPresetId ?? undefined);
+        break;
+      }
+
       case "generate": {
         const certs = trigger.certificationPresetId
           ? await prisma.certificationPreset.findMany({
               where: { id: trigger.certificationPresetId, active: true },
               select: {
-                id: true, code: true, name: true,
+                id: true, code: true, name: true, examLevel: true, examGuide: true,
                 blueprintDomains: {
                   where: { active: true },
-                  select: { domainName: true, weightPercent: true, subTopics: true },
+                  select: { id: true, domainName: true, weightPercent: true, subTopics: true },
                 },
               },
             })
           : await prisma.certificationPreset.findMany({
               where: { active: true },
               select: {
-                id: true, code: true, name: true,
+                id: true, code: true, name: true, examLevel: true, examGuide: true,
                 blueprintDomains: {
                   where: { active: true },
-                  select: { domainName: true, weightPercent: true, subTopics: true },
+                  select: { id: true, domainName: true, weightPercent: true, subTopics: true },
                 },
               },
             });
 
         for (const cert of certs) {
-          const domains =
-            cert.blueprintDomains.length > 0
-              ? cert.blueprintDomains.map((d) => ({
+          if (cert.blueprintDomains.length === 0) {
+            logger.warn({ certificationPresetId: cert.id }, "question-generation: skipped, no active ExamBlueprintDomain");
+            continue;
+          }
+          const domains = cert.blueprintDomains.map((d) => ({
+                  id: d.id,
                   domainName: d.domainName,
                   weightPercent: d.weightPercent,
                   subTopics: Array.isArray(d.subTopics) ? (d.subTopics as string[]) : [],
-                }))
-              : [{ domainName: "General AWS", weightPercent: 100, subTopics: [] }];
+                  examGuideSection: extractExamGuideSection(cert.examGuide ?? "", d.domainName),
+                }));
 
           await questionGenerationQueue.add(
             `manual-generate-${cert.code}`,
@@ -76,6 +86,7 @@ async function processOneTrigger(): Promise<void> {
               certificationPresetId: cert.id,
               certificationCode: cert.code,
               certificationName: cert.name,
+              examLevel: cert.examLevel,
               triggerType: "manual",
               domains,
               targetCount: 20,
@@ -96,10 +107,14 @@ async function processOneTrigger(): Promise<void> {
         }
         const cert = await prisma.certificationPreset.findUnique({
           where: { id: trigger.certificationPresetId },
-          select: { id: true, code: true, name: true },
+          select: { id: true, code: true, name: true, examLevel: true, examGuide: true, blueprintDomains: { where: { active: true }, select: { id: true, domainName: true, weightPercent: true, subTopics: true } } },
         });
         if (!cert) {
           logger.warn({ triggerId: trigger.id }, "generate-targeted-questions trigger has unknown certificationPresetId");
+          break;
+        }
+        if (cert.blueprintDomains.length === 0) {
+          logger.warn({ certificationPresetId: cert.id }, "question-generation: skipped, no active ExamBlueprintDomain");
           break;
         }
         await questionGenerationQueue.add(
@@ -108,8 +123,15 @@ async function processOneTrigger(): Promise<void> {
             certificationPresetId: cert.id,
             certificationCode: cert.code,
             certificationName: cert.name,
+            examLevel: cert.examLevel,
             triggerType: "manual",
-            domains: [{ domainName: payload.topic, weightPercent: 100, subTopics: [] }],
+            domains: cert.blueprintDomains.map((domain, index) => ({
+              id: domain.id,
+              domainName: domain.domainName,
+              weightPercent: domain.weightPercent,
+              subTopics: Array.isArray(domain.subTopics) ? (domain.subTopics as string[]) : [],
+              examGuideSection: extractExamGuideSection(cert.examGuide ?? "", domain.domainName, cert.blueprintDomains[index + 1]?.domainName),
+            })),
             targetCount: payload.count ?? 5,
             difficulty: (payload.difficulty as "easy" | "medium" | "hard" | undefined) ?? "medium",
           },

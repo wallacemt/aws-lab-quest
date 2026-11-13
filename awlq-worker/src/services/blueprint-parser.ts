@@ -28,16 +28,12 @@ export function parseDomainsFromText(text: string): ParsedDomain[] {
   return domains;
 }
 
-function extractSubTopicsForDomain(
+export function extractSubTopicsForDomain(
   text: string,
   domainName: string,
   nextDomainName?: string
 ): string[] {
-  const start = text.indexOf(domainName);
-  if (start === -1) return [];
-
-  const end = nextDomainName ? text.indexOf(nextDomainName, start + domainName.length) : text.length;
-  const section = text.slice(start, end > start ? end : undefined);
+  const section = extractExamGuideSection(text, domainName, nextDomainName);
 
   return section
     .split("\n")
@@ -46,6 +42,13 @@ function extractSubTopicsForDomain(
     .map((l) => l.replace(/^[•\-\d.]+\s*/, "").trim())
     .filter((l) => l.length > 5)
     .slice(0, 12);
+}
+
+export function extractExamGuideSection(text: string, domainName: string, nextDomainName?: string): string {
+  const start = text.indexOf(domainName);
+  if (start === -1) return "";
+  const nextStart = nextDomainName ? text.indexOf(nextDomainName, start + domainName.length) : -1;
+  return text.slice(start, nextStart > start ? nextStart : undefined).trim().slice(0, 6000);
 }
 
 export async function extractDomainsWithAI(

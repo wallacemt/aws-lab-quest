@@ -191,7 +191,8 @@ export async function persistQuestion(
   question: ParsedQuestion,
   certificationId: string | null,
   certificationCode: string,
-  usage: StudyQuestionUsage = StudyQuestionUsage.BOTH
+  usage: StudyQuestionUsage = StudyQuestionUsage.BOTH,
+  domainId?: string,
 ): Promise<{ saved: true; id: string } | { saved: false; reason: "duplicate" | "db_error"; detail?: string }> {
   const usageHash = buildUsageHash(question);
 
@@ -243,6 +244,7 @@ export async function persistQuestion(
           usageHash,
           active: true,
           certificationPresetId: certificationId,
+          domainId,
         },
         select: { id: true },
       });
