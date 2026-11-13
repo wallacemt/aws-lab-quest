@@ -712,6 +712,7 @@ export function SimuladoScreen() {
 
     let historySaved = false;
     let savedHistoryIdValue: string | null = null;
+    let savedMotivationalMessage: string | null = null;
     try {
       const saveResult = await saveStudyHistory({
         sessionType: "SIMULADO",
@@ -760,6 +761,7 @@ export function SimuladoScreen() {
 
       historySaved = saveResult.ok;
       savedHistoryIdValue = saveResult.itemId ?? null;
+      savedMotivationalMessage = saveResult.resultSummary?.motivationalMessage ?? null;
       setSavedHistoryId(savedHistoryIdValue);
 
       if (historySaved) {
@@ -787,42 +789,10 @@ export function SimuladoScreen() {
     setShowScoreOverview(true);
     setCalculating(false);
 
-    setMotivationalMessage(null);
-    setLoadingMotivationalMessage(true);
-    void (async () => {
-      try {
-        const res = await fetch("/api/study/simulado-message", {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userName: profile.name,
-            certificationCode: session?.certificationCode,
-            scorePercent: scorePercent,
-            passed,
-            correctAnswers: correctAnswers,
-            totalQuestions: totalQuestions,
-            bestArea: overview.bestArea?.topic ?? null,
-            weakestArea: overview.weakestArea?.topic ?? null,
-          }),
-        });
-        const data = (await res.json()) as { message?: string };
-        setMotivationalMessage(
-          data.message ??
-            (passed
-              ? "Excelente trabalho! Sua dedicacao esta valendo a pena. Continue praticando para a certificacao. Nos acreditamos em voce!"
-              : "Nao desanime! Cada simulado te deixa mais preparado. Analise seus pontos fracos e continue praticando. Eu acredito em voce!"),
-        );
-      } catch {
-        setMotivationalMessage(
-          passed
-            ? "Excelente trabalho! Sua dedicacao esta valendo a pena. Continue praticando para a certificacao. Nos acreditamos em voce!"
-            : "Nao desanime! Cada simulado te deixa mais preparado. Analise seus pontos fracos e continue praticando. Eu acredito em voce!",
-        );
-      } finally {
-        setLoadingMotivationalMessage(false);
-      }
-    })();
+    setMotivationalMessage(savedMotivationalMessage ?? (passed
+      ? "Excelente trabalho! Sua dedicacao esta valendo a pena. Continue praticando para a certificacao. Nos acreditamos em voce!"
+      : "Nao desanime! Cada simulado te deixa mais preparado. Analise seus pontos fracos e continue praticando. Eu acredito em voce!"));
+    setLoadingMotivationalMessage(false);
 
     setLoadingWeakServices(true);
     try {

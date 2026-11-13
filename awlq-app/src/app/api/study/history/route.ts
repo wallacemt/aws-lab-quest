@@ -12,6 +12,7 @@ import { QuestionOption, QuestionOptionMapping } from "@/lib/types";
 import { applyWeightedXp, listXpWeightsByActivity, resolveXpWeight, XpActivityType } from "@/lib/xp-weights";
 import { recordStudyActivity } from "@/lib/streak";
 import { readJsonWithBodyLimit, sanitizeSnapshotItem } from "@/lib/study-snapshot";
+import { generateSimuladoMessage } from "@/lib/simulado-message";
 
 type StudyHistoryItem = {
   questionId: string;
@@ -24,6 +25,9 @@ type StudyHistoryItem = {
   options: Record<string, string>;
   explanations: Record<string, string>;
   optionMapping?: QuestionOptionMapping;
+  confidence?: "high" | "medium" | "low" | null;
+  timeSpentSeconds?: number;
+  markedForReview?: boolean;
 };
 
 type Body = {
@@ -212,6 +216,7 @@ export async function POST(request: NextRequest) {
       options,
       correctOption: mapping?.originalToDisplay?.[question.correctOption as QuestionOption] ?? question.correctOption,
       correctOptions: correctOptions.map((option) => mapping?.originalToDisplay?.[option as QuestionOption] ?? option),
+      topic: question.topic?.trim() || "OUTROS",
     };
   });
 
@@ -267,6 +272,46 @@ export async function POST(request: NextRequest) {
 
   const totalQuestions = scoredQuestions;
   const scorePercent = Math.round((correctAnswers / totalQuestions) * 100);
+  const preset = body.sessionType === "SIMULADO" && body.certificationCode
+    ? await prisma.certificationPreset.findUnique({ where: { code: body.certificationCode }, select: { passingScorePercent: true } })
+    : null;
+  const topicStats = new Map<string, { topic: string; attempts: number; correct: number; wrong: number; accuracyPercent: number }>();
+  for (const answer of snapshot) {
+    const question = questionMap.get(answer.questionId);
+    if (!question) continue;
+    const topic = question.topic?.trim() || "OUTROS";
+    const key = topic.toUpperCase();
+    const stat = topicStats.get(key) ?? { topic, attempts: 0, correct: 0, wrong: 0, accuracyPercent: 0 };
+    stat.attempts += 1;
+    const correct = isCorrectAnswer({
+      questionType: normalizeQuestionType(question.questionType),
+      selectedOption: toCanonicalOption(answer.selectedOption, answer.optionMapping),
+      selectedOptions: toCanonicalOptions(answer.selectedOptions, answer.optionMapping),
+      correctOption: question.correctOption,
+      correctOptions: question.correctOptions,
+    });
+    if (correct) stat.correct += 1;
+    else stat.wrong += 1;
+    topicStats.set(key, stat);
+  }
+  const performance = [...topicStats.values()].map((item) => ({ ...item, accuracyPercent: Math.round((item.correct / item.attempts) * 100) }))
+    .sort((a, b) => b.accuracyPercent - a.accuracyPercent || b.correct - a.correct || b.attempts - a.attempts);
+  const bestArea = performance[0] ?? null;
+  const weakestArea = performance.length ? [...performance].sort((a, b) => a.accuracyPercent - b.accuracyPercent)[0] : null;
+  const resultSummary = body.sessionType === "SIMULADO" ? {
+    bestArea,
+    weakestArea,
+    motivationalMessage: await generateSimuladoMessage({
+      userName: auth.user.name ?? "estudante",
+      certificationCode: body.certificationCode,
+      scorePercent,
+      passed: correctAnswers / totalQuestions >= (preset?.passingScorePercent ?? 70) / 100,
+      correctAnswers,
+      totalQuestions,
+      bestArea: bestArea?.topic ?? null,
+      weakestArea: weakestArea?.topic ?? null,
+    }),
+  } : undefined;
 
   const [prevQuestXp, prevStudyXp] = await Promise.all([
     prisma.questHistory.aggregate({ where: { userId: auth.user.id }, _sum: { xp: true } }),
@@ -288,6 +333,7 @@ export async function POST(request: NextRequest) {
       totalQuestions,
       durationSeconds: body.durationSeconds == null ? null : Math.max(0, Math.round(body.durationSeconds)),
       answersSnapshot: persistedSnapshot,
+      ...(resultSummary ? { resultSummary } : {}),
       packId: typeof body.packId === "string" && body.packId.length > 0 ? body.packId : null,
       journeyId: activeJourney.id,
       completedAt: new Date(),

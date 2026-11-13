@@ -16,6 +16,7 @@ import { useSimuladoContext } from "@/features/study/context/SimuladoContext";
 import { resolvePrimaryAction } from "@/features/study/components/simulado/primary-action";
 import { isAnswerCorrect, normalizeAnswerValue, normalizeCorrectOptions } from "@/features/study/services";
 import { buildTopicPerformance, getAverageQuestionTime } from "@/features/utils/funcs/simulado-utils";
+import { SimuladoReviewFilters } from "./SimuladoReviewFilters";
 import { fromLiveSimulado } from "@/features/study/review/adapters";
 import { filterReviewItems } from "@/features/study/review/review-filters";
 import { GAP_TOP_N } from "@/types/questions";
@@ -220,21 +221,7 @@ export function SimuladoExamFlow() {
           </div>
           {resultTab === "score" && <div id="simulado-panel-score" role="tabpanel" aria-labelledby="simulado-tab-score" tabIndex={0}><SimuladoResultOverview overview={scoreOverview} calculating={calculating} submitted loadingMotivationalMessage={loadingMotivationalMessage} motivationalMessage={motivationalMessage} /></div>}
           {resultTab === "review" && <div id="simulado-panel-review" role="tabpanel" aria-labelledby="simulado-tab-review" tabIndex={0} className="space-y-4">
-            <div className="flex flex-wrap gap-2">
-              <select aria-label="Filtrar por resultado" value={resultFilter} onChange={(event) => setResultFilter(event.target.value as typeof resultFilter)} className="border border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 font-mono text-xs">
-                <option value="all">Todas</option><option value="correct">Certas</option><option value="wrong">Erradas</option>
-              </select>
-              <select aria-label="Filtrar por área" value={topicFilter} onChange={(event) => setTopicFilter(event.target.value)} className="border border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 font-mono text-xs">
-                <option value="all">Todas as áreas</option>{topicPerformance.map((topic) => <option key={topic.topic} value={topic.topic}>{topic.topic}</option>)}
-              </select>
-              <select aria-label="Filtrar por tempo" value={timeFilter} onChange={(event) => setTimeFilter(event.target.value as typeof timeFilter)} className="border border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 font-mono text-xs">
-                <option value="all">Qualquer tempo</option><option value="fast">Rápidas (&lt; 50% da média)</option><option value="slow">Demoradas (&gt; 150% da média)</option>
-              </select>
-              <select aria-label="Filtrar por confiança" value={confidenceFilter} onChange={(event) => setConfidenceFilter(event.target.value as typeof confidenceFilter)} className="border border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 font-mono text-xs">
-                <option value="all">Todas as confianças</option><option value="false-belief">Alta confiança + errou</option><option value="lucky-guess">Baixa confiança + acertou</option>
-              </select>
-              <label className="flex items-center gap-2 border border-[var(--pixel-border)] px-3 py-2 font-mono text-xs"><input type="checkbox" checked={markedOnly} onChange={(event) => setMarkedOnly(event.target.checked)} />Marcadas para revisão</label>
-            </div>
+            <SimuladoReviewFilters outcome={resultFilter} onOutcomeChange={setResultFilter} topic={topicFilter} onTopicChange={setTopicFilter} topics={topicPerformance.map((topic) => topic.topic)} time={timeFilter} onTimeChange={setTimeFilter} confidence={confidenceFilter} onConfidenceChange={setConfidenceFilter} markedOnly={markedOnly} onMarkedOnlyChange={setMarkedOnly} />
             <p aria-live="polite" className="sr-only">{filteredQuestions.length} de {questions.length} questões</p>
             <p className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">Média: {Math.round(averageQuestionTime)}s por questão. Limites relativos de 50% e 150% destacam extremos sem depender da duração do simulado.</p>
             {filteredQuestions.map((question) => {

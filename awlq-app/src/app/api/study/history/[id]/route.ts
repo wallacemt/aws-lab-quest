@@ -65,13 +65,21 @@ export async function GET(request: NextRequest, context: RouteContext) {
       id: historyId,
       userId: auth.user.id,
     },
+    include: { pack: { select: { name: true, artworkUrl: true } } },
   });
 
   if (!item) {
     return NextResponse.json({ error: "Sessao de estudo nao encontrada." }, { status: 404 });
   }
 
-  return NextResponse.json({ item });
+  return NextResponse.json({
+    item: {
+      ...item,
+      packName: item.pack?.name ?? null,
+      packArtworkUrl: item.pack?.artworkUrl ?? null,
+      pack: undefined,
+    },
+  });
 }
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
