@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getAdminStatus } from "@/features/admin/services/admin-api";
 import { useAuth } from "@/hooks/useAuth";
+import { APP_VERSION } from "@/lib/app-version";
 import { useAdminModeStore } from "@/stores/adminModeStore";
 
 const ADMIN_MENU = [
@@ -226,6 +227,8 @@ export function AdminShellLayout({ children }: { children: React.ReactNode }) {
                 Sair
               </button>
             </nav>
+
+            <p className="mt-2 font-mono text-[9px] uppercase text-[#64748b]">v{APP_VERSION}</p>
           </div>
         </aside>
 
