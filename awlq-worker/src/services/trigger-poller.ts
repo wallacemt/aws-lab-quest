@@ -19,6 +19,7 @@ import {
 } from "../queues/index.js";
 import { config } from "../config.js";
 import { extractExamGuideSection } from "./blueprint-parser.js";
+import { backfillQuestionDomains } from "./domain-backfill.js";
 
 async function processOneTrigger(): Promise<void> {
   // scheduledFor is an absolute UTC instant (Prisma DateTime), so this comparison
@@ -38,6 +39,11 @@ async function processOneTrigger(): Promise<void> {
 
   try {
     switch (trigger.action) {
+      case "backfill-question-domains": {
+        await backfillQuestionDomains(trigger.certificationPresetId ?? undefined);
+        break;
+      }
+
       case "generate": {
         const certs = trigger.certificationPresetId
           ? await prisma.certificationPreset.findMany({
