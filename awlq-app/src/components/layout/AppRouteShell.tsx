@@ -12,6 +12,7 @@ import { findArenaScenario } from "@/lib/arena-scenarios";
 import { abandonBattle } from "@/features/arena/services/arena-api";
 
 import type { HomeConfig } from "@/app/api/admin/home-config/route";
+import { APP_VERSION } from "@/lib/app-version";
 import BottomNav from "../ui/bottom-nav";
 import RetroLoading from "../ui/retro-loading";
 import { Header } from "@/components/layout/header";
@@ -277,6 +278,9 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
             >
               Politica de Privacidade
             </Link>
+            <p className="mt-1 font-mono text-[9px] uppercase text-[var(--pixel-subtext)] opacity-40">
+              v{APP_VERSION}
+            </p>
           </footer>
           <BottomNav />
         </>
