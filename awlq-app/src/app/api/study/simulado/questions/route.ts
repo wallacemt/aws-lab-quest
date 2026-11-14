@@ -3,6 +3,7 @@ import { requireApprovedUser } from "@/lib/user-auth";
 import { prisma } from "@/lib/prisma";
 import { generateAndSaveVariant } from "@/lib/question-variant";
 import { mapDbQuestionToStudyQuestion, pickRandomItems } from "@/lib/study-questions";
+import { supabase } from "@/lib/supabase";
 
 const VALID_DIFFICULTIES = new Set(["easy", "medium", "hard"]);
 
@@ -79,10 +80,20 @@ export async function GET(request: NextRequest) {
     return buildGuideErrorResponse();
   }
 
+  const examGuideFile = await prisma.adminUploadedFile.findFirst({
+    where: { certificationPresetId: profile.certificationPresetId, uploadType: "EXAM_GUIDE" },
+    orderBy: { createdAt: "desc" },
+    select: { storageBucket: true, storagePath: true },
+  });
+  const signedPdf = examGuideFile
+    ? await supabase.storage.from(examGuideFile.storageBucket).createSignedUrl(examGuideFile.storagePath, 3600)
+    : null;
+
   return NextResponse.json({
     certificationCode: profile.certificationPreset.code,
     examMinutes: profile.certificationPreset.examMinutes,
     examGuide: buildExamGuidePreview(profile.certificationPreset.examGuide),
+    examGuidePdfUrl: signedPdf?.error ? null : signedPdf?.data?.signedUrl ?? null,
   });
 }
 

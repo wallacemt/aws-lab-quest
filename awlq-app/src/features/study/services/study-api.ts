@@ -99,6 +99,7 @@ export type SimuladoExamGuidePayload = {
   preview: string;
   highlights: string[];
   totalChars: number;
+  pdfUrl?: string | null;
 };
 
 type StudyExplainPayload = {
@@ -290,6 +291,7 @@ export async function fetchSimuladoExamGuide(): Promise<{
     certificationCode?: string;
     examMinutes?: number;
     examGuide?: SimuladoExamGuidePayload;
+    examGuidePdfUrl?: string | null;
     error?: string;
   }>(response);
 
@@ -300,7 +302,7 @@ export async function fetchSimuladoExamGuide(): Promise<{
   return {
     certificationCode: data.certificationCode,
     examMinutes: data.examMinutes,
-    examGuide: data.examGuide,
+    examGuide: { ...data.examGuide, pdfUrl: data.examGuidePdfUrl },
   };
 }
 
