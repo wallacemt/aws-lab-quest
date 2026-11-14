@@ -41,6 +41,10 @@ RUN rm -rf awlq-worker/node_modules/@prisma/client && \
 # binary that bun's bundler can't inline — it leaves a require() with a path
 # relative to node_modules, which breaks unless the real package tree ships
 # alongside the bundle (handled below).
+# pdf-parse needs the same treatment: it loads its vendored PDF.js build via
+# a require() relative to its own package folder (node_modules/pdf-parse/lib/...),
+# which breaks once bundled into a single file — copied into the runner below
+# alongside its own small deps (debug, node-ensure).
 WORKDIR /app/awlq-worker
 RUN bun build src/index.ts \
     --outfile dist/index.js \
@@ -48,6 +52,7 @@ RUN bun build src/index.ts \
     --bundle \
     --external @prisma/client \
     --external @xenova/transformers \
+    --external pdf-parse \
     --define 'process.env.NODE_ENV="production"'
 
 # bun's workspace linking resolves @xenova/transformers' dependency tree
@@ -87,6 +92,9 @@ COPY --from=builder --chown=app:app /app/awlq-worker/dist/index.js ./dist/index.
 COPY --from=builder --chown=app:app /app/xenova-deps/ ./node_modules/
 COPY --from=builder --chown=app:app /app/awlq-worker/node_modules/@prisma/client ./node_modules/@prisma/client
 COPY --from=builder --chown=app:app /app/packages/db/node_modules/@prisma/client-runtime-utils ./node_modules/@prisma/client-runtime-utils
+COPY --from=builder --chown=app:app /app/awlq-worker/node_modules/pdf-parse ./node_modules/pdf-parse
+COPY --from=builder --chown=app:app /app/awlq-worker/node_modules/debug ./node_modules/debug
+COPY --from=builder --chown=app:app /app/awlq-worker/node_modules/node-ensure ./node_modules/node-ensure
 
 USER app
 CMD ["bun", "dist/index.js"]
