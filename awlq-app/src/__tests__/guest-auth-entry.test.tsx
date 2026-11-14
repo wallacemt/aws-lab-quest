@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   pathname: "/home",
   replace: vi.fn(),
   auth: { isAuthenticated: false, isPending: false, user: null as { name: string } | null, signOut: vi.fn() },
+  simActive: false,
   profile: { hydrated: true, isProfileComplete: true, profile: { role: "user", totalXp: 0, name: "" }, avatarUrl: null },
 }));
 
@@ -20,7 +21,7 @@ vi.mock("next-themes", () => ({ useTheme: () => ({ theme: "light" }) }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => mocks.auth }));
 vi.mock("@/hooks/useUserProfile", () => ({ useUserProfile: () => mocks.profile }));
 vi.mock("@/hooks/useOnlineUsers", () => ({ useOnlineUsers: () => ({ onlineCount: 1 }) }));
-vi.mock("@/hooks/useSimulatedExam", () => ({ useSimulatedExam: () => ({ isActive: false, remainingSeconds: 0, hydrated: true }) }));
+vi.mock("@/hooks/useSimulatedExam", () => ({ useSimulatedExam: () => ({ isActive: mocks.simActive, remainingSeconds: 0, hydrated: true }) }));
 vi.mock("@/stores/adminModeStore", () => ({ useAdminModeStore: () => ({ mode: "user", hydrated: true, hydrate: vi.fn(), setMode: vi.fn() }) }));
 vi.mock("@/stores/arenaBattleStore", () => ({ useArenaBattleStore: (selector: (s: { session: null; endBattle: () => void; scenarioId: null }) => unknown) => selector({ session: null, endBattle: vi.fn(), scenarioId: null }) }));
 vi.mock("@/lib/onboarding", () => ({ clearOnboardingStep: vi.fn(), getOnboardingStep: () => null }));
@@ -50,6 +51,7 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   mocks.pathname = "/home";
+  mocks.simActive = false;
   mocks.auth = { isAuthenticated: false, isPending: false, user: null, signOut: vi.fn() };
   mocks.profile = { hydrated: true, isProfileComplete: true, profile: { role: "user", totalXp: 0, name: "" }, avatarUrl: null };
 });
@@ -67,6 +69,21 @@ describe("guest auth entry points", () => {
     render(<AppRouteShell><div>Conteúdo</div></AppRouteShell>);
     expect(screen.queryByText("Conteúdo")).toBeNull();
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith(`/login?from=${encodeURIComponent(pathname)}`));
+  });
+
+  it("keeps an unauthenticated user with a restored exam on login", async () => {
+    mocks.pathname = "/login";
+    mocks.simActive = true;
+    render(<AppRouteShell><div>Login</div></AppRouteShell>);
+    await waitFor(() => expect(mocks.replace).not.toHaveBeenCalledWith("/simulado"));
+  });
+
+  it("redirects a guest with a restored exam from simulado to login", async () => {
+    mocks.pathname = "/simulado";
+    mocks.simActive = true;
+    render(<AppRouteShell><div>Conteúdo</div></AppRouteShell>);
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/login?from=%2Fsimulado"));
+    expect(mocks.replace).not.toHaveBeenCalledWith("/simulado");
   });
 
   it("keeps personal controls and avoids auth redirects for logged-in users", async () => {

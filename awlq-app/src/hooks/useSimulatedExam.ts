@@ -2,14 +2,18 @@
 
 import { useEffect, useMemo } from "react";
 import { useSimulatedExamStore } from "@/stores/simulatedExamStore";
+import { useAuth } from "@/hooks/useAuth";
 
 let tickerId: number | null = null;
 let tickerSubscribers = 0;
 
 export function useSimulatedExam() {
+  const { isAuthenticated, isPending } = useAuth();
   const {
     hydrated,
     session,
+    draft,
+    setDraft,
     restoredFromStorage,
     nowMs,
     hydrate,
@@ -23,10 +27,10 @@ export function useSimulatedExam() {
   } = useSimulatedExamStore();
 
   useEffect(() => {
-    if (!hydrated) {
-      hydrate();
+    if (!hydrated && !isPending) {
+      void hydrate(isAuthenticated);
     }
-  }, [hydrate, hydrated]);
+  }, [hydrate, hydrated, isAuthenticated, isPending]);
 
   useEffect(() => {
     if (!hydrated) {
@@ -69,6 +73,8 @@ export function useSimulatedExam() {
   return {
     hydrated,
     session,
+    draft,
+    setDraft,
     restoredFromStorage,
     isActive,
     isPaused,
