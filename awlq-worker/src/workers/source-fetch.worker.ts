@@ -2,7 +2,7 @@
 import { connection, SourceFetchJobData } from "../queues/index.js";
 import { prisma } from "../prisma.js";
 import { fetchAndExtractText } from "../services/pdf-fetcher.js";
-import { parseBlueprintDomains } from "../services/blueprint-parser.js";
+import { extractExamDetailsWithAI, parseBlueprintDomains } from "../services/blueprint-parser.js";
 import { logger } from "../shared/logger.js";
 
 export function createSourceFetchWorker(): Worker {
@@ -48,7 +48,26 @@ export function createSourceFetchWorker(): Worker {
       let parsedDomainCount = 0;
 
       if (certPresetId && result.text) {
-        const domains = await parseBlueprintDomains(result.text, certificationCode);
+        const [domains, examDetails] = await Promise.all([
+          parseBlueprintDomains(result.text, certificationCode),
+          extractExamDetailsWithAI(result.text, certificationCode),
+        ]);
+
+        const certification = await prisma.certificationPreset.findUnique({
+          where: { id: certPresetId },
+          select: { examMinutes: true, passingScorePercent: true },
+        });
+        if (certification) {
+          await prisma.certificationPreset.update({
+            where: { id: certPresetId },
+            data: {
+              ...(certification.examMinutes === 90 && examDetails.examMinutes !== null
+                ? { examMinutes: examDetails.examMinutes } : {}),
+              ...(certification.passingScorePercent === 70 && examDetails.passingScorePercent !== null
+                ? { passingScorePercent: Math.round(examDetails.passingScorePercent) } : {}),
+            },
+          });
+        }
 
         for (const domain of domains) {
           await prisma.examBlueprintDomain.upsert({
