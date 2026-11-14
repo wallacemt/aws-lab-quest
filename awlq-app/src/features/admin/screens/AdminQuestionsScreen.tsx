@@ -33,6 +33,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { CertificationPicker } from "@/components/ui/certification-picker";
 import { AdminQuestionsChartTab } from "@/features/admin/components/AdminQuestionsChartTab";
 import { QuestionCreateModal } from "@/features/admin/components/QuestionCreateModal";
 import {
@@ -1394,21 +1395,7 @@ export function AdminQuestionsScreen() {
             <option value="false">Apenas inativas</option>
           </select>
 
-          <select
-            value={certificationCode}
-            onChange={(event) => {
-              setPage(1);
-              setCertificationCode(event.target.value);
-            }}
-            className="w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm text-[#e2e8f0] outline-none"
-          >
-            <option value="">Todas as certificacoes</option>
-            {certifications.map((certification) => (
-              <option key={certification.id} value={certification.code}>
-                {certification.code}
-              </option>
-            ))}
-          </select>
+          <CertificationPicker certifications={certifications} value={certificationCode} valueField="code" onChange={(value) => { setPage(1); setCertificationCode(value); }} emptyLabel="Todas as certificações" />
 
           <select
             value={awsServiceCode}
@@ -2347,18 +2334,7 @@ export function AdminQuestionsScreen() {
             <div className="space-y-2">
               <label className="block space-y-1">
                 <span className="text-xs uppercase text-[#94a3b8]">Certificacao padrao (opcional)</span>
-                <select
-                  value={jsonImportDefaultCert}
-                  onChange={(e) => setJsonImportDefaultCert(e.target.value)}
-                  className="w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm text-[#e2e8f0] outline-none"
-                >
-                  <option value="">-- sem padrao (use certificationCode em cada questao) --</option>
-                  {certifications.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.code} — {c.name}
-                    </option>
-                  ))}
-                </select>
+                <CertificationPicker certifications={certifications} value={jsonImportDefaultCert} valueField="code" onChange={setJsonImportDefaultCert} emptyLabel="Sem padrão (use certificationCode em cada questão)" />
               </label>
 
               <QuestionJsonUpload onChange={questions => {

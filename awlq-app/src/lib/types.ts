@@ -43,6 +43,7 @@ export type CertificationPreset = {
   examMinutes: number;
   active: boolean;
   displayOrder: number;
+  badgeImageUrl?: string | null;
 };
 
 export type QuestionOption = "A" | "B" | "C" | "D" | "E";

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { setAdminUserPassword, updateAdminUser } from "@/features/admin/services/admin-api";
 import { AdminUserListItem, CertificationOption } from "@/features/admin/types";
+import { CertificationPicker } from "@/components/ui/certification-picker";
 
 type Props = {
   user: AdminUserListItem | null;
@@ -167,16 +168,7 @@ export function AdminUserEditModal({ user, certificationOptions, onClose, onSave
               </label>
               <label className="block space-y-1">
                 <span className="text-xs uppercase text-[#64748b]">Certificacao alvo</span>
-                <select
-                  value={certificationPresetId}
-                  onChange={(e) => setCertificationPresetId(e.target.value)}
-                  className="w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm"
-                >
-                  <option value="">Nenhuma</option>
-                  {certificationOptions.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name} ({c.code})</option>
-                  ))}
-                </select>
+                <CertificationPicker certifications={certificationOptions} value={certificationPresetId} onChange={setCertificationPresetId} emptyLabel="Nenhuma" />
               </label>
             </div>
           </section>

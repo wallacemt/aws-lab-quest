@@ -2,12 +2,19 @@
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import dynamic from "next/dynamic";
+
+const PdfViewer = dynamic(
+  () => import("@/features/library/components/PdfViewer").then((module) => module.PdfViewer),
+  { ssr: false },
+);
 
 type ExamGuideInfo = {
   markdown: string;
   preview: string;
   highlights: string[];
   totalChars: number;
+  pdfUrl?: string | null;
 };
 
 type Props = {
@@ -58,7 +65,11 @@ export function SimuladoExamGuide({ examGuideInfo, loadingExamGuide, examGuideEr
         </div>
       )}
 
-      {examGuideInfo.markdown.trim().length > 0 && (
+      {examGuideInfo.pdfUrl ? (
+        <div className="border border-[var(--pixel-border)] bg-[var(--pixel-card)] p-3">
+          <PdfViewer url={examGuideInfo.pdfUrl} />
+        </div>
+      ) : examGuideInfo.markdown.trim().length > 0 && (
         <div className="max-h-[40rem] overflow-auto border border-[var(--pixel-border)] bg-[var(--pixel-card)] p-3">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}

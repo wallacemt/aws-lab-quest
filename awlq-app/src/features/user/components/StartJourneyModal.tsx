@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { PixelCard } from "@/components/ui/pixel-card";
 import type { CertificationPreset } from "@/lib/types";
+import { CertificationPicker } from "@/components/ui/certification-picker";
 
 type Props = {
   open: boolean;
@@ -69,18 +70,7 @@ export function StartJourneyModal({ open, onClose, certificationOptions, current
           <span className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">
             Qual certificação você vai estudar agora?
           </span>
-          <select
-            value={certPresetId}
-            onChange={(e) => setCertPresetId(e.target.value)}
-            className="w-full border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 font-sans text-sm text-[var(--pixel-text)]"
-          >
-            <option value="">Selecionar certificação</option>
-            {certificationOptions.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} ({c.code})
-              </option>
-            ))}
-          </select>
+          <CertificationPicker certifications={certificationOptions} value={certPresetId} onChange={setCertPresetId} placeholder="Selecionar certificação" />
         </label>
 
         {error && (

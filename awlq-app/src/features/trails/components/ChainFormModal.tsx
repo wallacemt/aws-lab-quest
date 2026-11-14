@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AiSuggestionPanel } from "@/features/admin/components/AiSuggestionPanel";
 import { ServiceMultiSelect, type ServiceOption } from "@/features/admin/components/ServiceMultiSelect";
 import type { CertificationOption } from "@/features/admin/types";
+import { CertificationPicker } from "@/components/ui/certification-picker";
 import type { TrailSuggestion, TrailStageSuggestion } from "@/app/api/admin/trails/suggest/route";
 
 export type Chain = {
@@ -247,18 +248,7 @@ export function ChainFormModal({ chain, onClose, onSaved }: Props) {
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block space-y-1">
                 <span className="text-xs uppercase text-[#64748b]">Certificacao</span>
-                <select
-                  className="w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm"
-                  value={form.certificationPresetId}
-                  onChange={(e) => setForm((p) => ({ ...p, certificationPresetId: e.target.value }))}
-                >
-                  <option value="">Nenhuma (todas)</option>
-                  {certifications.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.code} — {c.name}
-                    </option>
-                  ))}
-                </select>
+                <CertificationPicker certifications={certifications} value={form.certificationPresetId} onChange={(value) => setForm((p) => ({ ...p, certificationPresetId: value }))} emptyLabel="Nenhuma (todas)" />
               </label>
               <label className="block space-y-1">
                 <span className="text-xs uppercase text-[#64748b]">Ordem de exibicao</span>

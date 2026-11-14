@@ -199,6 +199,7 @@ model CertificationPreset {
   name             String
   description      String
   examGuide        String?
+  badgeImageUrl    String?
   examLevel        ExamLevel?
   examMinutes      Int                    @default(90)
   passingScorePercent Int                 @default(70)

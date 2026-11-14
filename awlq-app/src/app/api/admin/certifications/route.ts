@@ -22,6 +22,7 @@ export async function GET(request: NextRequest) {
       active: true,
       displayOrder: true,
       examGuide: true,
+      badgeImageUrl: true,
       updatedAt: true,
       _count: { select: { questions: true, userProfiles: true } },
     },

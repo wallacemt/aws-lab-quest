@@ -95,6 +95,7 @@ export type AdminCertificationListItem = {
   active: boolean;
   displayOrder: number;
   hasExamGuide: boolean;
+  badgeImageUrl: string | null;
   updatedAt: string;
   _count: {
     questions: number;
@@ -104,6 +105,15 @@ export type AdminCertificationListItem = {
 
 export type AdminCertificationDetail = AdminCertificationListItem & {
   createdAt: string;
+  simuladoPacks: Array<{ id: string; name: string; questionCount: number; difficultyScore: number; active: boolean }>;
+  questionPerformance: { averageCorrectRate: number | null; flaggedForReviewCount: number };
+  latestWeakAreaReport: {
+    id: string;
+    windowDays: number;
+    sessionsAnalyzed: number;
+    weakAreas: unknown;
+    analyzedAt: string;
+  } | null;
   latestExamGuideUpload: {
     id: string;
     fileName: string;
@@ -119,6 +129,7 @@ export type AdminCertificationUpdatePayload = {
   passingScorePercent?: number;
   active?: boolean;
   displayOrder?: number;
+  badgeImageUrl?: string | null;
 };
 
 export type AdminCertificationCreatePayload = {
@@ -600,6 +611,9 @@ export type CertificationOption = {
   id: string;
   code: string;
   name: string;
+  examMinutes?: number | null;
+  passingScorePercent?: number | null;
+  badgeImageUrl?: string | null;
 };
 
 export type ExtractionResponse = {
