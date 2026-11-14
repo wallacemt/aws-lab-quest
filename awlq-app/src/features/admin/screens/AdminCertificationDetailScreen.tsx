@@ -148,11 +148,10 @@ export function AdminCertificationDetailScreen({ certificationId }: Props) {
         </h1>
       </header>
 
-      {/* Stats cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <section className="space-y-3">
+        <h2 className="font-mono text-xs uppercase text-[#f97316]">Visao geral</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: "Questoes", value: String(data._count.questions) },
-          { label: "Usuarios alvo", value: String(data._count.userProfiles) },
           { label: "Duracao (min)", value: String(data.examMinutes) },
           { label: "Nota de corte", value: `${data.passingScorePercent}%` },
           { label: "Exam Guide", value: data.hasExamGuide ? "Enviado" : "Pendente" },
@@ -304,6 +303,48 @@ export function AdminCertificationDetailScreen({ certificationId }: Props) {
           </div>
         )}
       </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-mono text-xs uppercase text-[#f97316]">Simulados</h2>
+        <div className="border border-[#1e293b] bg-[#111827] p-4">
+          {data.simuladoPacks.length ? <ul className="divide-y divide-[#1e293b]">
+            {data.simuladoPacks.map((pack) => <li key={pack.id} className="flex flex-wrap justify-between gap-2 py-2 text-xs text-[#e2e8f0]">
+              <span>{pack.name} {!pack.active && <span className="text-[#64748b]">(inativo)</span>}</span>
+              <span className="font-mono text-[#94a3b8]">{pack.questionCount} questoes · dificuldade {pack.difficultyScore}</span>
+            </li>)}
+          </ul> : <p className="text-xs text-[#64748b]">Nenhum simulado vinculado.</p>}
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-mono text-xs uppercase text-[#f97316]">Questoes &amp; performance</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            { label: "Questoes", value: String(data._count.questions) },
+            { label: "Taxa media de acerto", value: data.questionPerformance.averageCorrectRate === null ? "Sem dados" : `${(data.questionPerformance.averageCorrectRate * 100).toFixed(1)}%` },
+            { label: "Flagadas para revisao", value: String(data.questionPerformance.flaggedForReviewCount) },
+          ].map(({ label, value }) => <div key={label} className="border border-[#1e293b] bg-[#111827] p-3 text-center">
+            <p className="font-mono text-[10px] uppercase text-[#94a3b8]">{label}</p>
+            <p className="mt-1 font-mono text-lg text-[#f8fafc]">{value}</p>
+          </div>)}
+        </div>
+        <div className="border border-[#1e293b] bg-[#111827] p-4 text-xs text-[#94a3b8]">
+          <p className="font-mono uppercase text-[#e2e8f0]">Ultimo relatorio de area fraca</p>
+          {data.latestWeakAreaReport ? <div className="mt-2 space-y-1">
+            <p>Gerado em {new Date(data.latestWeakAreaReport.analyzedAt).toLocaleString("pt-BR")} · janela de {data.latestWeakAreaReport.windowDays} dias · {data.latestWeakAreaReport.sessionsAnalyzed} sessoes analisadas</p>
+            <pre className="whitespace-pre-wrap break-words font-sans">{JSON.stringify(data.latestWeakAreaReport.weakAreas, null, 2)}</pre>
+          </div> : <p className="mt-2">Nenhum relatorio gerado.</p>}
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-mono text-xs uppercase text-[#f97316]">Usuarios</h2>
+        <div className="border border-[#1e293b] bg-[#111827] p-4 text-center">
+          <p className="font-mono text-[10px] uppercase text-[#94a3b8]">Usuarios alvo</p>
+          <p className="mt-1 font-mono text-lg text-[#f8fafc]">{data._count.userProfiles}</p>
+        </div>
+      </section>
     </main>
   );
 }

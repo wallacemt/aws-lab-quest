@@ -105,6 +105,15 @@ export type AdminCertificationListItem = {
 
 export type AdminCertificationDetail = AdminCertificationListItem & {
   createdAt: string;
+  simuladoPacks: Array<{ id: string; name: string; questionCount: number; difficultyScore: number; active: boolean }>;
+  questionPerformance: { averageCorrectRate: number | null; flaggedForReviewCount: number };
+  latestWeakAreaReport: {
+    id: string;
+    windowDays: number;
+    sessionsAnalyzed: number;
+    weakAreas: unknown;
+    analyzedAt: string;
+  } | null;
   latestExamGuideUpload: {
     id: string;
     fileName: string;

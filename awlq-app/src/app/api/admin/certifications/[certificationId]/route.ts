@@ -41,6 +41,16 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
       createdAt: true,
       updatedAt: true,
       _count: { select: { questions: true, userProfiles: true } },
+      simuladoPacks: {
+        orderBy: { createdAt: "desc" },
+        select: { id: true, name: true, questionCount: true, difficultyScore: true, active: true },
+      },
+      questions: { select: { performance: { select: { correctRate: true, flaggedForReview: true } } } },
+      weakAreaReports: {
+        orderBy: { analyzedAt: "desc" },
+        take: 1,
+        select: { id: true, windowDays: true, sessionsAnalyzed: true, weakAreas: true, analyzedAt: true },
+      },
     },
   });
 
@@ -49,10 +59,18 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
   }
 
   const latestExamGuideUpload = await findLatestExamGuideUpload(certification.id);
-  const { examGuide, ...cert } = certification;
+  const { examGuide, questions, weakAreaReports, ...cert } = certification;
+  const performances = questions.flatMap(({ performance }) => performance ? [performance] : []);
 
   return NextResponse.json({
     ...cert,
+    questionPerformance: {
+      averageCorrectRate: performances.length
+        ? performances.reduce((sum, performance) => sum + performance.correctRate, 0) / performances.length
+        : null,
+      flaggedForReviewCount: performances.filter((performance) => performance.flaggedForReview).length,
+    },
+    latestWeakAreaReport: weakAreaReports[0] ?? null,
     hasExamGuide: Boolean(examGuide && examGuide.trim().length > 0),
     latestExamGuideUpload,
   });
