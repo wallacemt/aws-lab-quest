@@ -50,6 +50,8 @@ export function SimuladoScreen() {
     isPaused,
     remainingSeconds,
     session,
+    draft: persistedDraft,
+    setDraft: setPersistedDraft,
     startSession,
     submitSession,
     clearSession,
@@ -297,7 +299,7 @@ export function SimuladoScreen() {
     if (!hydrated) return;
 
     if (isActive && questions.length === 0 && !submitted && !loading) {
-      const draft = safeLocalStorageGet<SimuladoDraft | null>(STORAGE_KEYS.simuladoDraft, null);
+      const draft = persistedDraft ?? safeLocalStorageGet<SimuladoDraft | null>(STORAGE_KEYS.simuladoDraft, null);
       if (draft && session && draft.sessionId === session.id && draft.questions.length > 0) {
         setResumeDraft(draft);
         setShowResumeModal(true);
@@ -306,7 +308,7 @@ export function SimuladoScreen() {
       clearSession();
       setError("Sessao anterior de simulado expirada ou incompleta. Inicie um novo simulado para continuar.");
     }
-  }, [clearSession, hydrated, isActive, loading, questions.length, session, submitted]);
+  }, [clearSession, hydrated, isActive, loading, questions.length, session, submitted, persistedDraft]);
 
   useEffect(() => {
     if (!hydrated || inExamFlow || inReviewFlow) {
@@ -416,7 +418,9 @@ export function SimuladoScreen() {
       markedForReview: Array.from(markedForReview),
     };
     safeLocalStorageSet(STORAGE_KEYS.simuladoDraft, draft);
-  }, [inExamFlow, questions, answers, currentIndex, markedForReview, session, currentPackId, currentPackName]);
+    const timeout = window.setTimeout(() => setPersistedDraft(draft), 400);
+    return () => window.clearTimeout(timeout);
+  }, [inExamFlow, questions, answers, currentIndex, markedForReview, session, currentPackId, currentPackName, setPersistedDraft]);
 
   // Auto-pause when tab goes hidden (crash / browser close recovery)
   useEffect(() => {

@@ -24,6 +24,8 @@ type AppRouteShellProps = {
   children: ReactNode;
 };
 
+const AUTH_REQUIRED_PREFIXES = ["/profile", "/minha-conta", "/history", "/achievements", "/simulado"];
+
 export function AppRouteShell({ children }: AppRouteShellProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -35,7 +37,6 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
   const { mode: adminMode, hydrated: adminModeHydrated, hydrate: hydrateAdminMode, setMode } = useAdminModeStore();
   const isAdmin = profile.role === "admin";
   const [disabledRoutes, setDisabledRoutes] = useState<Set<string>>(new Set());
-  const authRequiredPrefixes = ["/profile", "/minha-conta", "/history", "/achievements"];
 
   const {
     hydrated: simHydrated,
@@ -63,7 +64,7 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
       (onboardingStep === "profile" && pathname === "/profile") ||
       (!onboardingStep && (pathname === "/profile" || pathname === "/help")));
   const guestOnProtectedRoute = Boolean(
-    isGuest && pathname && authRequiredPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)),
+    isGuest && pathname && AUTH_REQUIRED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)),
   );
 
   useEffect(() => {
@@ -96,7 +97,7 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
   }, [isAdmin, adminMode, adminModeHydrated, router]);
 
   useEffect(() => {
-    if (!pathname || !simHydrated) {
+    if (!pathname || !simHydrated || authPending || isGuest) {
       return;
     }
 
@@ -113,7 +114,7 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
     }
 
     router.replace("/simulado");
-  }, [pathname, restoredFromStorage, router, simHydrated, simulatedExamActive]);
+  }, [authPending, isGuest, pathname, restoredFromStorage, router, simHydrated, simulatedExamActive]);
 
   useEffect(() => {
     if (!pathname || !arenaSession || pathname === arenaSession.path) return;
@@ -130,7 +131,7 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
 
   useEffect(() => {
     if (!pathname || authPending || !isGuest) return;
-    if (authRequiredPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+    if (AUTH_REQUIRED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
       router.replace(`/login?from=${encodeURIComponent(pathname)}`);
     }
   }, [authPending, isGuest, pathname, router]);
