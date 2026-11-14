@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { PixelCard } from "@/components/ui/pixel-card";
 import { useAdminPdfUpload } from "@/features/admin/hooks/useAdminPdfUpload";
+import { CertificationPicker } from "@/components/ui/certification-picker";
 
 export function AdminPdfUploadScreen() {
   const {
@@ -49,20 +50,7 @@ export function AdminPdfUploadScreen() {
         <form className="space-y-4" onSubmit={handleSubmit}>
           <label className="block space-y-2">
             <span className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Certificacao</span>
-            <select
-              name="certificationCode"
-              value={selectedCertificationCode}
-              onChange={(event) => setSelectedCertificationCode(event.target.value)}
-              className="w-full rounded border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 text-sm"
-              required
-            >
-              {certifications.length === 0 && <option value="">Carregando certificacoes...</option>}
-              {certifications.map((certification) => (
-                <option key={certification.id} value={certification.code}>
-                  {certification.code} - {certification.name}
-                </option>
-              ))}
-            </select>
+            <CertificationPicker name="certificationCode" certifications={certifications} value={selectedCertificationCode} valueField="code" onChange={setSelectedCertificationCode} placeholder="Carregando certificações..." />
           </label>
 
           <label className="block space-y-2">

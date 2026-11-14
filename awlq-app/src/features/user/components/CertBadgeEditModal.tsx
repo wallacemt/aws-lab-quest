@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { CertificationPicker } from "@/components/ui/certification-picker";
 
 type CertificationOption = { id: string; code: string; name: string };
 
@@ -250,16 +251,7 @@ export function CertBadgeEditModal({ badge, certificationOptions, onClose, onSav
         {/* Certification select */}
         <label className="block space-y-1">
           <span className="text-xs uppercase text-[#94a3b8]">Certificacao</span>
-          <select
-            value={certPresetId}
-            onChange={(e) => setCertPresetId(e.target.value)}
-            className="w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm"
-          >
-            <option value="">Nenhuma selecionada</option>
-            {certificationOptions.map((c) => (
-              <option key={c.id} value={c.id}>{c.name} ({c.code})</option>
-            ))}
-          </select>
+          <CertificationPicker certifications={certificationOptions} value={certPresetId} onChange={setCertPresetId} emptyLabel="Nenhuma selecionada" />
         </label>
 
         {error && <p className="text-sm text-[#fca5a5]">{error}</p>}

@@ -8,6 +8,7 @@ import { QuestionCreateModal, CreatedQuestion } from "@/features/admin/component
 import { ArtworkUploadField } from "@/features/admin/components/ArtworkUploadField";
 import { AiArtworkGenerator } from "@/features/admin/components/AiArtworkGenerator";
 import { CertificationOption } from "@/features/admin/types";
+import { CertificationPicker } from "@/components/ui/certification-picker";
 
 type AvailableQuestion = {
   id: string;
@@ -235,16 +236,7 @@ export function AdminSimuladoMakerScreen() {
 
           <div className="space-y-2">
             <label className="block font-mono text-[10px] uppercase text-[#64748b]">Certificacao</label>
-            <select
-              value={certificationCode}
-              onChange={(e) => { setCertificationCode(e.target.value); setSelectedIds(new Set()); setSelectedQuestions([]); setImportedQuestions(null); }}
-              className="w-full border border-[#334155] bg-[#111827] px-3 py-2 text-sm text-[#e2e8f0]"
-            >
-              <option value="">Selecionar...</option>
-              {certifications.map((c) => (
-                <option key={c.id} value={c.code}>{c.code} — {c.name}</option>
-              ))}
-            </select>
+            <CertificationPicker certifications={certifications} value={certificationCode} valueField="code" onChange={(value) => { setCertificationCode(value); setSelectedIds(new Set()); setSelectedQuestions([]); setImportedQuestions(null); }} placeholder="Selecionar..." />
           </div>
 
           <label className="flex items-center gap-2 text-sm text-[#e2e8f0]">

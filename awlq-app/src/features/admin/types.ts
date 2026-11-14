@@ -611,6 +611,9 @@ export type CertificationOption = {
   id: string;
   code: string;
   name: string;
+  examMinutes?: number | null;
+  passingScorePercent?: number | null;
+  badgeImageUrl?: string | null;
 };
 
 export type ExtractionResponse = {

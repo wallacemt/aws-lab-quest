@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { bulkDeleteAdminUploadFiles, deleteAdminUploadFile, getAdminUploadSignedUrl, listAdminUploads } from "@/features/admin/services/admin-api";
 import { AdminUploadedFileItem, AdminUploadJobItem, AdminUploadType } from "@/features/admin/types";
+import { CertificationPicker } from "@/components/ui/certification-picker";
 
 type CertificationOption = {
   id: string;
@@ -218,21 +219,7 @@ export function AdminUploadsScreen() {
             <option value="SIMULADO_GENERATION">SIMULADO_GENERATION</option>
           </select>
 
-          <select
-            value={certificationCode}
-            onChange={(event) => {
-              setPage(1);
-              setCertificationCode(event.target.value);
-            }}
-            className="w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm text-[#e2e8f0] outline-none"
-          >
-            <option value="">Todas as certificacoes</option>
-            {certifications.map((certification) => (
-              <option key={certification.id} value={certification.code}>
-                {certification.code} - {certification.name}
-              </option>
-            ))}
-          </select>
+          <CertificationPicker certifications={certifications} value={certificationCode} valueField="code" onChange={(value) => { setPage(1); setCertificationCode(value); }} emptyLabel="Todas as certificações" />
         </div>
       </section>
 
