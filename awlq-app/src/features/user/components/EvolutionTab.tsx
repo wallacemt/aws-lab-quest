@@ -20,6 +20,7 @@ type StudyHistoryItem = {
   scorePercent: number;
   packId: string | null;
   packName: string | null;
+  packArtworkUrl: string | null;
   completedAt: string;
 };
 
@@ -94,6 +95,7 @@ export function EvolutionTab() {
   }, [sessions]);
 
   const trend = useMemo(() => getTrendLabel(sessions), [sessions]);
+  const recentSessions = useMemo(() => [...sessions].reverse(), [sessions]);
 
   const chartData = useMemo(
     () =>
@@ -256,6 +258,26 @@ export function EvolutionTab() {
           </div>
         </PixelCard>
       )}
+      <PixelCard>
+        <p className="mb-3 font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Simulados recentes</p>
+        <ul className="space-y-2">
+          {recentSessions.map((session) => (
+            <li key={session.id} className="flex items-center gap-3 border-b border-[var(--pixel-border)]/30 py-2">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden border border-[var(--pixel-border)] bg-[var(--pixel-muted)]">
+                {session.packArtworkUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={session.packArtworkUrl} alt={session.packName ?? "Pack do simulado"} className="h-full w-full object-cover" />
+                ) : <span aria-hidden="true" className="font-mono text-lg text-[var(--pixel-subtext)]">?</span>}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-mono text-xs text-[var(--pixel-text)]">{session.packName ?? "Pack sem nome"}</p>
+                <p className="font-mono text-[9px] text-[var(--pixel-subtext)]">{format(parseISO(session.completedAt), "dd/MM/yy", { locale: ptBR })}</p>
+              </div>
+              <span className="font-mono text-sm font-bold text-[var(--pixel-primary)]">{session.scorePercent}%</span>
+            </li>
+          ))}
+        </ul>
+      </PixelCard>
     </div>
   );
 }

@@ -695,7 +695,6 @@ export function SimuladoScreen() {
     const passed = correctAnswers / totalQuestions >= passingScorePercent / 100;
 
     // Keep Web Audio inside the submit click's user activation context.
-    confettiFiredRef.current = false;
     if (passed && !confettiFiredRef.current) {
       confettiFiredRef.current = true;
       playSuccessSound();

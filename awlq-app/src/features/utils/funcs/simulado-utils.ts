@@ -88,8 +88,8 @@ export async function triggerConfetti() {
     confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, zIndex: 9999 });
     setTimeout(() => confetti({ particleCount: 60, spread: 120, origin: { x: 0.1, y: 0.5 }, zIndex: 9999 }), 300);
     setTimeout(() => confetti({ particleCount: 60, spread: 120, origin: { x: 0.9, y: 0.5 }, zIndex: 9999 }), 500);
-  } catch {
-    // canvas-confetti não disponível
+  } catch (error) {
+    console.error("Falha ao carregar ou disparar canvas-confetti:", error);
   }
 }
 
