@@ -55,8 +55,11 @@ export function createSourceFetchWorker(): Worker {
 
         const certification = await prisma.certificationPreset.findUnique({
           where: { id: certPresetId },
-          select: { examMinutes: true, passingScorePercent: true },
+          select: { examMinutes: true, passingScorePercent: true, examGuide: true },
         });
+        // Only PDF sources are the actual exam guide document — HTML sources (in-scope
+        // services pages, marketing landing pages) aren't, and shouldn't overwrite it.
+        const isPdfSource = url.toLowerCase().endsWith(".pdf");
         if (certification) {
           await prisma.certificationPreset.update({
             where: { id: certPresetId },
@@ -65,6 +68,7 @@ export function createSourceFetchWorker(): Worker {
                 ? { examMinutes: examDetails.examMinutes } : {}),
               ...(certification.passingScorePercent === 70 && examDetails.passingScorePercent !== null
                 ? { passingScorePercent: Math.round(examDetails.passingScorePercent) } : {}),
+              ...(isPdfSource && !certification.examGuide ? { examGuide: result.text } : {}),
             },
           });
         }
