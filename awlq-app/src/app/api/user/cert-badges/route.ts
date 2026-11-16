@@ -13,9 +13,8 @@ export async function GET(request: NextRequest) {
     select: {
       id: true,
       badgeUrl: true,
-      badgeImageUrl: true,
       earnedAt: true,
-      certificationPreset: { select: { code: true, name: true } },
+      certificationPreset: { select: { code: true, name: true, badgeImageUrl: true } },
     },
   });
 
@@ -29,7 +28,6 @@ export async function POST(request: NextRequest) {
   const body = (await request.json()) as {
     badgeUrl?: string;
     certificationPresetId?: string | null;
-    badgeImageUrl?: string | null;
   };
 
   const badgeUrl = typeof body.badgeUrl === "string" ? body.badgeUrl.trim() : "";
@@ -43,10 +41,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "badgeUrl invalido." }, { status: 400 });
   }
 
-  let badgeImageUrl = typeof body.badgeImageUrl === "string" && body.badgeImageUrl.trim()
-    ? body.badgeImageUrl.trim()
-    : null;
-  if (!badgeImageUrl && body.certificationPresetId) {
+  let badgeImageUrl: string | null = null;
+  if (body.certificationPresetId) {
     const preset = await prisma.certificationPreset.findUnique({ where: { id: body.certificationPresetId }, select: { badgeImageUrl: true } });
     badgeImageUrl = preset?.badgeImageUrl ?? null;
   }
@@ -59,15 +55,13 @@ export async function POST(request: NextRequest) {
     data: {
       userId,
       badgeUrl,
-      badgeImageUrl,
       certificationPresetId: body.certificationPresetId ?? null,
     },
     select: {
       id: true,
       badgeUrl: true,
-      badgeImageUrl: true,
       earnedAt: true,
-      certificationPreset: { select: { code: true, name: true } },
+      certificationPreset: { select: { code: true, name: true, badgeImageUrl: true } },
     },
   });
 

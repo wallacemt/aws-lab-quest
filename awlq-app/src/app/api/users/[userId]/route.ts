@@ -168,9 +168,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         select: {
           id: true,
           badgeUrl: true,
-          badgeImageUrl: true,
           earnedAt: true,
-          certificationPreset: { select: { code: true, name: true } },
+          certificationPreset: { select: { code: true, name: true, badgeImageUrl: true } },
         },
       }),
     ]);

@@ -33,9 +33,8 @@ import type { LevelBadge as LevelBadgeModel } from "@prisma/client";
 type CertBadge = {
   id: string;
   badgeUrl: string;
-  badgeImageUrl: string | null;
   earnedAt: string;
-  certificationPreset: { code: string; name: string } | null;
+  certificationPreset: { code: string; name: string; badgeImageUrl: string | null } | null;
 };
 
 export function ProfileScreen() {
@@ -501,9 +500,9 @@ export function ProfileScreen() {
                       className="group flex items-center gap-3 border border-amber-500/30 bg-amber-900/10 p-3 transition-all hover:border-amber-400/40"
                     >
                       <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden border border-amber-500/40 bg-amber-900/30">
-                        {badge.badgeImageUrl ? (
+                        {badge.certificationPreset?.badgeImageUrl ? (
                           <Image
-                            src={badge.badgeImageUrl}
+                            src={badge.certificationPreset.badgeImageUrl}
                             alt={badge.certificationPreset?.name ?? "badge"}
                             width={56}
                             height={56}

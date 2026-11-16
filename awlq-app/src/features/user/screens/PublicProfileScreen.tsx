@@ -38,9 +38,8 @@ type UserStats = {
 type CertBadge = {
   id: string;
   badgeUrl: string;
-  badgeImageUrl: string | null;
   earnedAt: string;
-  certificationPreset: { code: string; name: string } | null;
+  certificationPreset: { code: string; name: string; badgeImageUrl: string | null } | null;
 };
 
 type PublicAchievements = {
@@ -104,9 +103,9 @@ function TiltBadgeCard({ badge }: { badge: CertBadge }) {
         className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden border border-amber-500/40 bg-amber-900/30"
         style={{ transform: "translateZ(16px)" }}
       >
-        {badge.badgeImageUrl ? (
+        {badge.certificationPreset?.badgeImageUrl ? (
           <Image
-            src={badge.badgeImageUrl}
+            src={badge.certificationPreset.badgeImageUrl}
             alt={badge.certificationPreset?.name ?? "badge"}
             width={56}
             height={56}
