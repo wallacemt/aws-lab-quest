@@ -20,18 +20,34 @@ import {
 import { config } from "../config.js";
 import { extractExamGuideSection } from "./blueprint-parser.js";
 import { backfillQuestionDomains } from "./domain-backfill.js";
+import type { WorkerTrigger } from "@prisma/client";
+
+// Atomically claims one unprocessed trigger via SELECT ... FOR UPDATE SKIP LOCKED,
+// marking it processed in the same statement. With a single worker instance a
+// plain findFirst+update was fine, but awlq-worker now runs 2 replicas and each
+// has its own 30s poller — two replicas racing on the same findFirst would both
+// pick up the same still-unprocessed trigger (the in-memory `running` guard in
+// startTriggerPoller only prevents overlap within one process). This claim makes
+// the row-level lock in Postgres the single source of truth instead.
+async function claimNextTrigger(): Promise<WorkerTrigger | null> {
+  const rows = await prisma.$queryRaw<WorkerTrigger[]>`
+    UPDATE "WorkerTrigger"
+    SET processed = true, "processedAt" = NOW()
+    WHERE id = (
+      SELECT id FROM "WorkerTrigger"
+      WHERE processed = false
+        AND ("scheduledFor" IS NULL OR "scheduledFor" <= NOW())
+      ORDER BY "createdAt" ASC
+      FOR UPDATE SKIP LOCKED
+      LIMIT 1
+    )
+    RETURNING *
+  `;
+  return rows[0] ?? null;
+}
 
 async function processOneTrigger(): Promise<void> {
-  // scheduledFor is an absolute UTC instant (Prisma DateTime), so this comparison
-  // against `new Date()` (current instant) is correct regardless of the VPS's
-  // configured system timezone — no naive local-time parsing happens here.
-  const trigger = await prisma.workerTrigger.findFirst({
-    where: {
-      processed: false,
-      OR: [{ scheduledFor: null }, { scheduledFor: { lte: new Date() } }],
-    },
-    orderBy: { createdAt: "asc" },
-  });
+  const trigger = await claimNextTrigger();
 
   if (!trigger) return;
 
@@ -363,11 +379,6 @@ async function processOneTrigger(): Promise<void> {
   } catch (err) {
     logger.error({ err, triggerId: trigger.id }, "Failed to process WorkerTrigger");
   }
-
-  await prisma.workerTrigger.update({
-    where: { id: trigger.id },
-    data: { processed: true, processedAt: new Date() },
-  });
 }
 
 export function startTriggerPoller(): NodeJS.Timeout {
