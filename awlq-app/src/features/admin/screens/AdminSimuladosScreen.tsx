@@ -24,7 +24,7 @@ import {
 export function AdminSimuladosScreen() {
   const [certifications, setCertifications] = useState<CertificationOption[]>([]);
   const [filterCert, setFilterCert] = useState("");
-  const [filterActive, setFilterActive] = useState<"" | "true" | "false">("");
+  const { value: filterActive, setValue: setFilterActive } = useLocalStorage<"true" | "false">("admin-simulados-tab", "true");
   const [filterSearch, setFilterSearch] = useState("");
   const [filterSortBy, setFilterSortBy] = useState("createdAt");
   const [filterSortOrder, setFilterSortOrder] = useState<"asc" | "desc">("desc");
@@ -602,22 +602,6 @@ export function AdminSimuladosScreen() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="font-mono text-[9px] uppercase tracking-wider text-[#475569]">Status</span>
-            <select
-              value={filterActive}
-              onChange={(e) => {
-                setFilterActive(e.target.value as "" | "true" | "false");
-                setPage(1);
-              }}
-              className="border border-[#334155] bg-[#0f172a] px-3 py-1.5 text-xs text-[#e2e8f0] outline-none focus:border-[#475569]"
-            >
-              <option value="">Todos</option>
-              <option value="true">Ativos</option>
-              <option value="false">Inativos</option>
-            </select>
-          </div>
-
-          <div className="flex flex-col gap-1">
             <span className="font-mono text-[9px] uppercase tracking-wider text-[#475569]">Sessoes</span>
             <select
               value={filterHasSessions}
@@ -735,7 +719,6 @@ export function AdminSimuladosScreen() {
             </div>
 
             {(filterCert ||
-              filterActive ||
               filterSearch ||
               filterMinDiff ||
               filterMaxDiff ||
@@ -744,7 +727,6 @@ export function AdminSimuladosScreen() {
               <button
                 onClick={() => {
                   setFilterCert("");
-                  setFilterActive("");
                   setFilterSearch("");
                   setFilterMinDiff("");
                   setFilterMaxDiff("");
@@ -765,6 +747,24 @@ export function AdminSimuladosScreen() {
             )}
           </div>
         </div>
+      </div>
+
+      <div className="flex border-b border-[#1e293b]" role="tablist" aria-label="Status dos simulados">
+        {(["true", "false"] as const).map((active) => (
+          <button
+            key={active}
+            type="button"
+            role="tab"
+            aria-selected={filterActive === active}
+            onClick={() => {
+              setFilterActive(active);
+              setPage(1);
+            }}
+            className={`border-b-2 px-4 py-2 font-mono text-xs uppercase ${filterActive === active ? "border-[#f97316] text-[#f97316]" : "border-transparent text-[#64748b] hover:text-[#94a3b8]"}`}
+          >
+            {active === "true" ? "Ativos" : "Inativos"}
+          </button>
+        ))}
       </div>
 
       {/* Grid view */}
