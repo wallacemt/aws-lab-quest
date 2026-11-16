@@ -2,349 +2,167 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  fetchAdminCertificationDetail,
-  updateAdminCertification,
-  uploadExamGuide,
-  type ExamGuideUploadConflict,
-} from "@/features/admin/services/admin-api";
-import type { AdminCertificationDetail } from "@/features/admin/types";
+import Image from "next/image";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { fetchAdminCertificationDetail, listAdminUsers, updateAdminCertification, uploadExamGuide, type ExamGuideUploadConflict } from "@/features/admin/services/admin-api";
+import type { AdminCertificationDetail, AdminUserListItem, SimuladoPackItem } from "@/features/admin/types";
 
-type Props = {
-  certificationId: string;
-};
+type Props = { certificationId: string };
+type Tab = "geral" | "guide" | "badge" | "simulados" | "usuarios" | "metricas";
+const tabs: { id: Tab; label: string }[] = [
+  { id: "geral", label: "Visao geral" }, { id: "guide", label: "Exam Guide" }, { id: "badge", label: "Badge" },
+  { id: "simulados", label: "Simulados" }, { id: "usuarios", label: "Usuarios" }, { id: "metricas", label: "Metricas" },
+];
+const fieldClass = "w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm text-[#e2e8f0] outline-none";
 
 export function AdminCertificationDetailScreen({ certificationId }: Props) {
   const router = useRouter();
   const [data, setData] = useState<AdminCertificationDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
+  const [tab, setTab] = useState<Tab>("geral");
+  const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [examMinutes, setExamMinutes] = useState(90);
   const [passingScorePercent, setPassingScorePercent] = useState(70);
   const [active, setActive] = useState(true);
   const [displayOrder, setDisplayOrder] = useState(0);
-  const [badgeImageFile, setBadgeImageFile] = useState<File | null>(null);
-  const [badgeImagePreview, setBadgeImagePreview] = useState<string | null>(null);
-  const [badgeUploading, setBadgeUploading] = useState(false);
-  const [editSaving, setEditSaving] = useState(false);
-  const [editMsg, setEditMsg] = useState<string | null>(null);
-  const [editError, setEditError] = useState<string | null>(null);
-
-  const [examGuideFile, setExamGuideFile] = useState<File | null>(null);
+  const [badgeFile, setBadgeFile] = useState<File | null>(null);
+  const [badgePreview, setBadgePreview] = useState<string | null>(null);
+  const [badgeEditing, setBadgeEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [guideEditing, setGuideEditing] = useState(false);
+  const [guideFile, setGuideFile] = useState<File | null>(null);
   const [manualText, setManualText] = useState("");
   const [uploading, setUploading] = useState(false);
-  const [uploadMsg, setUploadMsg] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<ExamGuideUploadConflict | null>(null);
+  const [users, setUsers] = useState<AdminUserListItem[]>([]);
+  const [userPage, setUserPage] = useState(1);
+  const [userTotal, setUserTotal] = useState(0);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [packs, setPacks] = useState<SimuladoPackItem[]>([]);
+  const [packPage, setPackPage] = useState(1);
+  const [packTotal, setPackTotal] = useState(0);
+  const [packsLoading, setPacksLoading] = useState(false);
 
   async function loadDetail() {
     setLoading(true);
     setError(null);
     try {
       const detail = await fetchAdminCertificationDetail(certificationId);
-      setData(detail);
-      setName(detail.name);
-      setDescription(detail.description);
-      setExamMinutes(detail.examMinutes);
-      setPassingScorePercent(detail.passingScorePercent);
-      setActive(detail.active);
-      setDisplayOrder(detail.displayOrder);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao carregar certificacao.");
-    } finally {
-      setLoading(false);
-    }
+      setData(detail); setName(detail.name); setDescription(detail.description); setExamMinutes(detail.examMinutes);
+      setPassingScorePercent(detail.passingScorePercent); setActive(detail.active); setDisplayOrder(detail.displayOrder);
+    } catch (err) { setError(err instanceof Error ? err.message : "Erro ao carregar certificacao."); }
+    finally { setLoading(false); }
   }
 
+  useEffect(() => { void loadDetail(); }, [certificationId]);
   useEffect(() => {
-    void loadDetail();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [certificationId]);
+    if (!data || tab !== "usuarios") return;
+    let cancelled = false;
+    const loadingTimer = window.setTimeout(() => setUsersLoading(true), 0);
+    void listAdminUsers({ page: userPage, pageSize: 10, certificationCode: data.code, sortBy: "lastSeen", sortOrder: "desc" })
+      .then((result) => { if (!cancelled) { setUsers(result.items); setUserTotal(result.total); } })
+      .catch((err) => { if (!cancelled) setError(err instanceof Error ? err.message : "Falha ao carregar usuarios."); })
+      .finally(() => { if (!cancelled) setUsersLoading(false); });
+    return () => { cancelled = true; window.clearTimeout(loadingTimer); };
+  }, [data, tab, userPage]);
+  useEffect(() => {
+    if (!data || tab !== "simulados") return;
+    let cancelled = false;
+    const loadingTimer = window.setTimeout(() => setPacksLoading(true), 0);
+    const query = new URLSearchParams({ certificationCode: data.code, page: String(packPage), pageSize: "10", sortBy: "createdAt", sortOrder: "desc" });
+    void fetch(`/api/admin/simulado-packs?${query}`, { cache: "no-store", credentials: "include" })
+      .then(async (response) => { if (!response.ok) throw new Error("Falha ao carregar simulados."); return response.json() as Promise<{ items: SimuladoPackItem[]; total: number }>; })
+      .then((result) => { if (!cancelled) { setPacks(result.items); setPackTotal(result.total); } })
+      .catch((err) => { if (!cancelled) setError(err instanceof Error ? err.message : "Falha ao carregar simulados."); })
+      .finally(() => { if (!cancelled) setPacksLoading(false); });
+    return () => { cancelled = true; window.clearTimeout(loadingTimer); };
+  }, [data, tab, packPage]);
 
-  async function handleSaveEdit() {
-    setEditSaving(true);
-    setEditError(null);
-    setEditMsg(null);
-    try {
-      let badgeImageUrl = data?.badgeImageUrl;
-      if (badgeImageFile) {
-        setBadgeUploading(true);
-        const formData = new FormData();
-        formData.set("image", badgeImageFile);
-        const response = await fetch("/api/user/badge-image", { method: "POST", credentials: "include", body: formData });
-        const result = await response.json() as { imageUrl?: string; error?: string };
-        if (!response.ok || !result.imageUrl) throw new Error(result.error ?? "Falha ao enviar imagem.");
-        badgeImageUrl = result.imageUrl;
-      }
-      await updateAdminCertification(certificationId, { name, description, examMinutes, passingScorePercent, active, displayOrder, ...(badgeImageFile ? { badgeImageUrl } : {}) });
-      setBadgeImageFile(null);
-      setBadgeImagePreview(null);
-      setEditMsg("Certificacao atualizada.");
-      await loadDetail();
-    } catch (err) {
-      setEditError(err instanceof Error ? err.message : "Erro ao salvar.");
-    } finally {
-      setBadgeUploading(false);
-      setEditSaving(false);
-    }
+  async function saveGeneral() {
+    setSaving(true); setError(null); setMessage(null);
+    try { await updateAdminCertification(certificationId, { name, description, examMinutes, passingScorePercent, active, displayOrder }); setEditing(false); setMessage("Certificacao atualizada."); await loadDetail(); }
+    catch (err) { setError(err instanceof Error ? err.message : "Erro ao salvar."); }
+    finally { setSaving(false); }
   }
 
-  async function submitExamGuide(overwriteConfirmed: boolean) {
+  async function saveBadge() {
+    if (!badgeFile || !data) return;
+    setSaving(true); setError(null);
+    try {
+      const form = new FormData(); form.set("image", badgeFile);
+      const response = await fetch("/api/user/badge-image", { method: "POST", credentials: "include", body: form });
+      const result = await response.json() as { imageUrl?: string; error?: string };
+      if (!response.ok || !result.imageUrl) throw new Error(result.error ?? "Falha ao enviar imagem.");
+      await updateAdminCertification(certificationId, { badgeImageUrl: result.imageUrl });
+      setBadgeFile(null); setBadgePreview(null); setBadgeEditing(false); setMessage("Badge atualizado."); await loadDetail();
+    } catch (err) { setError(err instanceof Error ? err.message : "Erro ao atualizar badge."); }
+    finally { setSaving(false); }
+  }
+
+  async function submitGuide(overwriteConfirmed: boolean) {
     if (!data) return;
-    setUploading(true);
-    setUploadError(null);
-    setUploadMsg(null);
-    setConflict(null);
+    setUploading(true); setUploadError(null); setConflict(null);
     try {
-      const result = await uploadExamGuide({
-        certificationCode: data.code,
-        file: examGuideFile ?? undefined,
-        manualText: manualText.trim() || undefined,
-        overwriteConfirmed,
-      });
-      setUploadMsg(`${result.message} (${result.characters} caracteres)`);
-      setExamGuideFile(null);
-      setManualText("");
-      await loadDetail();
+      await uploadExamGuide({ certificationCode: data.code, file: guideFile ?? undefined, manualText: manualText.trim() || undefined, overwriteConfirmed });
+      setGuideFile(null); setManualText(""); setGuideEditing(false); setMessage("Exam Guide atualizado."); await loadDetail();
     } catch (err) {
-      const conflictErr = err as Error & { conflict?: ExamGuideUploadConflict };
-      if (conflictErr.conflict) {
-        setConflict(conflictErr.conflict);
-      }
+      const issue = err as Error & { conflict?: ExamGuideUploadConflict };
+      if (issue.conflict) setConflict(issue.conflict);
       setUploadError(err instanceof Error ? err.message : "Erro ao enviar Exam Guide.");
-    } finally {
-      setUploading(false);
-    }
+    } finally { setUploading(false); }
   }
 
-  if (loading) {
-    return (
-      <div className="flex flex-1 items-center justify-center">
-        <p className="font-mono text-xs uppercase text-[#94a3b8] animate-pulse">Carregando...</p>
-      </div>
-    );
-  }
+  if (loading) return <p className="animate-pulse font-mono text-xs uppercase text-[#94a3b8]">Carregando...</p>;
+  if (!data) return <p className="font-mono text-xs text-[#fca5a5]">{error ?? "Certificacao nao encontrada."}</p>;
 
-  if (error || !data) {
-    return <p className="font-mono text-xs uppercase text-[#fca5a5]">{error ?? "Certificacao nao encontrada."}</p>;
-  }
-
-  return (
-    <main className="space-y-5">
-      <header>
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="mb-2 border border-[#334155] px-3 py-1 text-xs uppercase text-[#94a3b8]"
-        >
-          ← Voltar
-        </button>
-        <p className="font-mono text-xs uppercase text-[#f97316]">Admin / Certificacoes</p>
-        <h1 className="font-mono text-sm uppercase text-[#f8fafc]">
-          {data.code} — {data.name}
-        </h1>
-      </header>
-
-      <section className="space-y-3">
-        <h2 className="font-mono text-xs uppercase text-[#f97316]">Visao geral</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          { label: "Duracao (min)", value: String(data.examMinutes) },
-          { label: "Nota de corte", value: `${data.passingScorePercent}%` },
-          { label: "Exam Guide", value: data.hasExamGuide ? "Enviado" : "Pendente" },
-        ].map(({ label, value }) => (
-          <div key={label} className="border border-[#1e293b] bg-[#111827] p-3 text-center">
-            <p className="font-mono text-[10px] uppercase text-[#94a3b8]">{label}</p>
-            <p className="mt-1 font-mono text-lg text-[#f8fafc]">{value}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Edit form */}
-      <div className="border border-[#1e293b] bg-[#111827] p-4 space-y-3">
-        <p className="font-mono text-[10px] uppercase text-[#94a3b8]">Editar certificacao</p>
-
-        <label className="block space-y-1">
-          <span className="font-mono text-[10px] uppercase text-[#64748b]">Nome</span>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={120}
-            className="w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm text-[#e2e8f0] outline-none"
-          />
-        </label>
-
-        <label className="block space-y-1">
-          <span className="font-mono text-[10px] uppercase text-[#64748b]">Descricao</span>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            maxLength={500}
-            rows={3}
-            className="w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm text-[#e2e8f0] outline-none"
-          />
-        </label>
-
-        <div className="grid gap-3 sm:grid-cols-4">
-          <label className="block space-y-1">
-            <span className="font-mono text-[10px] uppercase text-[#64748b]">Duracao da prova (min)</span>
-            <input
-              type="number"
-              min={1}
-              value={examMinutes}
-              onChange={(e) => setExamMinutes(Number(e.target.value))}
-              className="w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm text-[#e2e8f0] outline-none"
-            />
-          </label>
-          <label className="block space-y-1">
-            <span className="font-mono text-[10px] uppercase text-[#64748b]">Nota de corte (% de acertos)</span>
-            <input type="number" min={1} max={100} value={passingScorePercent} onChange={(e) => setPassingScorePercent(Number(e.target.value))} className="w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm text-[#e2e8f0] outline-none" />
-          </label>
-          <label className="block space-y-1">
-            <span className="font-mono text-[10px] uppercase text-[#64748b]">Ordem de exibicao</span>
-            <input
-              type="number"
-              value={displayOrder}
-              onChange={(e) => setDisplayOrder(Number(e.target.value))}
-              className="w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm text-[#e2e8f0] outline-none"
-            />
-          </label>
-          <label className="flex items-center gap-2 pt-5 font-mono text-xs uppercase text-[#e2e8f0]">
-            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="accent-green-400" />
-            Ativa
-          </label>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {badgeImagePreview || data.badgeImageUrl ? <img src={badgeImagePreview ?? data.badgeImageUrl ?? ""} alt={`Badge ${data.name}`} className="h-16 w-16 object-contain" /> : <span className="grid h-16 w-16 place-items-center border border-[#334155] font-mono text-[9px] text-[#64748b]">Sem badge</span>}
-          <label className="space-y-1">
-            <span className="block font-mono text-[10px] uppercase text-[#64748b]">Imagem do badge (JPEG, PNG ou WebP, até 4 MB)</span>
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0] ?? null; if (file && (file.size > 4 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type))) { setEditError("Imagem deve ser JPEG, PNG ou WebP e ter no maximo 4 MB."); event.target.value = ""; return; } setBadgeImageFile(file); setBadgeImagePreview(file ? URL.createObjectURL(file) : null); }} className="block text-xs text-[#e2e8f0]" />
-          </label>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => void handleSaveEdit()}
-            disabled={editSaving}
-            className="border border-[#f97316] px-3 py-1.5 font-mono text-xs uppercase text-[#f97316] hover:bg-[#f97316]/10 disabled:opacity-50"
-          >
-            {editSaving || badgeUploading ? "Salvando..." : "Salvar alteracoes"}
-          </button>
-          {editMsg && <p className="font-mono text-xs text-[#86efac]">{editMsg}</p>}
-          {editError && <p className="font-mono text-xs text-[#fca5a5]">{editError}</p>}
-        </div>
-      </div>
-
-      {/* Exam guide upload */}
-      <div className="border border-[#1e293b] bg-[#111827] p-4 space-y-3">
-        <p className="font-mono text-[10px] uppercase text-[#94a3b8]">Exam Guide</p>
-
-        {data.latestExamGuideUpload && (
-          <p className="text-xs text-[#64748b]">
-            Ultimo envio: {data.latestExamGuideUpload.fileName} em{" "}
-            {new Date(data.latestExamGuideUpload.createdAt).toLocaleString("pt-BR")}
-            {data.latestExamGuideUpload.uploadedBy && ` por ${data.latestExamGuideUpload.uploadedBy.name}`}
-          </p>
-        )}
-
-        <label className="block space-y-1">
-          <span className="font-mono text-[10px] uppercase text-[#64748b]">Arquivo PDF</span>
-          <input
-            type="file"
-            accept="application/pdf,.pdf"
-            onChange={(e) => setExamGuideFile(e.target.files?.[0] ?? null)}
-            className="w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm text-[#e2e8f0] outline-none"
-          />
-        </label>
-
-        <label className="block space-y-1">
-          <span className="font-mono text-[10px] uppercase text-[#64748b]">Ou cole o texto do guia manualmente</span>
-          <textarea
-            value={manualText}
-            onChange={(e) => setManualText(e.target.value)}
-            rows={4}
-            placeholder="Topicos e percentuais do exam guide..."
-            className="w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm text-[#e2e8f0] outline-none"
-          />
-        </label>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => void submitExamGuide(false)}
-            disabled={uploading || (!examGuideFile && !manualText.trim())}
-            className="border border-[#f97316] px-3 py-1.5 font-mono text-xs uppercase text-[#f97316] hover:bg-[#f97316]/10 disabled:opacity-50"
-          >
-            {uploading ? "Processando..." : "Enviar Exam Guide"}
-          </button>
-          {uploadMsg && <p className="font-mono text-xs text-[#86efac]">{uploadMsg}</p>}
-          {uploadError && <p className="font-mono text-xs text-[#fca5a5]">{uploadError}</p>}
-        </div>
-
-        {conflict && (
-          <div className="border border-yellow-700 bg-yellow-900/20 p-3 space-y-2">
-            <p className="font-mono text-xs text-yellow-300">
-              Ja existe um Exam Guide salvo para {conflict.certificationName} (atualizado em{" "}
-              {new Date(conflict.updatedAt).toLocaleString("pt-BR")}). Confirme para sobrescrever.
-            </p>
-            <button
-              type="button"
-              onClick={() => void submitExamGuide(true)}
-              disabled={uploading}
-              className="border border-yellow-500 px-3 py-1 font-mono text-[10px] uppercase text-yellow-300 hover:bg-yellow-900/40"
-            >
-              Confirmar sobrescrita
-            </button>
-          </div>
-        )}
-      </div>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="font-mono text-xs uppercase text-[#f97316]">Simulados</h2>
-        <div className="border border-[#1e293b] bg-[#111827] p-4">
-          {data.simuladoPacks.length ? <ul className="divide-y divide-[#1e293b]">
-            {data.simuladoPacks.map((pack) => <li key={pack.id} className="flex flex-wrap justify-between gap-2 py-2 text-xs text-[#e2e8f0]">
-              <span>{pack.name} {!pack.active && <span className="text-[#64748b]">(inativo)</span>}</span>
-              <span className="font-mono text-[#94a3b8]">{pack.questionCount} questoes · dificuldade {pack.difficultyScore}</span>
-            </li>)}
-          </ul> : <p className="text-xs text-[#64748b]">Nenhum simulado vinculado.</p>}
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="font-mono text-xs uppercase text-[#f97316]">Questoes &amp; performance</h2>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {[
-            { label: "Questoes", value: String(data._count.questions) },
-            { label: "Taxa media de acerto", value: data.questionPerformance.averageCorrectRate === null ? "Sem dados" : `${(data.questionPerformance.averageCorrectRate * 100).toFixed(1)}%` },
-            { label: "Flagadas para revisao", value: String(data.questionPerformance.flaggedForReviewCount) },
-          ].map(({ label, value }) => <div key={label} className="border border-[#1e293b] bg-[#111827] p-3 text-center">
-            <p className="font-mono text-[10px] uppercase text-[#94a3b8]">{label}</p>
-            <p className="mt-1 font-mono text-lg text-[#f8fafc]">{value}</p>
-          </div>)}
-        </div>
-        <div className="border border-[#1e293b] bg-[#111827] p-4 text-xs text-[#94a3b8]">
-          <p className="font-mono uppercase text-[#e2e8f0]">Ultimo relatorio de area fraca</p>
-          {data.latestWeakAreaReport ? <div className="mt-2 space-y-1">
-            <p>Gerado em {new Date(data.latestWeakAreaReport.analyzedAt).toLocaleString("pt-BR")} · janela de {data.latestWeakAreaReport.windowDays} dias · {data.latestWeakAreaReport.sessionsAnalyzed} sessoes analisadas</p>
-            <pre className="whitespace-pre-wrap break-words font-sans">{JSON.stringify(data.latestWeakAreaReport.weakAreas, null, 2)}</pre>
-          </div> : <p className="mt-2">Nenhum relatorio gerado.</p>}
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="font-mono text-xs uppercase text-[#f97316]">Usuarios</h2>
-        <div className="border border-[#1e293b] bg-[#111827] p-4 text-center">
-          <p className="font-mono text-[10px] uppercase text-[#94a3b8]">Usuarios alvo</p>
-          <p className="mt-1 font-mono text-lg text-[#f8fafc]">{data._count.userProfiles}</p>
-        </div>
-      </section>
-    </main>
+  const chartData = [
+    { name: "Acertos medios", valor: data.questionPerformance.averageCorrectRate === null ? 0 : Math.round(data.questionPerformance.averageCorrectRate * 100) },
+    { name: "Questões sinalizadas", valor: data.questionPerformance.flaggedForReviewCount },
+  ];
+  const pageControl = (page: number, total: number, size: number, setPage: (next: number) => void) => (
+    <footer className="flex items-center justify-between border border-[#1e293b] bg-[#111827] px-4 py-3 text-xs text-[#cbd5e1]">
+      <span>Pagina {page} de {Math.max(1, Math.ceil(total / size))} · Total: {total}</span>
+      <div className="flex gap-2"><button disabled={page <= 1} onClick={() => setPage(page - 1)} className="border border-[#334155] px-3 py-1 disabled:opacity-40">Anterior</button><button disabled={page >= Math.ceil(total / size)} onClick={() => setPage(page + 1)} className="border border-[#334155] px-3 py-1 disabled:opacity-40">Proxima</button></div>
+    </footer>
   );
+
+  return <main className="space-y-5">
+    <header>
+      <button type="button" onClick={() => router.back()} className="mb-2 border border-[#334155] px-3 py-1 text-xs uppercase text-[#94a3b8]">← Voltar</button>
+      <p className="font-mono text-xs uppercase text-[#f97316]">Admin / Certificacoes</p>
+      <h1 className="font-mono text-sm uppercase text-[#f8fafc]">{data.code} — {data.name}</h1>
+    </header>
+    <nav role="tablist" aria-label="Detalhes da certificacao" className="flex flex-wrap border-b border-[#334155]">
+      {tabs.map((item) => <button key={item.id} role="tab" aria-selected={tab === item.id} onClick={() => { setTab(item.id); setError(null); }} className={`border-b-2 px-3 py-2 font-mono text-xs uppercase ${tab === item.id ? "border-[#f97316] text-[#f97316]" : "border-transparent text-[#94a3b8]"}`}>{item.label}</button>)}
+    </nav>
+    {error && <p role="alert" className="text-xs text-[#fca5a5]">{error}</p>}{message && <p className="text-xs text-[#86efac]">{message}</p>}
+
+    {tab === "geral" && <section className="space-y-3 border border-[#1e293b] bg-[#111827] p-4">
+      <div className="flex justify-between"><h2 className="font-mono text-xs uppercase text-[#f97316]">Dados gerais</h2><button onClick={() => setEditing(!editing)} className="border border-[#334155] px-3 py-1 font-mono text-xs uppercase text-[#e2e8f0]">{editing ? "Cancelar" : "Editar"}</button></div>
+      {editing ? <div className="space-y-3">
+        <label className="block space-y-1 text-[10px] uppercase text-[#64748b]">Nome<input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} className={fieldClass} /></label>
+        <label className="block space-y-1 text-[10px] uppercase text-[#64748b]">Descricao<textarea value={description} maxLength={500} rows={3} onChange={(e) => setDescription(e.target.value)} className={fieldClass} /></label>
+        <div className="grid gap-3 sm:grid-cols-4"><label className="text-[10px] uppercase text-[#64748b]">Duracao<input type="number" min={1} value={examMinutes} onChange={(e) => setExamMinutes(Number(e.target.value))} className={fieldClass} /></label><label className="text-[10px] uppercase text-[#64748b]">Nota de corte<input type="number" min={1} max={100} value={passingScorePercent} onChange={(e) => setPassingScorePercent(Number(e.target.value))} className={fieldClass} /></label><label className="text-[10px] uppercase text-[#64748b]">Ordem<input type="number" value={displayOrder} onChange={(e) => setDisplayOrder(Number(e.target.value))} className={fieldClass} /></label><label className="flex items-center gap-2 pt-5 text-xs uppercase text-[#e2e8f0]"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />Ativa</label></div>
+        <button disabled={saving} onClick={() => void saveGeneral()} className="border border-[#f97316] px-3 py-1.5 font-mono text-xs uppercase text-[#f97316] disabled:opacity-50">{saving ? "Salvando..." : "Salvar alteracoes"}</button>
+      </div> : <dl className="grid gap-4 sm:grid-cols-2">{[["Nome", data.name], ["Descricao", data.description], ["Duracao", `${data.examMinutes} minutos`], ["Nota de corte", `${data.passingScorePercent}%`], ["Ordem", String(data.displayOrder)], ["Status", data.active ? "Ativa" : "Inativa"]].map(([label, value]) => <div key={label}><dt className="font-mono text-[10px] uppercase text-[#64748b]">{label}</dt><dd className="mt-1 text-sm text-[#e2e8f0]">{value}</dd></div>)}</dl>}
+    </section>}
+
+    {tab === "guide" && <section className="space-y-4 border border-[#1e293b] bg-[#111827] p-4"><div className="flex items-center justify-between"><h2 className="font-mono text-xs uppercase text-[#f97316]">Exam Guide</h2><button onClick={() => setGuideEditing(!guideEditing)} className="border border-[#334155] px-3 py-1 font-mono text-xs uppercase text-[#e2e8f0]">{guideEditing ? "Cancelar" : "✎ Editar"}</button></div>
+      <div className="border border-[#334155] bg-[#0b1220] p-4"><p className="font-mono text-sm text-[#e2e8f0]">{data.hasExamGuide ? "Guia disponivel" : "Nenhum guia enviado"}</p>{data.latestExamGuideUpload && <p className="mt-2 text-xs text-[#94a3b8]">{data.latestExamGuideUpload.fileName} · {new Date(data.latestExamGuideUpload.createdAt).toLocaleString("pt-BR")} · {data.latestExamGuideUpload.uploadedBy?.name ?? "Responsavel desconhecido"}</p>}</div>
+      {guideEditing && <div className="space-y-3"><label className="block space-y-1 text-[10px] uppercase text-[#64748b]">Arquivo PDF<input type="file" accept="application/pdf,.pdf" onChange={(e) => setGuideFile(e.target.files?.[0] ?? null)} className={fieldClass} /></label><label className="block space-y-1 text-[10px] uppercase text-[#64748b]">Ou cole o texto<textarea value={manualText} rows={4} onChange={(e) => setManualText(e.target.value)} placeholder="Topicos e percentuais do exam guide..." className={fieldClass} /></label><button disabled={uploading || (!guideFile && !manualText.trim())} onClick={() => void submitGuide(false)} className="border border-[#f97316] px-3 py-1.5 font-mono text-xs uppercase text-[#f97316] disabled:opacity-50">{uploading ? "Processando..." : "Enviar Exam Guide"}</button>{uploadError && <p className="text-xs text-[#fca5a5]">{uploadError}</p>}{conflict && <div className="space-y-2 border border-yellow-700 p-3 text-xs text-yellow-300"><p>Ja existe um guia para {conflict.certificationName}, atualizado em {new Date(conflict.updatedAt).toLocaleString("pt-BR")}.</p><button onClick={() => void submitGuide(true)} className="border border-yellow-500 px-3 py-1">Confirmar sobrescrita</button></div>}</div>}
+    </section>}
+
+    {tab === "badge" && <section className="space-y-4 border border-[#1e293b] bg-[#111827] p-4"><div className="flex justify-between"><h2 className="font-mono text-xs uppercase text-[#f97316]">Badge</h2><button aria-label="Editar badge" onClick={() => setBadgeEditing(!badgeEditing)} className="border border-[#334155] px-3 py-1 font-mono text-xs uppercase text-[#e2e8f0]">✎ Editar</button></div><div className="flex min-h-64 items-center justify-center border border-[#1e293b] bg-[#0b1220]">{badgePreview ? <img src={badgePreview} alt={`Badge ${data.name}`} className="h-48 w-48 object-contain" /> : data.badgeImageUrl ? <Image src={data.badgeImageUrl} alt={`Badge ${data.name}`} width={192} height={192} className="h-48 w-48 object-contain" /> : <span className="font-mono text-xs text-[#64748b]">Sem badge</span>}</div>{badgeEditing && <div className="flex flex-wrap items-center gap-3"><label className="text-xs text-[#94a3b8]">Nova imagem (JPEG, PNG ou WebP, ate 4 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0] ?? null; if (file && (file.size > 4 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type))) { setError("Imagem deve ser JPEG, PNG ou WebP e ter no maximo 4 MB."); event.target.value = ""; return; } setBadgeFile(file); setBadgePreview(file ? URL.createObjectURL(file) : null); }} className="ml-2 text-xs text-[#e2e8f0]" /></label><button disabled={!badgeFile || saving} onClick={() => void saveBadge()} className="border border-[#f97316] px-3 py-1.5 font-mono text-xs uppercase text-[#f97316] disabled:opacity-50">{saving ? "Salvando..." : "Salvar badge"}</button></div>}</section>}
+
+    {tab === "simulados" && <section className="space-y-3"><div className="overflow-x-auto border border-[#1e293b] bg-[#111827]"><table className="w-full min-w-[760px] text-left text-xs"><thead className="border-b border-[#1e293b] bg-[#0f172a] uppercase text-[#94a3b8]"><tr>{["Simulado", "Certificacao", "Questoes", "Dificuldade", "Sessoes", "Status", "Criado em"].map((heading) => <th key={heading} className="px-3 py-2">{heading}</th>)}</tr></thead><tbody>{!packsLoading && packs.map((pack) => <tr key={pack.id} className="border-b border-[#1e293b] text-[#e2e8f0]"><td className="px-3 py-2">{pack.name}{pack.isSkillBuilder && <span className="ml-2 text-[#f97316]">Skill Builder</span>}</td><td className="px-3 py-2">{pack.certificationCode ?? data.code}</td><td className="px-3 py-2 text-center">{pack.questionCount}</td><td className="px-3 py-2 text-center text-[#f97316]">{pack.difficultyScore === 10 ? "BOSS⚡" : `${pack.difficultyScore}/10`}</td><td className="px-3 py-2 text-center">{pack.sessionCount}</td><td className="px-3 py-2">{pack.active ? "Ativo" : "Inativo"}</td><td className="px-3 py-2">{new Date(pack.createdAt).toLocaleDateString("pt-BR")}</td></tr>)}</tbody></table>{packsLoading && <p className="p-4 text-xs text-[#94a3b8]">Carregando simulados...</p>}{!packsLoading && packs.length === 0 && <p className="p-4 text-xs text-[#64748b]">Nenhum simulado vinculado.</p>}</div>{pageControl(packPage, packTotal, 10, setPackPage)}</section>}
+
+    {tab === "usuarios" && <section className="space-y-3"><div className="overflow-x-auto border border-[#1e293b] bg-[#111827]"><table className="w-full min-w-[760px] text-left text-xs"><thead className="border-b border-[#1e293b] bg-[#0f172a] uppercase text-[#94a3b8]"><tr>{["Usuario", "Email", "Role", "Status", "Ativo", "Labs", "Estudos", "Ultimo acesso"].map((heading) => <th key={heading} className="px-3 py-2">{heading}</th>)}</tr></thead><tbody>{users.map((user) => <tr key={user.id} className="border-b border-[#1e293b] text-[#e2e8f0]"><td className="px-3 py-2">{user.name}{user.username && <span className="block text-[#64748b]">@{user.username}</span>}</td><td className="px-3 py-2">{user.email}</td><td className="px-3 py-2">{user.role}</td><td className="px-3 py-2">{user.accessStatus}</td><td className="px-3 py-2">{user.active ? "Sim" : "Nao"}</td><td className="px-3 py-2 text-center">{user._count.questHistory}</td><td className="px-3 py-2 text-center">{user._count.studyHistory}</td><td className="px-3 py-2">{new Date(user.lastSeen).toLocaleDateString("pt-BR")}</td></tr>)}</tbody></table>{usersLoading && <p className="p-4 text-xs text-[#94a3b8]">Carregando usuarios...</p>}{!usersLoading && users.length === 0 && <p className="p-4 text-xs text-[#64748b]">Nenhum usuario vinculado.</p>}</div>{pageControl(userPage, userTotal, 10, setUserPage)}</section>}
+
+    {tab === "metricas" && <section className="space-y-4"><div className="grid gap-3 sm:grid-cols-3">{[["Questoes", String(data._count.questions)], ["Taxa media de acerto", data.questionPerformance.averageCorrectRate === null ? "Sem dados" : `${(data.questionPerformance.averageCorrectRate * 100).toFixed(1)}%`], ["Sinalizadas", String(data.questionPerformance.flaggedForReviewCount)]].map(([label, value]) => <div key={label} className="border border-[#1e293b] bg-[#111827] p-3 text-center"><p className="font-mono text-[10px] uppercase text-[#94a3b8]">{label}</p><p className="mt-1 font-mono text-lg text-[#f8fafc]">{value}</p></div>)}</div><div className="border border-[#1e293b] bg-[#111827] p-4"><p className="mb-4 font-mono text-xs uppercase text-[#94a3b8]">Performance da certificacao</p>{data.questionPerformance.averageCorrectRate === null && !data.questionPerformance.flaggedForReviewCount ? <p className="py-8 text-center text-xs text-[#64748b]">Sem dados de performance.</p> : <ResponsiveContainer width="100%" height={280}><BarChart data={chartData}><CartesianGrid strokeDasharray="3 3" stroke="#1e293b" /><XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 11 }} /><YAxis allowDecimals={false} tick={{ fill: "#94a3b8", fontSize: 11 }} /><Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155" }} /><Bar dataKey="valor" fill="#f97316" /></BarChart></ResponsiveContainer>}</div>{data.latestWeakAreaReport && <div className="border border-[#1e293b] bg-[#111827] p-4 text-xs text-[#94a3b8]"><p className="font-mono uppercase text-[#e2e8f0]">Ultimo relatorio de area fraca</p><p className="mt-2">{new Date(data.latestWeakAreaReport.analyzedAt).toLocaleString("pt-BR")} · {data.latestWeakAreaReport.windowDays} dias · {data.latestWeakAreaReport.sessionsAnalyzed} sessoes</p><pre className="mt-2 whitespace-pre-wrap break-words font-sans">{JSON.stringify(data.latestWeakAreaReport.weakAreas, null, 2)}</pre></div>}</section>}
+  </main>;
 }
