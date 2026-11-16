@@ -5,9 +5,8 @@ import { prisma } from "@/lib/prisma";
 const SELECT = {
   id: true,
   badgeUrl: true,
-  badgeImageUrl: true,
   earnedAt: true,
-  certificationPreset: { select: { code: true, name: true } },
+  certificationPreset: { select: { code: true, name: true, badgeImageUrl: true } },
 } as const;
 
 export async function PATCH(
@@ -26,8 +25,6 @@ export async function PATCH(
   const body = (await request.json()) as {
     badgeUrl?: string;
     certificationPresetId?: string | null;
-    badgeImageUrl?: string | null;
-    removeImage?: boolean;
   };
 
   const data: Record<string, unknown> = {};
@@ -41,12 +38,6 @@ export async function PATCH(
 
   if ("certificationPresetId" in body) {
     data.certificationPresetId = body.certificationPresetId ?? null;
-  }
-
-  if (body.removeImage) {
-    data.badgeImageUrl = null;
-  } else if (typeof body.badgeImageUrl === "string" && body.badgeImageUrl.trim()) {
-    data.badgeImageUrl = body.badgeImageUrl.trim();
   }
 
   const badge = await prisma.userCertBadge.update({ where: { id: badgeId }, data, select: SELECT });
