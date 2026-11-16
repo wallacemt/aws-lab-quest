@@ -41,6 +41,11 @@ RUN rm -rf awlq-worker/node_modules/@prisma/client && \
 # binary that bun's bundler can't inline — it leaves a require() with a path
 # relative to node_modules, which breaks unless the real package tree ships
 # alongside the bundle (handled below).
+# pdf-parse needs the same treatment: it loads its vendored PDF.js build via
+# a require() relative to its own package folder, which breaks once bundled
+# into a single file. Externalizing it here is enough — its own node_modules
+# entry (and its two small deps, debug and node-ensure) is already picked up
+# by the .bun-store flatten below, same as every other package's deps.
 WORKDIR /app/awlq-worker
 RUN bun build src/index.ts \
     --outfile dist/index.js \
@@ -48,6 +53,7 @@ RUN bun build src/index.ts \
     --bundle \
     --external @prisma/client \
     --external @xenova/transformers \
+    --external pdf-parse \
     --define 'process.env.NODE_ENV="production"'
 
 # bun's workspace linking resolves @xenova/transformers' dependency tree
