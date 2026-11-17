@@ -20,10 +20,10 @@ import { isCorrectAnswer, normalizeQuestionType } from "@/lib/study-answer-utils
 import { QuestionOption } from "@/lib/types";
 import { useReviewExplanations } from "@/features/study/review/hooks/useReviewExplanations";
 import { fromHistorySnapshot } from "@/features/study/review/adapters";
-import { filterReviewItems } from "@/features/study/review/review-filters";
+import { buildReviewMetrics, filterReviewItems } from "@/features/study/review/review-filters";
 import { SimuladoReviewFilters } from "@/features/study/components/simulado/SimuladoReviewFilters";
 
-type ReviewFilter = "all" | "wrong" | "correct";
+type ReviewFilter = "all" | "wrong" | "partial" | "correct";
 type ResultTab = "score" | "review" | "gaps";
 
 type SimuladoHistoryReviewScreenProps = {
@@ -103,6 +103,11 @@ export function SimuladoHistoryReviewScreen({ historyId }: SimuladoHistoryReview
 
   const snapshots = useMemo(() => session?.answersSnapshot ?? [], [session?.answersSnapshot]);
   const historyReviewItems = useMemo(() => session ? fromHistorySnapshot(snapshots, session).items : [], [session, snapshots]);
+  // Multi-select questions with some but not all correct options selected are "partial",
+  // not "wrong" (see getAnswerOutcome) — the header badges mirror that split so "Erradas"
+  // matches exactly what the "wrong" filter tab shows below, instead of silently folding
+  // partial answers into the wrong count (correct + wrong + partial always == total).
+  const reviewOutcomes = useMemo(() => buildReviewMetrics(historyReviewItems).outcomes, [historyReviewItems]);
   const filteredReviewItems = useMemo(() => filterReviewItems(historyReviewItems, {
     outcome: filter,
     topic: topicFilter,
@@ -324,8 +329,11 @@ export function SimuladoHistoryReviewScreen({ historyId }: SimuladoHistoryReview
                 <span className="border-2 border-[var(--pixel-border)] bg-[var(--pixel-muted)] px-2 py-1">
                   {session.correctAnswers}/{session.totalQuestions} corretas
                 </span>
-                <span className="border-2 border-[#2ecc71] bg-green-900/25 px-2 py-1">Corretas: {correctCount}</span>
-                <span className="border-2 border-[#e74c3c] bg-red-900/25 px-2 py-1">Erradas: {wrongCount}</span>
+                <span className="border-2 border-[#2ecc71] bg-green-900/25 px-2 py-1">Corretas: {reviewOutcomes.correct}</span>
+                {reviewOutcomes.partial > 0 && (
+                  <span className="border-2 border-[#f39c12] bg-orange-900/25 px-2 py-1">Parciais: {reviewOutcomes.partial}</span>
+                )}
+                <span className="border-2 border-[#e74c3c] bg-red-900/25 px-2 py-1">Erradas: {reviewOutcomes.wrong}</span>
                 {session.durationSeconds != null && (
                   <span className="border-2 border-[var(--pixel-border)] bg-[var(--pixel-muted)] px-2 py-1">
                     {Math.floor(session.durationSeconds / 60)}m {session.durationSeconds % 60}s
@@ -388,6 +396,11 @@ export function SimuladoHistoryReviewScreen({ historyId }: SimuladoHistoryReview
                     <PixelButton variant={filter === "wrong" ? "primary" : "ghost"} onClick={() => setFilter("wrong")}>
                       Erradas
                     </PixelButton>
+                    {reviewOutcomes.partial > 0 && (
+                      <PixelButton variant={filter === "partial" ? "primary" : "ghost"} onClick={() => setFilter("partial")}>
+                        Parciais
+                      </PixelButton>
+                    )}
                     <PixelButton
                       variant={filter === "correct" ? "primary" : "ghost"}
                       onClick={() => setFilter("correct")}
