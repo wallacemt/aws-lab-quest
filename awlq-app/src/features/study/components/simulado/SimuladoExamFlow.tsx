@@ -87,7 +87,7 @@ export function SimuladoExamFlow() {
   const [confidencePromptOpen, setConfidencePromptOpen] = useState(false);
   const [resultTab, setResultTab] = useState<"score" | "review" | "gaps">("score");
   const resultTabIndex = (["score", "review", "gaps"] as const).indexOf(resultTab);
-  const [resultFilter, setResultFilter] = useState<"all" | "correct" | "wrong">("all");
+  const [resultFilter, setResultFilter] = useState<"all" | "correct" | "partial" | "wrong">("all");
   const [topicFilter, setTopicFilter] = useState("all");
   const [timeFilter, setTimeFilter] = useState<"all" | "fast" | "slow">("all");
   const [markedOnly, setMarkedOnly] = useState(false);
