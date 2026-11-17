@@ -1,5 +1,5 @@
 type Props = {
-  outcome: "all" | "correct" | "wrong";
+  outcome: "all" | "correct" | "partial" | "wrong";
   onOutcomeChange: (value: Props["outcome"]) => void;
   topic: string;
   onTopicChange: (value: string) => void;
@@ -18,7 +18,7 @@ export function SimuladoReviewFilters(props: Props) {
   return <div className="space-y-3">
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
     <label className="block"><span className={labelClass}>Resultado</span><select aria-label="Filtrar por resultado" value={props.outcome} onChange={(event) => props.onOutcomeChange(event.target.value as Props["outcome"])} className={selectClass}>
-      <option value="all">Todas</option><option value="correct">Certas</option><option value="wrong">Erradas</option>
+      <option value="all">Todas</option><option value="correct">Certas</option><option value="partial">Parciais</option><option value="wrong">Erradas</option>
     </select></label>
     <label className="block"><span className={labelClass}>Tópico</span><select aria-label="Filtrar por área" value={props.topic} onChange={(event) => props.onTopicChange(event.target.value)} className={selectClass}>
       <option value="all">Todas as áreas</option>{props.topics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}
