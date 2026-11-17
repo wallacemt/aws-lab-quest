@@ -132,6 +132,13 @@ export default function RootLayout({
             strategy="afterInteractive"
           />
         )}
+        {umamiWebsiteId && (
+          <Script
+            src="https://analytics.wallacedev.com.br/recorder.js"
+            data-website-id={umamiWebsiteId}
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );
