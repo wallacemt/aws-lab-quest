@@ -399,6 +399,21 @@ export function SimuladoScreen() {
     prevRemainingRef.current = remainingSeconds;
   });
 
+  // Fire the celebration once the passing-score overview is actually on screen,
+  // not when the submit click happens — the "calculando resultado" loading
+  // state sits in between and was swallowing the confetti/sound before.
+  useEffect(() => {
+    const passed = !!activeOverview && activeOverview.points >= activeOverview.minimumCertificationPoints;
+    if (activeOverview && passed && !confettiFiredRef.current) {
+      confettiFiredRef.current = true;
+      playSuccessSound();
+      void triggerConfetti();
+    }
+    if (!activeOverview) {
+      confettiFiredRef.current = false;
+    }
+  }, [activeOverview]);
+
   useEffect(() => {
     if (!reportMessage) return;
     const timer = setTimeout(() => setReportMessage(null), 5000);
@@ -693,13 +708,6 @@ export function SimuladoScreen() {
     const gainedXp = Math.max(30, Math.round(difficultyWeight / 4)) * correctAnswers;
     const passingScorePercent = certInfo?.passingScorePercent ?? 70;
     const passed = correctAnswers / totalQuestions >= passingScorePercent / 100;
-
-    // Keep Web Audio inside the submit click's user activation context.
-    if (passed && !confettiFiredRef.current) {
-      confettiFiredRef.current = true;
-      playSuccessSound();
-      void triggerConfetti();
-    }
 
     const totalDurationSeconds = Math.max(
       0,

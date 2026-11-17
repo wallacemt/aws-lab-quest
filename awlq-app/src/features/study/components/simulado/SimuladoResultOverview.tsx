@@ -101,6 +101,20 @@ export function SimuladoResultOverview({
           )}
         </div>
 
+        {passed && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="border-2 border-green-500 bg-green-900/25 px-4 py-3 text-center"
+          >
+            <p className="font-mono text-sm uppercase text-green-300">🎉 Parabens, voce foi aprovado! 🎉</p>
+            <p className="mt-1 font-[var(--font-body)] text-xs text-green-200">
+              Voce atingiu a nota necessaria para a certificacao. Continue nesse ritmo!
+            </p>
+          </motion.div>
+        )}
+
         <SimuladoScoreGauge
           points={overview.points}
           maxPoints={overview.maxPoints}

@@ -85,9 +85,32 @@ export function playDefeatSound() {
 export async function triggerConfetti() {
   try {
     const confetti = (await import("canvas-confetti")).default;
-    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, zIndex: 9999 });
-    setTimeout(() => confetti({ particleCount: 60, spread: 120, origin: { x: 0.1, y: 0.5 }, zIndex: 9999 }), 300);
-    setTimeout(() => confetti({ particleCount: 60, spread: 120, origin: { x: 0.9, y: 0.5 }, zIndex: 9999 }), 500);
+
+    // canvas-confetti's default export always runs with useWorker: true, which
+    // transfers the canvas to a Web Worker it spins up from a blob: URL. This
+    // app's CSP has no worker-src/blob allowance, so the worker silently fails
+    // to load while the canvas is already handed off to it — leaving a blank,
+    // unusable canvas with no error anywhere in our code. Using our own canvas
+    // via confetti.create(..., { useWorker: false }) keeps rendering on the
+    // main thread, which this CSP does allow.
+    const canvas = document.createElement("canvas");
+    canvas.style.position = "fixed";
+    canvas.style.top = "0";
+    canvas.style.left = "0";
+    // With a custom canvas, { resize: true } sizes it off getBoundingClientRect()
+    // instead of the window, so the CSS size must be set explicitly or it stays
+    // at the default 300x150 intrinsic canvas size.
+    canvas.style.width = "100vw";
+    canvas.style.height = "100vh";
+    canvas.style.pointerEvents = "none";
+    canvas.style.zIndex = "9999";
+    document.body.appendChild(canvas);
+
+    const fire = confetti.create(canvas, { resize: true, useWorker: false });
+    fire({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+    setTimeout(() => fire({ particleCount: 60, spread: 120, origin: { x: 0.1, y: 0.5 } }), 300);
+    setTimeout(() => fire({ particleCount: 60, spread: 120, origin: { x: 0.9, y: 0.5 } }), 500);
+    setTimeout(() => canvas.remove(), 4500);
   } catch (error) {
     console.error("Falha ao carregar ou disparar canvas-confetti:", error);
   }
