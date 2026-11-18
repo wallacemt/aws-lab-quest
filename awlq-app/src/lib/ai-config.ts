@@ -20,7 +20,8 @@ export type AiContext =
   | "WORKER_EXAM_GUIDE"             // exam-guide-reviewer
   | "WORKER_EMAIL"                  // personalized-email-generator
   | "WORKER_TRAIL_ILLUSTRATION"     // trail-illustration.worker
-  | "WORKER_TRAIL_REVIEW";          // trail-review.worker
+  | "WORKER_TRAIL_REVIEW"           // trail-review.worker
+  | "WORKER_DOMAIN_BACKFILL";       // domain-backfill
 
 export const AI_CONTEXTS: AiContext[] = [
   "QUESTION_EXPLAIN",
@@ -40,6 +41,7 @@ export const AI_CONTEXTS: AiContext[] = [
   "WORKER_EMAIL",
   "WORKER_TRAIL_ILLUSTRATION",
   "WORKER_TRAIL_REVIEW",
+  "WORKER_DOMAIN_BACKFILL",
 ];
 
 // Kept for backward-compat references that might be compiled in; not used in the new flow.
@@ -61,6 +63,7 @@ export const AI_CONTEXT_LABELS: Record<AiContext, string> = {
   WORKER_EMAIL:                "Emails personalizados",
   WORKER_TRAIL_ILLUSTRATION:   "Trilhas: ilustracao de estagio",
   WORKER_TRAIL_REVIEW:         "Trilhas: revisao de explicacao",
+  WORKER_DOMAIN_BACKFILL:      "Backfill de dominios de questoes",
 };
 
 // ─── Encryption helpers (AES-256-GCM) ──────────────────────────────────────

@@ -55,7 +55,7 @@ export async function backfillQuestionDomains(certificationPresetId?: string): P
       for (const question of questions) {
         const response = await callAI(
           `Choose the single best matching exam domain for this question. Return only JSON: {"domainId":"..."}. Use one of the listed IDs.\nDomains: ${JSON.stringify(domains)}\nQuestion: ${question.statement}\nExisting topic: ${question.topic}`,
-          "WORKER_EXAM_GUIDE",
+          "WORKER_DOMAIN_BACKFILL",
         );
         const domainId = parseDomainId(response, validIds);
         const result = await prisma.studyQuestion.updateMany({
