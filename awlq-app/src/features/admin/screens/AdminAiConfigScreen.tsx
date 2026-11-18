@@ -16,7 +16,8 @@ type AiContext =
   | "WORKER_EXAM_GUIDE"
   | "WORKER_EMAIL"
   | "WORKER_TRAIL_ILLUSTRATION"
-  | "WORKER_TRAIL_REVIEW";
+  | "WORKER_TRAIL_REVIEW"
+  | "WORKER_DOMAIN_BACKFILL";
 
 const MODULE_META: Record<AiContext, { label: string; desc: string; group: "app" | "worker" }> = {
   QUESTION_EXPLAIN:           { label: "Explicacao de Questoes",      desc: "Explicacoes e feedback em questoes (estudo, trilhas, mentor)",    group: "app" },
@@ -33,6 +34,7 @@ const MODULE_META: Record<AiContext, { label: string; desc: string; group: "app"
   WORKER_EMAIL:               { label: "Emails Personalizados",        desc: "Geracao de emails de estudo personalizados por aluno",           group: "worker" },
   WORKER_TRAIL_ILLUSTRATION:  { label: "Trilhas: Ilustracao de Estagio", desc: "Geracao do prompt de ilustracao por estagio da trilha",        group: "worker" },
   WORKER_TRAIL_REVIEW:        { label: "Trilhas: Revisao de Explicacao", desc: "Revisao automatica da explicacao de estagio",                  group: "worker" },
+  WORKER_DOMAIN_BACKFILL:     { label: "Backfill de Dominios",         desc: "Classificacao de questoes por dominio do blueprint (backfill)",  group: "worker" },
 };
 
 const APP_CONTEXTS: AiContext[] = [
@@ -53,6 +55,7 @@ const WORKER_CONTEXTS: AiContext[] = [
   "WORKER_EMAIL",
   "WORKER_TRAIL_ILLUSTRATION",
   "WORKER_TRAIL_REVIEW",
+  "WORKER_DOMAIN_BACKFILL",
 ];
 
 const ALL_CONTEXTS: AiContext[] = [...APP_CONTEXTS, ...WORKER_CONTEXTS];
