@@ -53,16 +53,21 @@ export async function backfillQuestionDomains(certificationPresetId?: string): P
       if (questions.length === 0) break;
 
       for (const question of questions) {
-        const response = await callAI(
-          `Choose the single best matching exam domain for this question. Return only JSON: {"domainId":"..."}. Use one of the listed IDs.\nDomains: ${JSON.stringify(domains)}\nQuestion: ${question.statement}\nExisting topic: ${question.topic}`,
-          "WORKER_DOMAIN_BACKFILL",
-        );
-        const domainId = parseDomainId(response, validIds);
-        const result = await prisma.studyQuestion.updateMany({
-          where: { id: question.id, domainId: null },
-          data: { domainId },
-        });
-        updated += result.count;
+        try {
+          const response = await callAI(
+            `Choose the single best matching exam domain for this question. Return only JSON: {"domainId":"..."}. Use one of the listed IDs.\nDomains: ${JSON.stringify(domains)}\nQuestion: ${question.statement}\nExisting topic: ${question.topic}`,
+            "WORKER_DOMAIN_BACKFILL",
+          );
+          const domainId = parseDomainId(response, validIds);
+          const result = await prisma.studyQuestion.updateMany({
+            where: { id: question.id, domainId: null },
+            data: { domainId },
+          });
+          updated += result.count;
+        } catch (err) {
+          // ponytail: skip and move on, one bad AI response shouldn't abort the whole batch
+          logger.warn({ err, questionId: question.id, certificationCode: cert.code }, "domain-backfill: failed for question, skipping");
+        }
       }
       cursor = questions[questions.length - 1]!.id;
     }
