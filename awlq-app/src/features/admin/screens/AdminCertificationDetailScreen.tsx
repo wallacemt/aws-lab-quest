@@ -3,11 +3,17 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fetchAdminCertificationDetail, listAdminUsers, updateAdminCertification, uploadExamGuide, type ExamGuideUploadConflict } from "@/features/admin/services/admin-api";
 import type { AdminCertificationDetail, AdminUserListItem, SimuladoPackItem } from "@/features/admin/types";
 
 type Props = { certificationId: string };
+const PdfViewer = dynamic(
+  () => import("@/features/library/components/PdfViewer").then((module) => module.PdfViewer),
+  { ssr: false },
+);
+
 type Tab = "geral" | "guide" | "badge" | "simulados" | "usuarios" | "metricas" | "dominios";
 const tabs: { id: Tab; label: string }[] = [
   { id: "geral", label: "Visao geral" }, { id: "guide", label: "Exam Guide" }, { id: "badge", label: "Badge" },
@@ -40,6 +46,9 @@ export function AdminCertificationDetailScreen({ certificationId }: Props) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<ExamGuideUploadConflict | null>(null);
+  const [guidePdfUrl, setGuidePdfUrl] = useState<string | null>(null);
+  const [guidePdfLoading, setGuidePdfLoading] = useState(false);
+  const [guidePdfError, setGuidePdfError] = useState<string | null>(null);
   const [users, setUsers] = useState<AdminUserListItem[]>([]);
   const [userPage, setUserPage] = useState(1);
   const [userTotal, setUserTotal] = useState(0);
@@ -65,6 +74,30 @@ export function AdminCertificationDetailScreen({ certificationId }: Props) {
   }
 
   useEffect(() => { void loadDetail(); }, [certificationId]);
+  useEffect(() => {
+    if (!data?.hasExamGuide || tab !== "guide") {
+      setGuidePdfUrl(null);
+      setGuidePdfError(null);
+      return;
+    }
+
+    let cancelled = false;
+    setGuidePdfLoading(true);
+    setGuidePdfError(null);
+    void fetch(`/api/admin/certifications/${encodeURIComponent(certificationId)}/exam-guide-url`, {
+      cache: "no-store",
+      credentials: "include",
+    })
+      .then(async (response) => {
+        const result = (await response.json()) as { url?: string; error?: string };
+        if (!response.ok || !result.url) throw new Error(result.error ?? "Falha ao carregar o PDF.");
+        return result.url;
+      })
+      .then((url) => { if (!cancelled) setGuidePdfUrl(url); })
+      .catch((err) => { if (!cancelled) setGuidePdfError(err instanceof Error ? err.message : "Falha ao carregar o PDF."); })
+      .finally(() => { if (!cancelled) setGuidePdfLoading(false); });
+    return () => { cancelled = true; };
+  }, [certificationId, data?.hasExamGuide, tab]);
   useEffect(() => {
     if (!data || tab !== "usuarios") return;
     let cancelled = false;
@@ -129,7 +162,7 @@ export function AdminCertificationDetailScreen({ certificationId }: Props) {
     setUploading(true); setUploadError(null); setConflict(null);
     try {
       await uploadExamGuide({ certificationCode: data.code, file: guideFile ?? undefined, manualText: manualText.trim() || undefined, overwriteConfirmed });
-      setGuideFile(null); setManualText(""); setGuideEditing(false); setMessage("Exam Guide atualizado."); await loadDetail();
+      setGuideFile(null); setManualText(""); setGuideEditing(false); setGuidePdfUrl(null); setMessage("Exam Guide atualizado."); await loadDetail();
     } catch (err) {
       const issue = err as Error & { conflict?: ExamGuideUploadConflict };
       if (issue.conflict) setConflict(issue.conflict);
@@ -174,6 +207,7 @@ export function AdminCertificationDetailScreen({ certificationId }: Props) {
 
     {tab === "guide" && <section className="space-y-4 border border-[#1e293b] bg-[#111827] p-4"><div className="flex items-center justify-between"><h2 className="font-mono text-xs uppercase text-[#f97316]">Exam Guide</h2><button onClick={() => setGuideEditing(!guideEditing)} className="border border-[#334155] px-3 py-1 font-mono text-xs uppercase text-[#e2e8f0]">{guideEditing ? "Cancelar" : "✎ Editar"}</button></div>
       <div className="border border-[#334155] bg-[#0b1220] p-4"><p className="font-mono text-sm text-[#e2e8f0]">{data.hasExamGuide ? "Guia disponivel" : "Nenhum guia enviado"}</p>{data.latestExamGuideUpload && <p className="mt-2 text-xs text-[#94a3b8]">{data.latestExamGuideUpload.fileName} · {new Date(data.latestExamGuideUpload.createdAt).toLocaleString("pt-BR")} · {data.latestExamGuideUpload.uploadedBy?.name ?? "Responsavel desconhecido"}</p>}</div>
+      {data.hasExamGuide && <div className="border border-[#334155] bg-[#0b1220] p-3">{guidePdfLoading && <p className="text-xs text-[#94a3b8]">Carregando preview do PDF...</p>}{guidePdfError && <p role="alert" className="text-xs text-[#fca5a5]">{guidePdfError}</p>}{guidePdfUrl && <PdfViewer url={guidePdfUrl} />}</div>}
       {guideEditing && <div className="space-y-3"><label className="block space-y-1 text-[10px] uppercase text-[#64748b]">Arquivo PDF<input type="file" accept="application/pdf,.pdf" onChange={(e) => setGuideFile(e.target.files?.[0] ?? null)} className={fieldClass} /></label><label className="block space-y-1 text-[10px] uppercase text-[#64748b]">Ou cole o texto<textarea value={manualText} rows={4} onChange={(e) => setManualText(e.target.value)} placeholder="Topicos e percentuais do exam guide..." className={fieldClass} /></label><button disabled={uploading || (!guideFile && !manualText.trim())} onClick={() => void submitGuide(false)} className="border border-[#f97316] px-3 py-1.5 font-mono text-xs uppercase text-[#f97316] disabled:opacity-50">{uploading ? "Processando..." : "Enviar Exam Guide"}</button>{uploadError && <p className="text-xs text-[#fca5a5]">{uploadError}</p>}{conflict && <div className="space-y-2 border border-yellow-700 p-3 text-xs text-yellow-300"><p>Ja existe um guia para {conflict.certificationName}, atualizado em {new Date(conflict.updatedAt).toLocaleString("pt-BR")}.</p><button onClick={() => void submitGuide(true)} className="border border-yellow-500 px-3 py-1">Confirmar sobrescrita</button></div>}</div>}
     </section>}
 
