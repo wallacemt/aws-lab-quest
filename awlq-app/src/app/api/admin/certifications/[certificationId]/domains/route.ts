@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 
-type RouteContext = { params: Promise<{ id: string }> };
+type RouteContext = { params: Promise<{ certificationId: string }> };
 
 export async function GET(request: NextRequest, { params }: RouteContext) {
   const adminCheck = await requireAdmin(request);
   if (!adminCheck.ok) return adminCheck.response;
 
-  const { id } = await params;
+  const { certificationId: id } = await params;
   const certification = await prisma.certificationPreset.findUnique({
     where: { id },
     select: { id: true },
