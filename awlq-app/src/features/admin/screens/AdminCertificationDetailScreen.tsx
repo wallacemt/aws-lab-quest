@@ -8,10 +8,11 @@ import { fetchAdminCertificationDetail, listAdminUsers, updateAdminCertification
 import type { AdminCertificationDetail, AdminUserListItem, SimuladoPackItem } from "@/features/admin/types";
 
 type Props = { certificationId: string };
-type Tab = "geral" | "guide" | "badge" | "simulados" | "usuarios" | "metricas";
+type Tab = "geral" | "guide" | "badge" | "simulados" | "usuarios" | "metricas" | "dominios";
 const tabs: { id: Tab; label: string }[] = [
   { id: "geral", label: "Visao geral" }, { id: "guide", label: "Exam Guide" }, { id: "badge", label: "Badge" },
   { id: "simulados", label: "Simulados" }, { id: "usuarios", label: "Usuarios" }, { id: "metricas", label: "Metricas" },
+  { id: "dominios", label: "Domínios" },
 ];
 const fieldClass = "w-full border border-[#334155] bg-[#0b1220] px-3 py-2 text-sm text-[#e2e8f0] outline-none";
 
@@ -47,6 +48,10 @@ export function AdminCertificationDetailScreen({ certificationId }: Props) {
   const [packPage, setPackPage] = useState(1);
   const [packTotal, setPackTotal] = useState(0);
   const [packsLoading, setPacksLoading] = useState(false);
+  const [domains, setDomains] = useState<{ id: string; domainName: string; weightPercent: number; questionCount: number }[]>([]);
+  const [unassignedCount, setUnassignedCount] = useState(0);
+  const [domainsLoading, setDomainsLoading] = useState(false);
+  const [domainsError, setDomainsError] = useState<string | null>(null);
 
   async function loadDetail() {
     setLoading(true);
@@ -82,6 +87,21 @@ export function AdminCertificationDetailScreen({ certificationId }: Props) {
       .finally(() => { if (!cancelled) setPacksLoading(false); });
     return () => { cancelled = true; window.clearTimeout(loadingTimer); };
   }, [data, tab, packPage]);
+  useEffect(() => {
+    if (tab !== "dominios") return;
+    let cancelled = false;
+    setDomainsLoading(true);
+    setDomainsError(null);
+    void fetch(`/api/admin/certifications/${encodeURIComponent(certificationId)}/domains`, { cache: "no-store", credentials: "include" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Falha ao carregar domínios.");
+        return response.json() as Promise<{ domains: typeof domains; unassignedCount: number }>;
+      })
+      .then((result) => { if (!cancelled) { setDomains(result.domains); setUnassignedCount(result.unassignedCount); } })
+      .catch((err) => { if (!cancelled) setDomainsError(err instanceof Error ? err.message : "Falha ao carregar domínios."); })
+      .finally(() => { if (!cancelled) setDomainsLoading(false); });
+    return () => { cancelled = true; };
+  }, [certificationId, tab]);
 
   async function saveGeneral() {
     setSaving(true); setError(null); setMessage(null);
@@ -164,5 +184,12 @@ export function AdminCertificationDetailScreen({ certificationId }: Props) {
     {tab === "usuarios" && <section className="space-y-3"><div className="overflow-x-auto border border-[#1e293b] bg-[#111827]"><table className="w-full min-w-[760px] text-left text-xs"><thead className="border-b border-[#1e293b] bg-[#0f172a] uppercase text-[#94a3b8]"><tr>{["Usuario", "Email", "Role", "Status", "Ativo", "Labs", "Estudos", "Ultimo acesso"].map((heading) => <th key={heading} className="px-3 py-2">{heading}</th>)}</tr></thead><tbody>{users.map((user) => <tr key={user.id} className="border-b border-[#1e293b] text-[#e2e8f0]"><td className="px-3 py-2">{user.name}{user.username && <span className="block text-[#64748b]">@{user.username}</span>}</td><td className="px-3 py-2">{user.email}</td><td className="px-3 py-2">{user.role}</td><td className="px-3 py-2">{user.accessStatus}</td><td className="px-3 py-2">{user.active ? "Sim" : "Nao"}</td><td className="px-3 py-2 text-center">{user._count.questHistory}</td><td className="px-3 py-2 text-center">{user._count.studyHistory}</td><td className="px-3 py-2">{new Date(user.lastSeen).toLocaleDateString("pt-BR")}</td></tr>)}</tbody></table>{usersLoading && <p className="p-4 text-xs text-[#94a3b8]">Carregando usuarios...</p>}{!usersLoading && users.length === 0 && <p className="p-4 text-xs text-[#64748b]">Nenhum usuario vinculado.</p>}</div>{pageControl(userPage, userTotal, 10, setUserPage)}</section>}
 
     {tab === "metricas" && <section className="space-y-4"><div className="grid gap-3 sm:grid-cols-3">{[["Questoes", String(data._count.questions)], ["Taxa media de acerto", data.questionPerformance.averageCorrectRate === null ? "Sem dados" : `${(data.questionPerformance.averageCorrectRate * 100).toFixed(1)}%`], ["Sinalizadas", String(data.questionPerformance.flaggedForReviewCount)]].map(([label, value]) => <div key={label} className="border border-[#1e293b] bg-[#111827] p-3 text-center"><p className="font-mono text-[10px] uppercase text-[#94a3b8]">{label}</p><p className="mt-1 font-mono text-lg text-[#f8fafc]">{value}</p></div>)}</div><div className="border border-[#1e293b] bg-[#111827] p-4"><p className="mb-4 font-mono text-xs uppercase text-[#94a3b8]">Performance da certificacao</p>{data.questionPerformance.averageCorrectRate === null && !data.questionPerformance.flaggedForReviewCount ? <p className="py-8 text-center text-xs text-[#64748b]">Sem dados de performance.</p> : <ResponsiveContainer width="100%" height={280}><BarChart data={chartData}><CartesianGrid strokeDasharray="3 3" stroke="#1e293b" /><XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 11 }} /><YAxis allowDecimals={false} tick={{ fill: "#94a3b8", fontSize: 11 }} /><Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid #334155" }} /><Bar dataKey="valor" fill="#f97316" /></BarChart></ResponsiveContainer>}</div>{data.latestWeakAreaReport && <div className="border border-[#1e293b] bg-[#111827] p-4 text-xs text-[#94a3b8]"><p className="font-mono uppercase text-[#e2e8f0]">Ultimo relatorio de area fraca</p><p className="mt-2">{new Date(data.latestWeakAreaReport.analyzedAt).toLocaleString("pt-BR")} · {data.latestWeakAreaReport.windowDays} dias · {data.latestWeakAreaReport.sessionsAnalyzed} sessoes</p><pre className="mt-2 whitespace-pre-wrap break-words font-sans">{JSON.stringify(data.latestWeakAreaReport.weakAreas, null, 2)}</pre></div>}</section>}
+
+    {tab === "dominios" && <section className="space-y-3">
+      {unassignedCount > 0 && <div className="border border-[#f97316] bg-[#111827] p-3 font-mono text-xs text-[#f97316]">{unassignedCount} questões ainda sem domínio</div>}
+      <div className="overflow-x-auto border border-[#1e293b] bg-[#111827]"><table className="w-full min-w-[520px] text-left text-xs"><thead className="border-b border-[#1e293b] bg-[#0f172a] uppercase text-[#94a3b8]"><tr>{["Domínio", "Peso", "Questões classificadas"].map((heading) => <th key={heading} className="px-3 py-2">{heading}</th>)}</tr></thead><tbody>{!domainsLoading && domains.map((domain) => <tr key={domain.id} className="border-b border-[#1e293b] text-[#e2e8f0]"><td className="px-3 py-2">{domain.domainName}</td><td className="px-3 py-2">{domain.weightPercent}%</td><td className="px-3 py-2">{domain.questionCount}</td></tr>)}</tbody></table>
+        {domainsLoading && <p className="p-4 text-xs text-[#94a3b8]">Carregando domínios...</p>}{domainsError && <p role="alert" className="p-4 text-xs text-[#fca5a5]">{domainsError}</p>}{!domainsLoading && !domainsError && domains.length === 0 && <p className="p-4 text-xs text-[#64748b]">Nenhum domínio cadastrado.</p>}
+      </div>
+    </section>}
   </main>;
 }
