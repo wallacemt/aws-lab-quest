@@ -63,14 +63,17 @@ export async function getOrCreateActiveJourney(userId: string): Promise<Certific
   });
 }
 
-// Read-path counterpart of getOrCreateActiveJourney: never creates a row, just
-// resolves which journeyId a history/stats query should scope to. Returns
-// undefined when the user has no journey yet (fresh account, no activity) so
-// callers can drop the filter from their `where` clause entirely.
+// Resolves which journeyId a history/stats query should scope to. Always
+// resolves to a concrete journey (via getOrCreateActiveJourney) rather than
+// returning undefined when there's no ACTIVE row — a missing filter meant
+// "show everything, every certification, all-time" to Prisma, which leaked
+// a previous certification's history/XP into the current one for any
+// account whose active journey was never created (pre-journeys accounts,
+// or a cert switch done outside startNewJourney, e.g. an admin preset edit).
 export async function resolveJourneyFilter(
   userId: string,
   requestedJourneyId?: string | null
-): Promise<string | undefined> {
+): Promise<string> {
   if (requestedJourneyId) {
     const requested = await prisma.certificationJourney.findFirst({
       where: { id: requestedJourneyId, userId },
@@ -79,8 +82,8 @@ export async function resolveJourneyFilter(
     if (requested) return requested.id;
   }
 
-  const active = await getActiveJourney(userId);
-  return active?.id;
+  const active = await getOrCreateActiveJourney(userId);
+  return active.id;
 }
 
 export async function startNewJourney(
