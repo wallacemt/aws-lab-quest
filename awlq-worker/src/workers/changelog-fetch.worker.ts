@@ -52,7 +52,7 @@ export function createChangelogFetchWorker(): Worker {
             tagName: release.tag_name,
             name: release.name ?? null,
             bodyMarkdown: release.body ?? null,
-            published: false,
+            published: true,
             releasedAt: release.published_at ? new Date(release.published_at) : null,
           },
           // Do not overwrite admin-managed fields (adminSummary, highlight, published)

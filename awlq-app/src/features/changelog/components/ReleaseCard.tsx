@@ -2,6 +2,7 @@
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useState } from "react";
 
 type Entry = {
   id: string;
@@ -22,6 +23,7 @@ type Release = {
 
 type Props = {
   release: Release;
+  initiallyOpen?: boolean;
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -36,41 +38,35 @@ function formatDate(iso: string | null): string {
   return new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
 }
 
-export function ReleaseCard({ release }: Props) {
+export function ReleaseCard({ release, initiallyOpen = false }: Props) {
+  const [open, setOpen] = useState(initiallyOpen);
   const displayText = release.adminSummary ?? release.bodyMarkdown ?? null;
 
   return (
     <article
       className={[
-        "border bg-[var(--pixel-card)] p-6 space-y-4",
+        "border bg-[var(--pixel-card)]",
         release.highlight
           ? "border-[var(--pixel-primary)] retro-shadow"
           : "border-[var(--pixel-border)]",
       ].join(" ")}
     >
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-xs text-[var(--pixel-primary)]">{release.tagName}</span>
-            {release.highlight && (
-              <span className="border border-[var(--pixel-primary)]/40 px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--pixel-primary)]">
-                Destaque
-              </span>
-            )}
-          </div>
-          {release.name && (
-            <p className="mt-1 font-[var(--font-body)] text-base font-semibold text-[var(--pixel-text)]">
-              {release.name}
-            </p>
-          )}
-        </div>
-        {release.releasedAt && (
-          <p className="shrink-0 font-mono text-[10px] text-[var(--pixel-subtext)]">
-            {formatDate(release.releasedAt)}
-          </p>
-        )}
-      </div>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-start justify-between gap-4 p-4 text-left">
+        <span>
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-xs font-bold text-[var(--pixel-primary)]">{release.tagName}</span>
+            {release.highlight && <span className="border border-[var(--pixel-primary)]/40 bg-[var(--pixel-primary)]/10 px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--pixel-primary)]">★ Destaque</span>}
+          </span>
+          {release.name && <span className="mt-1 block font-[var(--font-body)] text-base font-semibold text-[var(--pixel-text)]">{release.name}</span>}
+        </span>
+        <span className="shrink-0 text-right">
+          {release.releasedAt && <span className="block font-mono text-[10px] text-[var(--pixel-subtext)]">{formatDate(release.releasedAt)}</span>}
+          <span className="mt-2 block font-mono text-[10px] uppercase text-[var(--pixel-accent)]">{open ? "− Recolher" : "+ Detalhes"}</span>
+        </span>
+      </button>
+
+      {open && (
+        <div className="space-y-4 border-t border-[var(--pixel-border)] px-4 pb-5 pt-4">
 
       {/* Body — rendered as markdown */}
       {displayText && (
@@ -139,6 +135,8 @@ export function ReleaseCard({ release }: Props) {
             </li>
           ))}
         </ul>
+      )}
+        </div>
       )}
     </article>
   );
