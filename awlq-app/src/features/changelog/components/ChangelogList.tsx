@@ -31,9 +31,12 @@ export function ChangelogList({ releases }: Props) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="relative space-y-5 pl-5 before:absolute before:bottom-5 before:left-[7px] before:top-2 before:w-px before:bg-[var(--pixel-border)]">
       {releases.map((release) => (
-        <ReleaseCard key={release.id} release={release} />
+        <div key={release.id} className="relative">
+          <span className="absolute -left-5 top-6 h-3.5 w-3.5 border-2 border-[var(--pixel-primary)] bg-[var(--pixel-bg)]" />
+          <ReleaseCard release={release} initiallyOpen={release.id === releases[0]?.id} />
+        </div>
       ))}
     </div>
   );
