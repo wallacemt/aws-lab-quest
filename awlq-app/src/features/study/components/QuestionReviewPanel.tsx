@@ -26,8 +26,7 @@ const outcomeConfig = {
 } satisfies Record<AnswerOutcome, { label: string; icon: typeof CircleCheck; color: string }>;
 
 type QuestionReviewPanelProps = {
-  isCorrect: boolean;
-  outcome?: AnswerOutcome;
+  outcome: AnswerOutcome;
   summary?: string;
   loading: boolean;
   loadingText?: string;
@@ -48,18 +47,17 @@ type QuestionReviewPanelProps = {
 };
 
 export function QuestionReviewPanel({
-  isCorrect, outcome, summary, loading, loadingText = "Gerando explicação com IA…", options,
+  outcome, summary, loading, loadingText = "Gerando explicação com IA…", options,
   showExplanations = true, questionStatement, questionTypeLabel, questionIndex, questionCount, topic,
   markedForReview, trustLinks = true, removedFromBank = false, readOnly = false, failedExplanation = false,
   onGenerateExplanation,
   flashcardSeed,
 }: QuestionReviewPanelProps) {
-  const resolvedOutcome = outcome ?? (isCorrect ? "correct" : "wrong");
-  const config = outcomeConfig[resolvedOutcome];
+  const config = outcomeConfig[outcome];
   const Icon = config.icon;
   const correctCount = options.filter((option) => option.isCorrect).length;
   const selectedCorrectCount = options.filter((option) => option.isCorrect && option.isSelected).length;
-  const label = resolvedOutcome === "partial" ? `PARCIAL · ${selectedCorrectCount} DE ${correctCount} CERTAS` : config.label;
+  const label = outcome === "partial" ? `PARCIAL · ${selectedCorrectCount} DE ${correctCount} CERTAS` : config.label;
   const questionNumber = typeof questionIndex === "number" && typeof questionCount === "number" ? `Questão ${questionIndex} de ${questionCount}` : undefined;
 
   return <PixelCard className="space-y-3 border-t-4" style={{ borderTopColor: config.color }}>

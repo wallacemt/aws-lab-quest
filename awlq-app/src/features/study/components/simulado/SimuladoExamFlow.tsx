@@ -382,12 +382,6 @@ export function SimuladoExamFlow() {
                         transition={{ duration: 0.2 }}
                       >
                         <QuestionReviewPanel
-                          isCorrect={isAnswerCorrect({
-                            questionType: currentQuestion.questionType,
-                            answer: answers[currentQuestion.id],
-                            correctOption: currentQuestion.correctOption,
-                            correctOptions: currentQuestion.correctOptions,
-                          })}
                           outcome={getAnswerOutcome({ questionType: currentQuestion.questionType, selectedOptions: normalizeAnswerValue(answers[currentQuestion.id]), correctOption: currentQuestion.correctOption, correctOptions: currentQuestion.correctOptions })}
                           summary={currentReview?.summary}
                           loading={Boolean(loadingReviewByQuestion[currentQuestion.id])}

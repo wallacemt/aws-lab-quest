@@ -428,7 +428,7 @@ export function GapReviewScreen({ serviceCode, topic, awsServiceId }: GapReviewS
               {selectedQuestion && (
                 <PixelCard className="space-y-3">
                   <QuestionReviewPanel
-                    isCorrect={false}
+                    outcome="wrong"
                     loading={false}
                     options={reviewOptions}
                     questionStatement={selectedQuestion.statement}

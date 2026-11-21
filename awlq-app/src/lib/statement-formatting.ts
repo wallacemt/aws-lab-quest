@@ -116,5 +116,3 @@ function classifyRemaining(segment: StatementSegment): StatementSegment[] {
 export function segmentRichText(text: string): StatementSegment[] {
   return extractJson(text).flatMap(classifyRemaining);
 }
-
-export const formatStatement = segmentRichText;

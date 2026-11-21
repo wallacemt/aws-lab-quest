@@ -3,7 +3,7 @@
 import { PixelButton } from "@/components/ui/pixel-button";
 import { PixelCard } from "@/components/ui/pixel-card";
 import { QuestionReviewPanel } from "@/features/study/components/QuestionReviewPanel";
-import { StatementContent } from "@/features/study/components/StatementContent";
+import { RichText } from "@/components/rich-text/RichText";
 import { ReportQuestionModal } from "@/features/study/components/ReportQuestionModal";
 import { ConfidenceSelector, AnswerConfidence } from "@/features/retention/components/ConfidenceSelector";
 import { StudyAnswerMap, StudyExplanationResult } from "@/features/study";
@@ -113,7 +113,7 @@ export function KCQuestionFlow({
           {currentQuestion.topic} · {currentQuestion.difficulty}
         </p>
         <div className="font-[var(--font-body)] text-base">
-          <StatementContent text={currentQuestion.statement} />
+          <RichText text={currentQuestion.statement} />
         </div>
         {currentQuestion.questionType === "multi" && (
           <p className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">
@@ -173,7 +173,6 @@ export function KCQuestionFlow({
 
         {submittedCurrent && (
           <QuestionReviewPanel
-            isCorrect={isCurrentCorrect}
             outcome={getAnswerOutcome({ questionType: currentQuestion.questionType, selectedOptions: normalizeAnswerValue(answers[currentQuestion.id]), correctOption: currentQuestion.correctOption, correctOptions: currentQuestion.correctOptions })}
             summary={currentExplanation?.summary ?? "Analise das alternativas para reforcar o aprendizado."}
             loading={loadingExplanation}

@@ -7,6 +7,18 @@ versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [2.3.0] — 2026-11-21
+
+### Features
+
+#### Simulado & Revisão
+- fix(simulado): corrige o avanço para a próxima questão no modo de explicação a cada resposta
+- feat(study): enunciados reconhecem links, conteúdo codificado e blocos de código formatados
+- feat(review): tela unificada de revisão com modos de navegação e resultados de acerto, erro, parcial e sem resposta
+- feat(flashcards): criação de flashcards a partir de questões, com resumo por IA para enunciados longos
+
+---
+
 ## [2.2.0] — 2026-10-23
 
 ### Features

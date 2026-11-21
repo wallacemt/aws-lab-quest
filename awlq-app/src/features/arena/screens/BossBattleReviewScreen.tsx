@@ -164,7 +164,7 @@ export function BossBattleReviewScreen({
         {selected && (
           <PixelCard className="space-y-3">
             <QuestionReviewPanel
-              isCorrect={selected.correct}
+              outcome={selected.correct ? "correct" : "wrong"}
               summary={selected.explanationSummary}
               loading={false}
               options={reviewOptions}
