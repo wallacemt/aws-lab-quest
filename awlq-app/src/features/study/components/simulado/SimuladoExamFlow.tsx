@@ -388,6 +388,7 @@ export function SimuladoExamFlow() {
                           loadingText="Gerando revisao com IA..."
                           options={currentReviewOptions}
                           questionStatement={currentQuestion.statement}
+                          hideQuestionContent
                           questionTypeLabel={
                             currentQuestion.questionType === "multi" ? "Tipo multipla escolha" : "Tipo escolha unica"
                           }

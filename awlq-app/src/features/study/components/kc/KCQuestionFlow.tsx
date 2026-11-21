@@ -179,6 +179,7 @@ export function KCQuestionFlow({
             loadingText="Gerando auditoria detalhada com IA..."
             options={currentReviewOptions}
             questionStatement={currentQuestion.statement}
+            hideQuestionContent
             questionIndex={currentIndex}
             questionCount={questions.length}
             topic={currentQuestion.topic}

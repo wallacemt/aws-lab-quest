@@ -40,6 +40,7 @@ type QuestionReviewPanelProps = {
   markedForReview?: boolean;
   trustLinks?: boolean;
   removedFromBank?: boolean;
+  hideQuestionContent?: boolean;
   readOnly?: boolean;
   failedExplanation?: boolean;
   onGenerateExplanation?: () => void;
@@ -49,7 +50,7 @@ type QuestionReviewPanelProps = {
 export function QuestionReviewPanel({
   outcome, summary, loading, loadingText = "Gerando explicação com IA…", options,
   showExplanations = true, questionStatement, questionTypeLabel, questionIndex, questionCount, topic,
-  markedForReview, trustLinks = true, removedFromBank = false, readOnly = false, failedExplanation = false,
+  markedForReview, trustLinks = true, removedFromBank = false, hideQuestionContent = false, readOnly = false, failedExplanation = false,
   onGenerateExplanation,
   flashcardSeed,
 }: QuestionReviewPanelProps) {
@@ -68,7 +69,7 @@ export function QuestionReviewPanel({
     </div>
 
     {removedFromBank ? <div className="space-y-2 border-2 border-dashed border-[var(--pixel-subtext)] bg-[var(--pixel-bg)] p-3"><p className="flex items-center gap-2 font-mono text-[10px] uppercase"><TriangleAlert aria-hidden="true" size={16} />Questão removida</p><p className="font-[var(--font-body)] text-sm">Esta questão foi removida do banco. O enunciado e as alternativas não podem ser exibidos com segurança.</p></div> : <>
-      {questionStatement && <div className="border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-3"><div className="min-w-0 max-w-prose [overflow-wrap:anywhere] font-[var(--font-body)] text-base leading-relaxed"><RichText text={questionStatement} trustLinks={trustLinks} showReferences={trustLinks} /></div></div>}
+      {!hideQuestionContent && questionStatement && <div className="border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-3"><div className="min-w-0 max-w-prose [overflow-wrap:anywhere] font-[var(--font-body)] text-base leading-relaxed"><RichText text={questionStatement} trustLinks={trustLinks} showReferences={trustLinks} /></div></div>}
       {summary && <div className="border-2 border-[var(--pixel-border)] bg-[var(--pixel-muted)] px-3 py-2"><p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Resumo da revisão</p><div className="mt-1 min-w-0 max-w-prose [overflow-wrap:anywhere] font-[var(--font-body)] text-sm text-[var(--pixel-text)]"><RichText text={summary} trustLinks={trustLinks} showReferences={trustLinks} /></div></div>}
       {loading && <p role="status" className="inline-flex items-center gap-2 font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]"><Loader2 aria-hidden="true" size={16} className="animate-spin" />{loadingText}</p>}
       <div className="space-y-2">
@@ -78,7 +79,7 @@ export function QuestionReviewPanel({
           const stateText = item.isSelected ? (item.isCorrect ? "sua resposta, correta" : "sua resposta, incorreta") : item.isCorrect ? "correta, não marcada" : "";
           return <div key={item.option} className={cn("space-y-2 border-2 bg-[var(--pixel-bg)] px-3 py-3", !item.isCorrect && !item.isSelected && "border-[var(--pixel-border)]")} style={{ borderColor: stateColor, borderStyle: item.isCorrect && !item.isSelected ? "dashed" : "solid" }}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="min-w-0 max-w-prose [overflow-wrap:anywhere] font-[var(--font-body)] text-sm leading-relaxed">{StateIcon && <StateIcon aria-hidden="true" size={16} className="mr-2 inline" style={{ color: stateColor }} />}<span aria-hidden="true" className="mr-2 font-mono text-xs text-[var(--pixel-subtext)]">{item.option})</span><RichText inline text={item.text} trustLinks={trustLinks} /><span className="sr-only">{stateText}</span></p>
+              <p className="min-w-0 max-w-prose [overflow-wrap:anywhere] font-[var(--font-body)] text-sm leading-relaxed">{StateIcon && <StateIcon aria-hidden="true" size={16} className="mr-2 inline" style={{ color: stateColor }} />}<span aria-hidden="true" className="mr-2 font-mono text-xs text-[var(--pixel-subtext)]">{item.option})</span>{!hideQuestionContent && <RichText inline text={item.text} trustLinks={trustLinks} />}<span className="sr-only">{stateText}</span></p>
               {(item.isCorrect || item.isSelected) && <div className="flex flex-wrap gap-1">{item.isSelected && <span className="border-2 border-[var(--pixel-border)] px-1.5 py-0.5 font-mono text-[10px] uppercase">Sua resposta</span>}{item.isCorrect && <span className="border-2 border-[var(--pixel-border)] px-1.5 py-0.5 font-mono text-[10px] uppercase">{item.isSelected ? "Correta" : options.some((option) => option.isCorrect && option.isSelected) ? "Correta · faltou marcar" : "Correta"}</span>}</div>}
             </div>
             {showExplanations && item.explanation && <div className="mt-2 min-w-0 max-w-prose [overflow-wrap:anywhere] font-[var(--font-body)] text-sm leading-relaxed text-[var(--pixel-text)]"><RichText text={item.explanation} trustLinks={trustLinks} showReferences={trustLinks} /></div>}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RichText } from "@/components/rich-text/RichText";
 import { ReferenceLinks } from "@/components/rich-text/ReferenceLinks";
+import { QuestionReviewPanel } from "@/features/study/components/QuestionReviewPanel";
 import { ReviewWorkspace } from "@/features/study/review/components/ReviewWorkspace";
 import type { ReviewItem } from "@/features/study/review/types";
 
@@ -38,5 +39,37 @@ describe("review rich text safety", () => {
     expect(markup).toContain("PARCIAL · 1 DE 2 CERTAS");
     expect(markup).toContain("Questão 1 de 1");
     expect(markup).not.toContain("Modo de revisão");
+  });
+
+  it.each(["EXPLAIN_EACH", "KC"]) ("does not repeat question content in %s inline feedback", () => {
+    const statement = "Por que usar o Amazon S3?";
+    const optionText = "Armazenar objetos com alta durabilidade";
+    const liveQuestion = `<article>${statement}<p>A) ${optionText}</p></article>`;
+    const review = renderToStaticMarkup(<QuestionReviewPanel
+      outcome="wrong"
+      loading={false}
+      options={[{ option: "A", text: optionText, explanation: "O S3 oferece armazenamento de objetos durável.", isCorrect: true, isSelected: false }]}
+      questionStatement={statement}
+      hideQuestionContent
+    />);
+    const markup = `${liveQuestion}${review}`;
+
+    expect(markup.split(statement)).toHaveLength(2);
+    expect(markup.split(optionText)).toHaveLength(2);
+    expect(markup).toContain("O S3 oferece armazenamento de objetos durável.");
+    expect(review).toContain("A)");
+    expect(review).not.toContain(optionText);
+  });
+
+  it("keeps full question content when the inline feedback option is omitted", () => {
+    const markup = renderToStaticMarkup(<QuestionReviewPanel
+      outcome="correct"
+      loading={false}
+      options={[{ option: "A", text: "Alternativa completa", explanation: "Explicação", isCorrect: true, isSelected: true }]}
+      questionStatement="Enunciado completo"
+    />);
+
+    expect(markup).toContain("Enunciado completo");
+    expect(markup).toContain("Alternativa completa");
   });
 });
