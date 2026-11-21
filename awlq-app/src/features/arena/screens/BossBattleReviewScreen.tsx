@@ -171,6 +171,7 @@ export function BossBattleReviewScreen({
               questionStatement={selected.statement}
               questionIndex={filtered.findIndex((item) => item.questionId === selected.questionId) + 1}
               questionCount={filtered.length}
+              flashcardSeed={{ questionId: selected.questionId, statement: selected.statement, correctOptionsText: reviewOptions.filter((item) => item.isCorrect).map((item) => item.text), correctExplanation: reviewOptions.find((item) => item.isCorrect)?.explanation, topic: boss.themeService }}
             />
             <div className="flex flex-wrap justify-between gap-2">
               <PixelButton variant="ghost" onClick={() => openNeighbor(-1)}>

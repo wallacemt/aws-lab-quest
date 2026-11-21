@@ -434,6 +434,7 @@ export function GapReviewScreen({ serviceCode, topic, awsServiceId }: GapReviewS
                     questionStatement={selectedQuestion.statement}
                     questionIndex={selectedIndex + 1}
                     questionCount={questions.length}
+                    flashcardSeed={{ questionId: selectedQuestion.questionId, statement: selectedQuestion.statement, correctOptionsText: reviewOptions.filter((item) => item.isCorrect).map((item) => item.text), correctExplanation: reviewOptions.find((item) => item.isCorrect)?.explanation, topic }}
                   />
 
                   <div className="flex flex-wrap items-center justify-between gap-2">

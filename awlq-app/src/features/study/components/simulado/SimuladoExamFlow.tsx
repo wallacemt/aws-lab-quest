@@ -399,6 +399,7 @@ export function SimuladoExamFlow() {
                           }
                           questionIndex={currentIndex + 1}
                           questionCount={questions.length}
+                          flashcardSeed={{ questionId: currentQuestion.id, statement: currentQuestion.statement, correctOptionsText: currentReviewOptions.filter((item) => item.isCorrect).map((item) => item.text), correctExplanation: currentReviewOptions.find((item) => item.isCorrect)?.explanation, topic: currentQuestion.topic }}
                         />
                       </motion.div>
                     )}

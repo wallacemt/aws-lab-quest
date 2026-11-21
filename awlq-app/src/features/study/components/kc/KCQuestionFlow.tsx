@@ -179,6 +179,11 @@ export function KCQuestionFlow({
             loading={loadingExplanation}
             loadingText="Gerando auditoria detalhada com IA..."
             options={currentReviewOptions}
+            questionStatement={currentQuestion.statement}
+            questionIndex={currentIndex}
+            questionCount={questions.length}
+            topic={currentQuestion.topic}
+            flashcardSeed={{ questionId: currentQuestion.id, statement: currentQuestion.statement, correctOptionsText: currentReviewOptions.filter((item) => item.isCorrect).map((item) => item.text), correctExplanation: currentReviewOptions.find((item) => item.isCorrect)?.explanation, topic: currentQuestion.topic }}
           />
         )}
 

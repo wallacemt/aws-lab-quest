@@ -19,6 +19,7 @@ import {
 import { StudyServiceItem, listStudyServices } from "@/features/study/services/study-api";
 import { countFlashcards, filterFlashcards, FlashcardCriteria, FlashcardWithPriority, sortFlashcards } from "@/features/retention/lib/flashcard-filters";
 import { getFlashcardSourceLabel } from "@/features/retention/lib/flashcard-source-labels";
+import { FlashcardFormFields } from "@/features/retention/components/FlashcardFormFields";
 
 type Props = { onClose: () => void };
 type PanelMode = "read" | "edit" | "create";
@@ -33,11 +34,6 @@ function withOverdue(card: Flashcard): FlashcardWithPriority {
 
 function RadioGroup({ label, value, options, onChange }: { label: string; value: string; options: [string, string][]; onChange: (value: string) => void }) {
   return <fieldset className="flex flex-wrap gap-2"><legend className="mb-2 font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">{label}</legend>{options.map(([option, text]) => <label key={option} className="flex min-h-11 cursor-pointer items-center gap-2 border-2 border-[var(--pixel-border)] px-3 font-mono text-[10px] text-[var(--pixel-text)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--pixel-text)]"><input type="radio" name={label} value={option} checked={value === option} onChange={() => onChange(option)} />{text}</label>)}</fieldset>;
-}
-
-function FieldCounter({ id, value, limit }: { id: string; value: string; limit: number }) {
-  const closeToLimit = value.length >= limit * 0.9;
-  return <p id={id} className="text-right font-mono text-[10px] text-[var(--pixel-subtext)]">{closeToLimit && "QUASE NO LIMITE · "}{value.length} / {limit}</p>;
 }
 
 export function FlashcardManager({ onClose }: Props) {
@@ -203,10 +199,7 @@ export function FlashcardManager({ onClose }: Props) {
         </>}
         {(mode === "edit" || mode === "create") && <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
-            <label className="flex flex-col gap-1 font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Pergunta<Input value={form.front} onChange={(event) => setForm((value) => ({ ...value, front: event.target.value }))} maxLength={300} required aria-describedby="front-count" className="font-reading normal-case" /></label><FieldCounter id="front-count" value={form.front} limit={300} />
-            <label className="flex flex-col gap-1 font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Resposta<textarea value={form.back} onChange={(event) => setForm((value) => ({ ...value, back: event.target.value }))} maxLength={2000} rows={6} required aria-describedby="back-count" className="w-full rounded-md border border-input bg-transparent px-2.5 py-2 font-reading text-base text-[var(--pixel-text)] outline-none placeholder:text-muted-foreground focus-visible:border-ring" /></label><FieldCounter id="back-count" value={form.back} limit={2000} />
-            <label className="flex flex-col gap-1 font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Dica<Input value={form.hint ?? ""} onChange={(event) => setForm((value) => ({ ...value, hint: event.target.value }))} maxLength={300} aria-describedby="hint-count" className="font-reading normal-case" /></label><FieldCounter id="hint-count" value={form.hint ?? ""} limit={300} />
-            <label className="flex flex-col gap-1 font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Tópico<Input value={form.topic ?? ""} onChange={(event) => setForm((value) => ({ ...value, topic: event.target.value }))} className="font-reading normal-case" /></label>
+            <FlashcardFormFields form={form} onChange={setForm} disabled={saving} />
             <label className="flex flex-col gap-2 font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Serviço AWS (opcional)<ServiceSearchSelect services={services} value={form.awsServiceId ?? ""} onChange={(id) => setForm((value) => ({ ...value, awsServiceId: id }))} /></label>
           </div>
           <SheetFooter className="shrink-0 border-t-2 border-[var(--pixel-border)]"><PixelButton type="submit" disabled={saving} className="min-h-11">{saving && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />}{mode === "create" ? "Criar" : "Salvar"}</PixelButton><PixelButton type="button" variant="ghost" disabled={saving} onClick={() => mode === "create" ? closeSheet() : setMode("read")} className="min-h-11">Cancelar</PixelButton></SheetFooter>

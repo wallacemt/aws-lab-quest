@@ -7,6 +7,8 @@ import { RichText } from "@/components/rich-text/RichText";
 import type { AnswerOutcome } from "@/lib/study-answer-utils";
 import { cn } from "@/lib/utils";
 import type { QuestionOption } from "@/lib/types";
+import type { FlashcardSeed } from "@/features/retention/lib/flashcard-seed";
+import { CreateFlashcardFromQuestion } from "@/features/retention/components/CreateFlashcardFromQuestion";
 
 export type QuestionReviewOption = {
   option: QuestionOption;
@@ -42,6 +44,7 @@ type QuestionReviewPanelProps = {
   readOnly?: boolean;
   failedExplanation?: boolean;
   onGenerateExplanation?: () => void;
+  flashcardSeed?: FlashcardSeed;
 };
 
 export function QuestionReviewPanel({
@@ -49,6 +52,7 @@ export function QuestionReviewPanel({
   showExplanations = true, questionStatement, questionTypeLabel, questionIndex, questionCount, topic,
   markedForReview, trustLinks = true, removedFromBank = false, readOnly = false, failedExplanation = false,
   onGenerateExplanation,
+  flashcardSeed,
 }: QuestionReviewPanelProps) {
   const resolvedOutcome = outcome ?? (isCorrect ? "correct" : "wrong");
   const config = outcomeConfig[resolvedOutcome];
@@ -62,7 +66,7 @@ export function QuestionReviewPanel({
     <div className="flex flex-wrap items-start gap-2">
       <h2 tabIndex={-1} className="flex min-w-0 flex-wrap items-center gap-2 font-mono text-[10px] uppercase text-[var(--pixel-text)]"><Icon aria-hidden="true" size={16} style={{ color: config.color }} /><span>{label}</span>{questionNumber && <span className="sr-only">, {questionNumber}</span>}</h2>
       {questionNumber && <p className="w-full font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">{questionNumber}{questionTypeLabel ? ` · ${questionTypeLabel}` : ""}{topic ? ` · ${topic}` : ""}{markedForReview && <span className="ml-2 inline-flex items-center gap-1"><Flag aria-hidden="true" size={14} /><span className="sr-only">marcada para revisão</span></span>}</p>}
-      {!readOnly && failedExplanation && <div className="ml-auto flex items-center gap-2 text-[var(--pixel-primary)]"><TriangleAlert aria-hidden="true" size={16} /><span className="font-[var(--font-body)] text-sm">Não foi possível gerar a explicação agora.</span><PixelButton variant="ghost" className="min-h-11" onClick={onGenerateExplanation}>Gerar explicação</PixelButton></div>}
+      {!readOnly && <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{failedExplanation && <div className="flex items-center gap-2 text-[var(--pixel-primary)]"><TriangleAlert aria-hidden="true" size={16} /><span className="font-[var(--font-body)] text-sm">Não foi possível gerar a explicação agora.</span><PixelButton variant="ghost" className="min-h-11" onClick={onGenerateExplanation}>Gerar explicação</PixelButton></div>}{flashcardSeed && <CreateFlashcardFromQuestion seed={flashcardSeed} questionNumber={questionIndex === undefined ? undefined : questionIndex + 1} trustLinks={trustLinks} />}</div>}
     </div>
 
     {removedFromBank ? <div className="space-y-2 border-2 border-dashed border-[var(--pixel-subtext)] bg-[var(--pixel-bg)] p-3"><p className="flex items-center gap-2 font-mono text-[10px] uppercase"><TriangleAlert aria-hidden="true" size={16} />Questão removida</p><p className="font-[var(--font-body)] text-sm">Esta questão foi removida do banco. O enunciado e as alternativas não podem ser exibidos com segurança.</p></div> : <>
