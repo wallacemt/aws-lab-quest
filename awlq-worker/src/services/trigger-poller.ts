@@ -16,6 +16,8 @@ import {
   trailReviewQueue,
   dailyQuizQueue,
   weeklyChallengeQueue,
+  flashcardSummaryQueue,
+  type FlashcardSummaryJobData,
 } from "../queues/index.js";
 import { config } from "../config.js";
 import { extractExamGuideSection } from "./blueprint-parser.js";
@@ -369,6 +371,27 @@ async function processOneTrigger(): Promise<void> {
           await trailReviewQueue.add(`trail-review-${payload.stageId}`, { stageId: payload.stageId });
         } else {
           logger.warn({ triggerId: trigger.id }, "review-trail-explain trigger missing stageId");
+        }
+        break;
+      }
+
+      // Issue #77 / F5.3: enqueues the AI summary job for a flashcard created
+      // from a question whose statement didn't fit `front` unedited.
+      case "summarize-flashcard": {
+        const payload = trigger.payload as Partial<FlashcardSummaryJobData> | null;
+        if (payload?.flashcardId && payload.userId && payload.questionId && typeof payload.interimFront === "string") {
+          await flashcardSummaryQueue.add(
+            `flashcard-summary-${payload.flashcardId}`,
+            {
+              flashcardId: payload.flashcardId,
+              userId: payload.userId,
+              questionId: payload.questionId,
+              interimFront: payload.interimFront,
+            },
+            { jobId: `flashcard-summary-${payload.flashcardId}`, priority: 1 },
+          );
+        } else {
+          logger.warn({ triggerId: trigger.id }, "summarize-flashcard trigger missing fields");
         }
         break;
       }

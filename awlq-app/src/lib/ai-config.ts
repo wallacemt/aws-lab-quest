@@ -21,6 +21,7 @@ export type AiContext =
   | "WORKER_EMAIL"                  // personalized-email-generator
   | "WORKER_TRAIL_ILLUSTRATION"     // trail-illustration.worker
   | "WORKER_TRAIL_REVIEW"           // trail-review.worker
+  | "WORKER_FLASHCARD_SUMMARY"      // flashcard-summary.worker (issue #77)
   | "WORKER_DOMAIN_BACKFILL";       // domain-backfill
 
 export const AI_CONTEXTS: AiContext[] = [
@@ -41,6 +42,7 @@ export const AI_CONTEXTS: AiContext[] = [
   "WORKER_EMAIL",
   "WORKER_TRAIL_ILLUSTRATION",
   "WORKER_TRAIL_REVIEW",
+  "WORKER_FLASHCARD_SUMMARY",
   "WORKER_DOMAIN_BACKFILL",
 ];
 
@@ -63,6 +65,7 @@ export const AI_CONTEXT_LABELS: Record<AiContext, string> = {
   WORKER_EMAIL:                "Emails personalizados",
   WORKER_TRAIL_ILLUSTRATION:   "Trilhas: ilustracao de estagio",
   WORKER_TRAIL_REVIEW:         "Trilhas: revisao de explicacao",
+  WORKER_FLASHCARD_SUMMARY:    "Flashcards: resumo de enunciado",
   WORKER_DOMAIN_BACKFILL:      "Backfill de dominios de questoes",
 };
 
