@@ -89,7 +89,7 @@ export function AdminUserDetailScreen({ userId }: Props) {
     totalQuestions: s.totalQuestions,
     durationSeconds: s.durationSeconds,
     completedAt: s.completedAt,
-    answersSnapshot: [],
+    answersSnapshot: s.answersSnapshot ?? [],
     packName: s.packName,
     packArtworkUrl: s.packArtworkUrl,
   }));

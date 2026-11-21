@@ -89,6 +89,7 @@ export type AdminUserDetailPayload = {
     id: string; sessionType: string; title: string; certificationCode: string | null;
     gainedXp: number; scorePercent: number; correctAnswers: number; totalQuestions: number;
     durationSeconds: number | null; completedAt: string; packName: string | null; packArtworkUrl: string | null;
+    answersSnapshot?: import("@/features/study/services").StudyAnswerSnapshotPayload[];
   }[];
   strongAreas: AdminUserDetailPayload["weakAreas"];
   recentSessions: AdminUserDetailPayload["weakAreas"];

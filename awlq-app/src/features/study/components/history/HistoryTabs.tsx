@@ -7,10 +7,11 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { QuestHistoryItem, StudyHistoryItem } from "@/features/study/services";
 import { getTaskXpByDifficulty } from "@/lib/levels";
-import { normalizeOptionText } from "@/lib/study-option-text";
-import { isCorrectAnswer, normalizeQuestionType } from "@/lib/study-answer-utils";
 import { resolveSessionKind } from "@/features/study/review/types";
 import { QuestionOptionMapping, Task } from "@/lib/types";
+import { ReviewWorkspace } from "@/features/study/review/components/ReviewWorkspace";
+import { fromHistorySnapshot } from "@/features/study/review/adapters";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 type StudyAnswerSnapshot = {
   questionId: string;
@@ -111,10 +112,10 @@ export function HistoryTabs({
     if (!initialReviewId) return;
     const item = normalizedStudyHistory.find((i) => i.id === initialReviewId);
     if (item) {
-      setSelectedStudyItem(item);
-      router.replace("/history");
+      if (readOnly) window.setTimeout(() => setSelectedStudyItem(item), 0);
+      else router.replace(`/history/${item.id}`);
     }
-  }, [initialReviewId, normalizedStudyHistory, router]);
+  }, [initialReviewId, normalizedStudyHistory, readOnly, router]);
 
   const normalizedSearch = search.trim().toLowerCase();
 
@@ -322,7 +323,7 @@ export function HistoryTabs({
             <ScrollArea className="h-92 w-full rounded-md border border-pixel-border">
               <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
                 {filteredKC.map((item) => (
-                  <button key={item.id} type="button" onClick={() => setSelectedStudyItem(item as StudySessionItem)} className="text-left">
+                  <button key={item.id} type="button" onClick={() => readOnly ? setSelectedStudyItem(item as StudySessionItem) : router.push(`/history/${item.id}`)} className="text-left">
                     <PixelCard className="space-y-2 transition-transform hover:-translate-y-[1px] hover:border-[var(--pixel-accent)]">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -348,7 +349,7 @@ export function HistoryTabs({
             <ScrollArea className="h-92 w-full rounded-md border border-pixel-border">
               <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
                 {filteredSprint.map((item) => (
-                  <button key={item.id} type="button" onClick={() => setSelectedStudyItem(item as StudySessionItem)} className="text-left">
+                  <button key={item.id} type="button" onClick={() => readOnly ? setSelectedStudyItem(item as StudySessionItem) : router.push(`/history/${item.id}`)} className="text-left">
                     <PixelCard className="space-y-2 transition-transform hover:-translate-y-[1px] hover:border-[var(--pixel-accent)]">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -374,7 +375,7 @@ export function HistoryTabs({
             <ScrollArea className="h-92 w-full rounded-md border border-pixel-border">
               <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
                 {filteredArena.map((item) => (
-                  <button key={item.id} type="button" onClick={() => setSelectedStudyItem(item as StudySessionItem)} className="text-left">
+                  <button key={item.id} type="button" onClick={() => readOnly ? setSelectedStudyItem(item as StudySessionItem) : router.push(`/history/${item.id}`)} className="text-left">
                     <PixelCard className="space-y-2 transition-transform hover:-translate-y-[1px] hover:border-[var(--pixel-primary)]">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -399,7 +400,7 @@ export function HistoryTabs({
             <ScrollArea className="h-92 w-full rounded-md border border-pixel-border">
               <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
                 {filteredDailyQuiz.map((item) => (
-                  <button key={item.id} type="button" onClick={() => setSelectedStudyItem(item as StudySessionItem)} className="text-left">
+                  <button key={item.id} type="button" onClick={() => readOnly ? setSelectedStudyItem(item as StudySessionItem) : router.push(`/history/${item.id}`)} className="text-left">
                     <PixelCard className="space-y-2 transition-transform hover:-translate-y-[1px] hover:border-[#f97316]">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -428,7 +429,8 @@ export function HistoryTabs({
                     key={item.id}
                     type="button"
                     onClick={() => {
-                      if (!readOnly) router.push(`/simulado/historico/${item.id}`);
+                      if (readOnly) setSelectedStudyItem(item as StudySessionItem);
+                      else router.push(`/simulado/historico/${item.id}`);
                     }}
                     className={`text-left ${readOnly ? "cursor-default" : ""}`}
                   >
@@ -539,89 +541,7 @@ export function HistoryTabs({
         </div>
       )}
 
-      {selectedStudyItem && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4" role="dialog" aria-modal="true">
-          <PixelCard className="max-h-[90vh] w-full max-w-3xl overflow-y-auto space-y-4">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]">Revisao {selectedStudyItem.sessionType}</p>
-                <h2 className="mt-1 font-[var(--font-body)] text-xl">{selectedStudyItem.title}</h2>
-                <p className="mt-1 font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">
-                  {selectedStudyItem.certificationCode ?? "Certificacao nao definida"} · {new Date(selectedStudyItem.completedAt).toLocaleString("pt-BR")}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedStudyItem(null)}
-                className="border-2 border-[var(--pixel-border)] bg-[var(--pixel-card)] px-3 py-2 font-mono text-[10px] uppercase hover:bg-[var(--pixel-muted)]"
-              >
-                Fechar
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-2 text-xs">
-              <span className="border-2 border-[var(--pixel-border)] bg-[var(--pixel-muted)] px-2 py-1">Score {selectedStudyItem.scorePercent}%</span>
-              <span className="border-2 border-[var(--pixel-border)] bg-[var(--pixel-muted)] px-2 py-1 font-mono text-[10px] uppercase text-[var(--pixel-primary)]">+{selectedStudyItem.gainedXp} XP</span>
-              <span className="border-2 border-[var(--pixel-border)] bg-[var(--pixel-muted)] px-2 py-1">{selectedStudyItem.correctAnswers}/{selectedStudyItem.totalQuestions} corretas</span>
-              {selectedStudyItem.durationSeconds != null && (
-                <span className="border-2 border-[var(--pixel-border)] bg-[var(--pixel-muted)] px-2 py-1">{Math.floor(selectedStudyItem.durationSeconds / 60)}m {selectedStudyItem.durationSeconds % 60}s</span>
-              )}
-            </div>
-            <div className="space-y-2">
-              <p className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]">Revisao de questoes</p>
-              {selectedStudyItem.answersSnapshot.length === 0 ? (
-                <div className="border-2 border-[var(--pixel-border)] bg-[var(--pixel-muted)] p-3">
-                  <p className="font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">Sessao sem snapshot de respostas.</p>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {selectedStudyItem.answersSnapshot.map((answer, index) => {
-                    const questionType = normalizeQuestionType(answer.questionType);
-                    const selectedLabels = Array.isArray(answer.selectedOptions) && answer.selectedOptions.length > 0 ? answer.selectedOptions : [answer.selectedOption];
-                    const correctLabels = Array.isArray(answer.correctOptions) && answer.correctOptions.length > 0 ? answer.correctOptions : [answer.correctOption];
-                    const renderedOptions = Object.entries(answer.options ?? {}).map(([opt, text]) => ({ option: opt, text: normalizeOptionText(text) })).filter((e) => e.text.length > 0);
-                    const renderableSet = new Set(renderedOptions.map((e) => e.option));
-                    const selectedVisible = selectedLabels.filter((l) => renderableSet.has(l));
-                    const correctVisible = correctLabels.filter((l) => renderableSet.has(l));
-                    return (
-                      <div key={`${answer.questionId}-${index}`} className="space-y-2 border-2 border-[var(--pixel-border)] bg-[var(--pixel-muted)] p-3">
-                        <p className="font-[var(--font-body)] text-sm">{index + 1}. {answer.statement}</p>
-                        <p className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">
-                          {questionType === "multi" ? "Multipla escolha · " : ""}
-                          Sua resposta: {selectedVisible.length > 0 ? selectedVisible.join(", ") : selectedLabels.join(", ")} · Correta: {correctVisible.length > 0 ? correctVisible.join(", ") : correctLabels.join(", ")}
-                        </p>
-                        <div className="space-y-1">
-                          {renderedOptions.map(({ option, text }) => (
-                            <div
-                              key={`${answer.questionId}-${option}`}
-                              className={`border-2 px-2 py-2 ${
-                                correctVisible.includes(option)
-                                  ? "border-[#2ecc71] bg-green-900/25"
-                                  : selectedVisible.includes(option) && !correctVisible.includes(option)
-                                    ? "border-[#e74c3c] bg-red-900/25"
-                                    : "border-[var(--pixel-border)] bg-[var(--pixel-card)]"
-                              }`}
-                            >
-                              <p className="font-[var(--font-body)] text-xs">
-                                {option}) {text}
-                                {correctVisible.includes(option) ? " · correta" : ""}
-                                {selectedVisible.includes(option) ? " · sua resposta" : ""}
-                              </p>
-                              <p className="mt-1 font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">{answer.explanations?.[option] ?? "Sem explicacao."}</p>
-                            </div>
-                          ))}
-                        </div>
-                        <p className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">
-                          {isCorrectAnswer({ questionType, selectedOption: answer.selectedOption, selectedOptions: answer.selectedOptions, correctOption: answer.correctOption, correctOptions: answer.correctOptions }) ? "Resultado: correta" : "Resultado: incorreta"}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </PixelCard>
-        </div>
-      )}
+      {selectedStudyItem && readOnly && (() => { const review = fromHistorySnapshot(selectedStudyItem.answersSnapshot, selectedStudyItem); return <Sheet open onOpenChange={(open) => { if (!open) setSelectedStudyItem(null); }}><SheetContent className="w-full overflow-y-auto border-l-2 border-[var(--pixel-border)] bg-[var(--pixel-card)] shadow-[-4px_4px_0_var(--pixel-shadow)] sm:max-w-2xl"><SheetTitle className="font-mono text-[10px] uppercase">Revisão · {review.session.kind} · Somente leitura</SheetTitle><div className="overflow-y-auto p-4"><h2 className="font-reading text-xl">{selectedStudyItem.title}</h2><p className="text-sm text-[var(--pixel-subtext)]">{selectedStudyItem.certificationCode ?? "Certificação não definida"} · Score {selectedStudyItem.scorePercent}% · {selectedStudyItem.correctAnswers}/{selectedStudyItem.totalQuestions} corretas</p><p className="mt-2 text-sm text-[var(--pixel-subtext)]">Links desativados: conteúdo de outro usuário.</p><ReviewWorkspace items={review.items} session={review.session} capabilities={review.capabilities} readOnly trustLinks={false} /></div></SheetContent></Sheet>; })()}
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { ReportQuestionReason } from "@/features/study/services/study-api";
 import { STUDY_OPTIONS } from "@/features/study/constants";
 import { normalizeOptionText } from "@/lib/study-option-text";
 import { QuestionOption, StudyQuestion } from "@/lib/types";
+import { getAnswerOutcome } from "@/lib/study-answer-utils";
 
 type ReviewOption = {
   option: QuestionOption;
@@ -173,6 +174,7 @@ export function KCQuestionFlow({
         {submittedCurrent && (
           <QuestionReviewPanel
             isCorrect={isCurrentCorrect}
+            outcome={getAnswerOutcome({ questionType: currentQuestion.questionType, selectedOptions: normalizeAnswerValue(answers[currentQuestion.id]), correctOption: currentQuestion.correctOption, correctOptions: currentQuestion.correctOptions })}
             summary={currentExplanation?.summary ?? "Analise das alternativas para reforcar o aprendizado."}
             loading={loadingExplanation}
             loadingText="Gerando auditoria detalhada com IA..."

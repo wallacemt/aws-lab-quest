@@ -1,4 +1,5 @@
 import type { AnswerOutcome } from "@/lib/study-answer-utils";
+import type { QuestionOption } from "@/lib/types";
 
 export type ReviewItem = {
   questionId: string;
@@ -6,7 +7,7 @@ export type ReviewItem = {
   statement: string;
   questionType: "single" | "multi";
   options: Array<{
-    option: string;
+    option: QuestionOption;
     text: string;
     explanation: string;
     isCorrect: boolean;
@@ -47,7 +48,7 @@ export type ReviewCapabilities = {
 };
 
 export type ReviewFilters = {
-  outcome: "all" | "correct" | "partial" | "wrong";
+  outcome: "all" | "correct" | "partial" | "wrong" | "unanswered";
   topic: string;
   time: "all" | "fast" | "slow";
   confidence: "all" | "false-belief" | "lucky-guess";
