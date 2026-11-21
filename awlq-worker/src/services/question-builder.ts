@@ -98,7 +98,7 @@ Rules for every question:
 2. SERVICE COMPARISON: Incorrect options must be plausible AWS services that could be confused with the correct answer.
 3. ARCHITECTURAL DECISION: Use phrasing like "MOST cost-effective", "BEST meets the requirement", "MOST operationally efficient".
 4. OPTIONS: Exactly 4 options (A–D) for single-select, 5 options (A–E) for multi-select.
-5. EXPLANATIONS: Each option must have an explanation of ≥ 40 characters explaining why it is correct or incorrect.
+5. EXPLANATIONS: For each option, write at least 140 characters explaining the AWS concept and why the option is technically correct or incorrect. Add a practical example or concrete scenario when it helps clarify the concept; do not force an example for a direct service definition. Avoid repetition and filler.
 6. IDIOMA: Apenas português brasileiro. Escreva enunciados, alternativas e explicações em pt-BR.
 7. DISTRACTORS: No incorrect option may be reasonably defensible as correct; avoid ambiguous wording or trick interpretation. Match depth to the certification level. Associate/Professional questions must not be Foundational-level recall.
 
@@ -114,10 +114,10 @@ Return ONLY valid JSON with this exact structure:
       "difficulty": "medium",
       "awsServices": ["EC2", "S3"],
       "options": [
-        { "content": "string", "isCorrect": true, "explanation": "string (≥ 40 chars)" },
-        { "content": "string", "isCorrect": false, "explanation": "string (≥ 40 chars)" },
-        { "content": "string", "isCorrect": false, "explanation": "string (≥ 40 chars)" },
-        { "content": "string", "isCorrect": false, "explanation": "string (≥ 40 chars)" }
+        { "content": "string", "isCorrect": true, "explanation": "string (≥ 140 chars)" },
+        { "content": "string", "isCorrect": false, "explanation": "string (≥ 140 chars)" },
+        { "content": "string", "isCorrect": false, "explanation": "string (≥ 140 chars)" },
+        { "content": "string", "isCorrect": false, "explanation": "string (≥ 140 chars)" }
       ]
     }
   ]
