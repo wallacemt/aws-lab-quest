@@ -7,7 +7,7 @@ versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
-## [2.3.0] — 2026-11-21
+## [2.7.0] — 2026-11-25
 
 ### Features
 
