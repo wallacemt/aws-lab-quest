@@ -20,6 +20,7 @@ import { createDailyQuizWorker } from "./workers/daily-quiz.worker.js";
 import { createFlashcardReminderWorker } from "./workers/flashcard-reminder.worker.js";
 import { createTrailIllustrationWorker } from "./workers/trail-illustration.worker.js";
 import { createTrailReviewWorker } from "./workers/trail-review.worker.js";
+import { createFlashcardSummaryWorker } from "./workers/flashcard-summary.worker.js";
 import { registerCronJobs, expandCronJob, syncCronJobs } from "./cron/scheduler.js";
 import { startTriggerPoller } from "./services/trigger-poller.js";
 import { prisma } from "./prisma.js";
@@ -59,6 +60,7 @@ async function main() {
     createFlashcardReminderWorker(),
     createTrailIllustrationWorker(),
     createTrailReviewWorker(),
+    createFlashcardSummaryWorker(),
   ];
 
   for (const worker of workers) {

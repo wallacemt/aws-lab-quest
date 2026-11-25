@@ -4,7 +4,7 @@ import { requireApprovedUser } from "@/lib/user-auth";
 import { resolveJourneyFilter } from "@/lib/certification-journey";
 import { cacheGetOrSet, CACHE_KEYS, CACHE_TTL } from "@/lib/cache";
 import { prisma } from "@/lib/prisma";
-import { projectSnapshotForViewer } from "@/lib/study-snapshot";
+import { hydrateSnapshot, projectSnapshotForViewer } from "@/lib/study-snapshot";
 
 const QUEST_SELECT = {
   id: true,
@@ -81,11 +81,18 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       }),
     ]);
 
+    const questionIds = studyHistoryRaw.flatMap((session) => Array.isArray(session.answersSnapshot)
+      ? (session.answersSnapshot as Array<{ questionId?: unknown }>).flatMap((answer) => typeof answer.questionId === "string" ? [answer.questionId] : [])
+      : []);
+    const snapshotQuestions = questionIds.length ? await prisma.studyQuestion.findMany({
+      where: { id: { in: questionIds } },
+      select: { id: true, statement: true, questionType: true, topic: true, optionA: true, optionB: true, optionC: true, optionD: true, optionE: true, correctOption: true, correctOptions: true },
+    }) : [];
     const viewer = isOwner ? "owner" : "public";
     const studyHistory = studyHistoryRaw.map((s) => ({
       ...s,
       answersSnapshot: Array.isArray(s.answersSnapshot)
-        ? projectSnapshotForViewer(s.answersSnapshot as Record<string, unknown>[], viewer)
+        ? projectSnapshotForViewer(hydrateSnapshot(s.answersSnapshot as Array<Record<string, unknown> & { questionId: string }>, snapshotQuestions), viewer)
         : s.answersSnapshot,
       pack: undefined,
       packName: s.pack?.name ?? null,

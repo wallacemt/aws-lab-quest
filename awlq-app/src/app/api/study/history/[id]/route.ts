@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { requireApprovedUser } from "@/lib/user-auth";
 import { prisma } from "@/lib/prisma";
 import { QuestionOption } from "@/lib/types";
-import { readJsonWithBodyLimit } from "@/lib/study-snapshot";
+import { hydrateSnapshot, readJsonWithBodyLimit } from "@/lib/study-snapshot";
 
 type RouteContext = {
   params: Promise<{
@@ -72,9 +72,17 @@ export async function GET(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Sessao de estudo nao encontrada." }, { status: 404 });
   }
 
+  const snapshots = Array.isArray(item.answersSnapshot) ? item.answersSnapshot as SnapshotAnswer[] : [];
+  const questions = await prisma.studyQuestion.findMany({
+    where: { id: { in: snapshots.flatMap((answer) => typeof answer.questionId === "string" ? [answer.questionId] : []) } },
+    select: { id: true, statement: true, questionType: true, topic: true, optionA: true, optionB: true, optionC: true, optionD: true, optionE: true, correctOption: true, correctOptions: true },
+  });
+  const hydratedSnapshot = hydrateSnapshot(snapshots as Array<SnapshotAnswer & { questionId: string }>, questions);
+
   return NextResponse.json({
     item: {
       ...item,
+      answersSnapshot: hydratedSnapshot,
       packName: item.pack?.name ?? null,
       packArtworkUrl: item.pack?.artworkUrl ?? null,
       pack: undefined,

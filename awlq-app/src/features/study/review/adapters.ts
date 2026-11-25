@@ -42,13 +42,13 @@ export function fromLiveSimulado(input: LiveSimuladoInput) {
       correctOptions: correct,
     };
     const review = input.explanationsByQuestion?.[question.id];
-    const options = (Object.entries(question.options) as Array<[string, string]>).map(([option, text]) => ({
+    const options = (Object.entries(question.options) as Array<[string, string]>).flatMap(([option, text]) => isOptionKey(option) ? [{
       option,
       text,
-      explanation: review?.options?.[option] ?? question.explanations[option as keyof typeof question.explanations] ?? "",
-      isCorrect: correct.includes(option as never),
-      isSelected: selected.includes(option as never),
-    }));
+      explanation: review?.options?.[option] ?? question.explanations[option] ?? "",
+      isCorrect: correct.includes(option),
+      isSelected: selected.includes(option),
+    }] : []);
     const correctOptionsText = options.filter((option) => option.isCorrect).map((option) => option.text);
     return {
       questionId: question.id,
@@ -93,17 +93,18 @@ export function fromHistorySnapshot(
     const correct = normalizeOptionArray(snapshot.correctOptions).length
       ? normalizeOptionArray(snapshot.correctOptions)
       : normalizeOptionArray([snapshot.correctOption]);
-    const options = Object.entries(snapshot.options).map(([option, rawText]) => ({
+    const snapshotOptions = snapshot.options && typeof snapshot.options === "object" ? snapshot.options : {};
+    const options = Object.entries(snapshotOptions).flatMap(([option, rawText]) => isOptionKey(option) && typeof rawText === "string" ? [{
       option,
       text: rawText,
-      explanation: snapshot.explanations[option] ?? "",
-      isCorrect: correct.includes(option as never),
-      isSelected: selected.includes(option as never),
-    }));
+      explanation: snapshot.explanations?.[option] ?? "",
+      isCorrect: correct.includes(option),
+      isSelected: selected.includes(option),
+    }] : []);
     return {
       questionId: snapshot.questionId,
       index,
-      statement: snapshot.statement,
+      statement: snapshot.statement ?? "",
       questionType,
       options,
       summary: snapshot.explanationSummary,
@@ -112,7 +113,8 @@ export function fromHistorySnapshot(
       timeSpentSeconds: snapshot.timeSpentSeconds,
       confidence: snapshot.confidence,
       markedForReview: snapshot.markedForReview,
-      removedFromBank: snapshot.removedFromBank,
+      removedFromBank: snapshot.removedFromBank || snapshot.untrustedSnapshot,
+      ...(snapshot.untrustedSnapshot ? { removedFromBank: true } : {}),
       flashcardSeed: {
         questionId: snapshot.questionId,
         statement: snapshot.statement,

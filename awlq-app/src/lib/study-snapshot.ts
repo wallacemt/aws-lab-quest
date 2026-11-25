@@ -4,6 +4,33 @@ export type SnapshotItem = Record<string, unknown> & {
   questionId: string;
 };
 
+export function hydrateSnapshot<T extends SnapshotItem>(items: T[], questions: Array<{
+  id: string;
+  statement: string;
+  questionType: string;
+  topic: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  optionE: string | null;
+  correctOption: string;
+  correctOptions: unknown;
+}>): Array<T & { untrustedSnapshot?: boolean }> {
+  const byId = new Map(questions.map((question) => [question.id, question]));
+  return items.map((item) => {
+    const question = byId.get(item.questionId);
+    if (!question) return { ...item, statement: undefined, options: undefined, correctOption: undefined, correctOptions: undefined, removedFromBank: true, untrustedSnapshot: true };
+    const canonicalOptions = { A: question.optionA, B: question.optionB, C: question.optionC, D: question.optionD, ...(question.optionE ? { E: question.optionE } : {}) };
+    const mapping = item.optionMapping as { originalToDisplay?: Record<string, string> } | undefined;
+    const toDisplay = (option: string) => mapping?.originalToDisplay?.[option] ?? option;
+    const options = Object.fromEntries(Object.entries(canonicalOptions).map(([option, text]) => [toDisplay(option), text]));
+    const canonicalCorrectOptions = Array.isArray(question.correctOptions) ? question.correctOptions : [question.correctOption];
+    const correctOptions = canonicalCorrectOptions.map((option) => toDisplay(String(option)));
+    return { ...item, statement: question.statement, questionType: question.questionType, topic: question.topic, options, correctOption: toDisplay(question.correctOption), correctOptions, untrustedSnapshot: false };
+  });
+}
+
 export type SnapshotSanitizeResult =
   | { item: SnapshotItem | null; error: string | null };
 

@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { devAuditLog } from "@/lib/dev-audit";
 import { getLevel } from "@/lib/levels";
 import { prisma } from "@/lib/prisma";
+import { hydrateSnapshot } from "@/lib/study-snapshot";
 
 type RouteContext = {
   params: Promise<{ userId: string }>;
@@ -97,6 +98,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
         correctAnswers: true,
         totalQuestions: true,
         durationSeconds: true,
+        answersSnapshot: true,
         completedAt: true,
         pack: { select: { name: true, artworkUrl: true } },
       },
@@ -128,8 +130,19 @@ export async function GET(request: NextRequest, context: RouteContext) {
     avgScore: Math.round(data.totalScore / data.sessions),
   }));
 
-  const recentSessions = allStudySessions.slice(0, 20).map((s) => ({
+  const recentRaw = allStudySessions.slice(0, 20);
+  const snapshotIds = recentRaw.flatMap((session) => Array.isArray(session.answersSnapshot)
+    ? (session.answersSnapshot as Array<{ questionId?: unknown }>).flatMap((answer) => typeof answer.questionId === "string" ? [answer.questionId] : [])
+    : []);
+  const snapshotQuestions = snapshotIds.length ? await prisma.studyQuestion.findMany({
+    where: { id: { in: snapshotIds } },
+    select: { id: true, statement: true, questionType: true, topic: true, optionA: true, optionB: true, optionC: true, optionD: true, optionE: true, correctOption: true, correctOptions: true },
+  }) : [];
+  const recentSessions = recentRaw.map((s) => ({
     ...s,
+    answersSnapshot: Array.isArray(s.answersSnapshot)
+      ? hydrateSnapshot(s.answersSnapshot as Array<Record<string, unknown> & { questionId: string }>, snapshotQuestions)
+      : [],
     pack: undefined,
     packName: s.pack?.name ?? null,
     packArtworkUrl: s.pack?.artworkUrl ?? null,

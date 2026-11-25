@@ -8,7 +8,7 @@ export function filterReviewItems(items: ReviewItem[], filters: ReviewFilters): 
     const luckyGuess = item.outcome === "correct" && item.confidence === "low";
     return (filters.outcome === "all" || item.outcome === filters.outcome) &&
       (filters.topic === "all" || (item.topic?.trim() || "OUTROS") === filters.topic) &&
-      (filters.time === "all" || (filters.time === "fast" ? (item.timeSpentSeconds ?? 0) < average * 0.5 : (item.timeSpentSeconds ?? 0) > average * 1.5)) &&
+      (filters.time === "all" || (item.timeSpentSeconds !== undefined && (filters.time === "fast" ? item.timeSpentSeconds < average * 0.5 : item.timeSpentSeconds > average * 1.5))) &&
       (filters.confidence === "all" || (filters.confidence === "false-belief" ? falseBelief : luckyGuess)) &&
       (!filters.markedOnly || item.markedForReview === true);
   });

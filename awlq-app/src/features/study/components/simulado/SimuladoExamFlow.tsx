@@ -16,10 +16,10 @@ import { useSimuladoContext } from "@/features/study/context/SimuladoContext";
 import { resolvePrimaryAction } from "@/features/study/components/simulado/primary-action";
 import { isAnswerCorrect, normalizeAnswerValue, normalizeCorrectOptions } from "@/features/study/services";
 import { buildTopicPerformance, getAverageQuestionTime } from "@/features/utils/funcs/simulado-utils";
-import { SimuladoReviewFilters } from "./SimuladoReviewFilters";
 import { fromLiveSimulado } from "@/features/study/review/adapters";
-import { filterReviewItems } from "@/features/study/review/review-filters";
+import { ReviewWorkspace } from "@/features/study/review/components/ReviewWorkspace";
 import { GAP_TOP_N } from "@/types/questions";
+import { getAnswerOutcome } from "@/lib/study-answer-utils";
 
 export function SimuladoExamFlow() {
   const {
@@ -87,20 +87,12 @@ export function SimuladoExamFlow() {
   const [confidencePromptOpen, setConfidencePromptOpen] = useState(false);
   const [resultTab, setResultTab] = useState<"score" | "review" | "gaps">("score");
   const resultTabIndex = (["score", "review", "gaps"] as const).indexOf(resultTab);
-  const [resultFilter, setResultFilter] = useState<"all" | "correct" | "partial" | "wrong">("all");
-  const [topicFilter, setTopicFilter] = useState("all");
-  const [timeFilter, setTimeFilter] = useState<"all" | "fast" | "slow">("all");
-  const [markedOnly, setMarkedOnly] = useState(false);
-  const [confidenceFilter, setConfidenceFilter] = useState<"all" | "false-belief" | "lucky-guess">("all");
-  const [expandedReviews, setExpandedReviews] = useState<Set<string>>(new Set());
   const [nextStepsOpen, setNextStepsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const topicPerformance = useMemo(() => buildTopicPerformance(questions, answers), [questions, answers]);
   const averageQuestionTime = useMemo(() => getAverageQuestionTime(questions, timeSpentByQuestion), [questions, timeSpentByQuestion]);
-  const reviewItems = useMemo(() => fromLiveSimulado({ questions, answers, timeSpentByQuestion, markedForReview, confidenceByQuestion, explanationsByQuestion: reviewByQuestion }).items, [questions, answers, timeSpentByQuestion, markedForReview, confidenceByQuestion, reviewByQuestion]);
-  const filteredReviewItems = useMemo(() => filterReviewItems(reviewItems, { outcome: resultFilter, topic: topicFilter, time: timeFilter, markedOnly, confidence: confidenceFilter }), [reviewItems, resultFilter, topicFilter, timeFilter, markedOnly, confidenceFilter]);
-  const filteredQuestions = filteredReviewItems.map((item) => questions[item.index]);
+  const liveReview = useMemo(() => fromLiveSimulado({ questions, answers, timeSpentByQuestion, markedForReview, confidenceByQuestion, explanationsByQuestion: reviewByQuestion }), [questions, answers, timeSpentByQuestion, markedForReview, confidenceByQuestion, reviewByQuestion]);
   const correctCount = useMemo(() => questions.filter((question) => isAnswerCorrect({ questionType: question.questionType, answer: answers[question.id], correctOption: question.correctOption, correctOptions: question.correctOptions })).length, [answers, questions]);
   const timerModeColors = session?.timerMode === "COUNTUP_FREE"
     ? { card: "border-blue-500 bg-blue-900/10", label: "text-blue-300", box: "border-blue-400 text-blue-300" }
@@ -221,24 +213,7 @@ export function SimuladoExamFlow() {
           </div>
           {resultTab === "score" && <div id="simulado-panel-score" role="tabpanel" aria-labelledby="simulado-tab-score" tabIndex={0}><SimuladoResultOverview overview={scoreOverview} calculating={calculating} submitted loadingMotivationalMessage={loadingMotivationalMessage} motivationalMessage={motivationalMessage} /></div>}
           {resultTab === "review" && <div id="simulado-panel-review" role="tabpanel" aria-labelledby="simulado-tab-review" tabIndex={0} className="space-y-4">
-            <SimuladoReviewFilters outcome={resultFilter} onOutcomeChange={setResultFilter} topic={topicFilter} onTopicChange={setTopicFilter} topics={topicPerformance.map((topic) => topic.topic)} time={timeFilter} onTimeChange={setTimeFilter} confidence={confidenceFilter} onConfidenceChange={setConfidenceFilter} markedOnly={markedOnly} onMarkedOnlyChange={setMarkedOnly} />
-            <p aria-live="polite" className="sr-only">{filteredQuestions.length} de {questions.length} questões</p>
-            <p className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">Média: {Math.round(averageQuestionTime)}s por questão. Limites relativos de 50% e 150% destacam extremos sem depender da duração do simulado.</p>
-            {filteredQuestions.map((question) => {
-              const index = questions.findIndex((item) => item.id === question.id);
-              const correct = isAnswerCorrect({ questionType: question.questionType, answer: answers[question.id], correctOption: question.correctOption, correctOptions: question.correctOptions });
-              const selected = normalizeAnswerValue(answers[question.id]);
-              const review = reviewByQuestion[question.id];
-              const options = (["A", "B", "C", "D", "E"] as const).flatMap((option) => question.options[option] ? [{ option, text: question.options[option], explanation: review?.options[option] ?? question.explanations[option] ?? "Sem explicacao adicional.", isCorrect: question.correctOptions.includes(option), isSelected: selected.includes(option) }] : []);
-              const expanded = expandedReviews.has(question.id);
-              return <div key={question.id} className="border border-[var(--pixel-border)] bg-[var(--pixel-bg)]">
-                <button type="button" aria-expanded={expanded} onClick={() => { setExpandedReviews((previous) => { const next = new Set(previous); if (expanded) next.delete(question.id); else next.add(question.id); return next; }); void goToQuestion(index); }} className="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-3 text-left">
-                  <span className="font-mono text-xs">Questão {index + 1} · {correct ? "Certa" : "Errada"} · {question.topic || "OUTROS"}</span><span className="font-mono text-[10px] text-[var(--pixel-subtext)]">{timeSpentByQuestion[question.id] ?? 0}s · {expanded ? "−" : "+"}</span>
-                </button>
-                {expanded && <div className="p-3"><QuestionReviewPanel isCorrect={correct} summary={review?.summary} loading={Boolean(loadingReviewByQuestion[question.id])} loadingText="Gerando revisão com IA..." options={options} questionStatement={question.statement} questionTypeLabel={question.questionType === "multi" ? "Tipo múltipla escolha" : "Tipo escolha única"} questionIndex={index + 1} questionCount={questions.length} /></div>}
-              </div>;
-            })}
-            {filteredQuestions.length === 0 && <p className="font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">Nenhuma questão corresponde aos filtros.</p>}
+            <ReviewWorkspace items={liveReview.items} session={{ kind: "SIMULADO", title: "Simulado", durationSeconds }} capabilities={liveReview.capabilities} />
             <div className="flex justify-end gap-2"><PixelButton variant="ghost" onClick={navigateHome}>Voltar ao início</PixelButton><PixelButton onClick={handleReset}>Novo Simulado</PixelButton></div>
           </div>}
           {resultTab === "gaps" && <div id="simulado-panel-gaps" role="tabpanel" aria-labelledby="simulado-tab-gaps" tabIndex={0} className="space-y-4">
@@ -407,22 +382,19 @@ export function SimuladoExamFlow() {
                         transition={{ duration: 0.2 }}
                       >
                         <QuestionReviewPanel
-                          isCorrect={isAnswerCorrect({
-                            questionType: currentQuestion.questionType,
-                            answer: answers[currentQuestion.id],
-                            correctOption: currentQuestion.correctOption,
-                            correctOptions: currentQuestion.correctOptions,
-                          })}
+                          outcome={getAnswerOutcome({ questionType: currentQuestion.questionType, selectedOptions: normalizeAnswerValue(answers[currentQuestion.id]), correctOption: currentQuestion.correctOption, correctOptions: currentQuestion.correctOptions })}
                           summary={currentReview?.summary}
                           loading={Boolean(loadingReviewByQuestion[currentQuestion.id])}
                           loadingText="Gerando revisao com IA..."
                           options={currentReviewOptions}
                           questionStatement={currentQuestion.statement}
+                          hideQuestionContent
                           questionTypeLabel={
                             currentQuestion.questionType === "multi" ? "Tipo multipla escolha" : "Tipo escolha unica"
                           }
                           questionIndex={currentIndex + 1}
                           questionCount={questions.length}
+                          flashcardSeed={{ questionId: currentQuestion.id, statement: currentQuestion.statement, correctOptionsText: currentReviewOptions.filter((item) => item.isCorrect).map((item) => item.text), correctExplanation: currentReviewOptions.find((item) => item.isCorrect)?.explanation, topic: currentQuestion.topic }}
                         />
                       </motion.div>
                     )}

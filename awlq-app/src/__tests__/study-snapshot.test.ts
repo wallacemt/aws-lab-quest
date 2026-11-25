@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   projectSnapshotForViewer,
+  hydrateSnapshot,
   readJsonWithBodyLimit,
   sanitizeSnapshotItem,
 } from "@/lib/study-snapshot";
 
 describe("study snapshot security helpers", () => {
+  it("hydrates trusted content from the bank while preserving the saved display order", () => {
+    const [item] = hydrateSnapshot([{ questionId: "q1", statement: "forged", options: { A: "forged" }, optionMapping: { originalToDisplay: { A: "B", B: "A" } } }], [{ id: "q1", statement: "trusted", questionType: "multi", topic: "IAM", optionA: "bank A", optionB: "bank B", optionC: "bank C", optionD: "bank D", optionE: null, correctOption: "A", correctOptions: ["A", "B"] }]);
+    expect(item).toMatchObject({ statement: "trusted", options: { A: "bank B", B: "bank A" }, correctOption: "B", correctOptions: ["B", "A"], untrustedSnapshot: false });
+  });
+
   it("drops items without a valid question id and rejects oversized fields", () => {
     expect(sanitizeSnapshotItem({ questionId: " " }).item).toBeNull();
     expect(sanitizeSnapshotItem({ questionId: "q1", statement: "x".repeat(4097) }).error).toBe("statement");

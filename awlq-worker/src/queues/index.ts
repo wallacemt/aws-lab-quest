@@ -254,3 +254,20 @@ export const trailReviewQueue = new Queue<TrailReviewJobData, void, string>("tra
     backoff: { type: "fixed", delay: 30_000 },
   },
 });
+
+// ─── Issue #77: flashcard statement summary ──────────────────────────────────
+
+export type FlashcardSummaryJobData = {
+  flashcardId: string;
+  userId: string; // defense in depth: the worker's update filters by userId too
+  questionId: string; // the worker re-reads statement/explanations from the DB; no text travels in the payload
+  interimFront: string; // expected value for the compare-and-set (<=300 chars)
+};
+
+export const flashcardSummaryQueue = new Queue<FlashcardSummaryJobData, void, string>("flashcard-summary", {
+  connection,
+  defaultJobOptions: {
+    attempts: 2,
+    backoff: { type: "fixed", delay: 10_000 },
+  },
+});

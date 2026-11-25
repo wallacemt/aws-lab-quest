@@ -33,6 +33,7 @@ export type StudyAnswerSnapshotPayload = {
   confidence?: "high" | "medium" | "low";
   markedForReview?: boolean;
   removedFromBank?: boolean;
+  untrustedSnapshot?: boolean;
 };
 
 export type SaveStudyHistoryPayload = {

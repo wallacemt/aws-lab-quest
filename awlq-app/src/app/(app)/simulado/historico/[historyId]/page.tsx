@@ -1,4 +1,4 @@
-import { SimuladoHistoryReviewScreen } from "@/features/study/screens/SimuladoHistoryReviewScreen";
+import { StudyReviewScreen } from "@/features/study/review/screens/StudyReviewScreen";
 
 type PageProps = {
   params: Promise<{
@@ -8,5 +8,5 @@ type PageProps = {
 
 export default async function SimuladoHistoryReviewPage({ params }: PageProps) {
   const resolvedParams = await params;
-  return <SimuladoHistoryReviewScreen historyId={resolvedParams.historyId} />;
+  return <StudyReviewScreen historyId={resolvedParams.historyId} />;
 }

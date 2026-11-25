@@ -96,6 +96,17 @@ export type FlashcardInput = {
   hint?: string | null;
   awsServiceId?: string | null;
   topic?: string | null;
+  sourceQuestionId?: string;
+};
+
+export type CreateFlashcardResult = {
+  card: Flashcard;
+  /** True when the POST hit the 409 "already exists" path instead of creating a new card. */
+  alreadyExisted: boolean;
+  /** Present only when the request carried `sourceQuestionId`. */
+  hasAutoCard?: boolean;
+  /** Present only on 201: true when the F5.3 AI-summary job was queued for a truncated front. */
+  summaryQueued?: boolean;
 };
 
 /** Lists every flashcard the user owns (user-created + system-generated), for the review-pipeline panel. */
@@ -112,12 +123,37 @@ export async function queueFlashcard(flashcardId: string, action: "add" | "remov
   });
 }
 
-export async function createFlashcard(input: FlashcardInput): Promise<{ card: Flashcard }> {
-  return apiFetch("/api/retention/flashcards/manage", {
+/**
+ * Creates a flashcard. Unlike the other functions here, a 409 (the user
+ * already has a card for this `sourceQuestionId`) is not an error — it's
+ * reported as `{ card, alreadyExisted: true }` instead of thrown, so F6's
+ * "transform into flashcard" UI can show the existing card instead of a
+ * generic failure message.
+ */
+export async function createFlashcard(input: FlashcardInput): Promise<CreateFlashcardResult> {
+  const response = await fetch("/api/retention/flashcards/manage", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
+
+  const body = await response.json().catch(() => ({}));
+
+  if (response.status === 409) {
+    if (!body.card) throw new Error("API error 409: resposta sem o flashcard existente.");
+    return { card: body.card, alreadyExisted: true, hasAutoCard: body.hasAutoCard };
+  }
+  if (!response.ok) {
+    throw new Error(`API error ${response.status}: ${JSON.stringify(body)}`);
+  }
+
+  if (!body.card) throw new Error(`API error ${response.status}: resposta sem flashcard.`);
+  return {
+    card: body.card,
+    alreadyExisted: false,
+    ...(body.hasAutoCard !== undefined ? { hasAutoCard: body.hasAutoCard } : {}),
+    ...(body.summaryQueued !== undefined ? { summaryQueued: body.summaryQueued } : {}),
+  };
 }
 
 export async function updateFlashcard(

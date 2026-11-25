@@ -5,6 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  --pixel-outcome-correct: color-mix(in srgb, #16a34a 60%, var(--pixel-text));
+  --pixel-outcome-partial: color-mix(in srgb, #d97706 60%, var(--pixel-text));
+  --pixel-outcome-wrong: color-mix(in srgb, #dc2626 60%, var(--pixel-text));
+  --pixel-outcome-none: var(--pixel-subtext);
   --app-font-scale: 1;
 
   --admin-bg: #0b1220;

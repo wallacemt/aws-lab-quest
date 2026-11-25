@@ -17,6 +17,7 @@ type AiContext =
   | "WORKER_EMAIL"
   | "WORKER_TRAIL_ILLUSTRATION"
   | "WORKER_TRAIL_REVIEW"
+  | "WORKER_FLASHCARD_SUMMARY"
   | "WORKER_DOMAIN_BACKFILL";
 
 const MODULE_META: Record<AiContext, { label: string; desc: string; group: "app" | "worker" }> = {
@@ -34,6 +35,7 @@ const MODULE_META: Record<AiContext, { label: string; desc: string; group: "app"
   WORKER_EMAIL:               { label: "Emails Personalizados",        desc: "Geracao de emails de estudo personalizados por aluno",           group: "worker" },
   WORKER_TRAIL_ILLUSTRATION:  { label: "Trilhas: Ilustracao de Estagio", desc: "Geracao do prompt de ilustracao por estagio da trilha",        group: "worker" },
   WORKER_TRAIL_REVIEW:        { label: "Trilhas: Revisao de Explicacao", desc: "Revisao automatica da explicacao de estagio",                  group: "worker" },
+  WORKER_FLASHCARD_SUMMARY:  { label: "Flashcards: Resumo de Enunciado", desc: "Resumo via IA do enunciado de cards criados a partir de questao", group: "worker" },
   WORKER_DOMAIN_BACKFILL:     { label: "Backfill de Dominios",         desc: "Classificacao de questoes por dominio do blueprint (backfill)",  group: "worker" },
 };
 
@@ -55,6 +57,7 @@ const WORKER_CONTEXTS: AiContext[] = [
   "WORKER_EMAIL",
   "WORKER_TRAIL_ILLUSTRATION",
   "WORKER_TRAIL_REVIEW",
+  "WORKER_FLASHCARD_SUMMARY",
   "WORKER_DOMAIN_BACKFILL",
 ];
 
