@@ -1,13 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { PixelCard } from "@/components/ui/pixel-card";
 import { FeatureHelpButton } from "@/components/ui/feature-help-button";
 import { JornadaMap, type JornadaStage } from "@/features/jornada/components/JornadaMap";
+import { JornadaStartDialog } from "@/features/jornada/components/JornadaStartDialog";
+import { canStartStage } from "@/features/jornada/lib/jornada-stage";
+import { Lock, Play, Zap } from "lucide-react";
 
 type JornadaData = {
   stages: JornadaStage[];
@@ -15,6 +18,7 @@ type JornadaData = {
   completedCount: number;
   currentStageIndex: number;
   certName: string | null;
+  examMinutes?: number;
 };
 
 export function JornadaScreen() {
@@ -23,6 +27,8 @@ export function JornadaScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedStage, setSelectedStage] = useState<JornadaStage | null>(null);
+  const [dialogStage, setDialogStage] = useState<JornadaStage | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     void (async () => {
@@ -38,6 +44,10 @@ export function JornadaScreen() {
       }
     })();
   }, []);
+
+  useEffect(() => {
+    if (selectedStage && window.matchMedia("(max-width: 1279px)").matches) detailRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [selectedStage]);
 
   return (
     <AppLayout>
@@ -124,7 +134,7 @@ export function JornadaScreen() {
             </div>
 
             {/* Detail panel */}
-            <div className="space-y-4">
+            <div ref={detailRef} className="space-y-4">
               {selectedStage ? (
                 <PixelCard
                   className={`space-y-4 ${selectedStage.isBoss ? "border-yellow-500 bg-yellow-900/10" : "border-[var(--pixel-border)]"}`}
@@ -169,14 +179,13 @@ export function JornadaScreen() {
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-[10px] uppercase text-green-400">✓ Fase concluida</span>
                     </div>
-                  ) : (
-                    <PixelButton
-                      className="w-full justify-center"
-                      onClick={() => router.push("/simulado")}
-                    >
-                      Ir para o Simulado
-                    </PixelButton>
-                  )}
+                  ) : (() => {
+                    const index = data.stages.findIndex((stage) => stage.packId === selectedStage.packId);
+                    const canStart = canStartStage(selectedStage, index, data.currentStageIndex);
+                    const isNext = index === data.currentStageIndex + 1;
+                    if (canStart) return <PixelButton className="w-full justify-center" aria-haspopup="dialog" onClick={() => setDialogStage(selectedStage)}>{selectedStage.isBoss ? <Zap size={16} /> : <Play size={16} />}{selectedStage.isBoss ? "Enfrentar o Boss" : "Começar fase"}</PixelButton>;
+                    return <div className="space-y-2"><PixelButton variant="ghost" className="w-full justify-center" disabled><Lock size={16} />Bloqueada</PixelButton>{isNext && <p className="font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">Conclua a fase {data.currentStageIndex + 1} para liberar.</p>}</div>;
+                  })()}
                 </PixelCard>
               ) : (
                 <PixelCard className="py-10 text-center space-y-2">
@@ -195,6 +204,7 @@ export function JornadaScreen() {
             </div>
           </div>
         )}
+        <JornadaStartDialog stage={dialogStage} examMinutes={data?.examMinutes ?? 90} onClose={() => setDialogStage(null)} />
       </main>
     </AppLayout>
   );

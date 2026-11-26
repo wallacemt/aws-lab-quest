@@ -11,6 +11,7 @@ export function PixelDialog({
   children,
   dismissible = true,
   tone = "default",
+  describedBy,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -18,6 +19,7 @@ export function PixelDialog({
   children: React.ReactNode;
   dismissible?: boolean;
   tone?: "default" | "warn";
+  describedBy?: string;
 }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -26,6 +28,7 @@ export function PixelDialog({
         <Dialog.Content
           onEscapeKeyDown={(event) => { if (!dismissible) event.preventDefault(); }}
           onPointerDownOutside={(event) => { if (!dismissible) event.preventDefault(); }}
+          aria-describedby={describedBy}
           className="fixed left-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 flex-col border-2 border-[var(--pixel-border)] bg-[var(--pixel-card)] shadow-[6px_6px_0_0_var(--pixel-shadow)] max-md:inset-0 max-md:h-dvh max-md:w-dvw max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0"
         >
           <header className={`flex items-center justify-between border-b-2 p-4 ${tone === "warn" ? "border-[var(--admin-status-warn)] bg-[var(--admin-status-warn)]/10" : "border-[var(--pixel-muted)]"}`}>
