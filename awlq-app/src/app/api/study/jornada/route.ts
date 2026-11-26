@@ -88,12 +88,12 @@ export async function GET(request: NextRequest) {
     where: { userId: auth.user.id },
     select: {
       certificationPresetId: true,
-      certificationPreset: { select: { code: true, name: true } },
+      certificationPreset: { select: { code: true, name: true, examMinutes: true } },
     },
   });
 
   if (!profile?.certificationPresetId) {
-    return NextResponse.json({ stages: [], totalCount: 0, completedCount: 0, certName: null });
+    return NextResponse.json({ stages: [], totalCount: 0, completedCount: 0, certName: null, examMinutes: null });
   }
 
   const packs = await prisma.simuladoPack.findMany({
@@ -116,7 +116,7 @@ export async function GET(request: NextRequest) {
   }
 
   if (totalCount === 0) {
-    return NextResponse.json({ stages: [], totalCount: 0, completedCount: 0, certName: profile.certificationPreset?.name ?? null });
+    return NextResponse.json({ stages: [], totalCount: 0, completedCount: 0, certName: profile.certificationPreset?.name ?? null, examMinutes: profile.certificationPreset?.examMinutes ?? 90 });
   }
 
   // Fetch which packs this user has completed
@@ -165,5 +165,5 @@ export async function GET(request: NextRequest) {
   // Current stage = first incomplete stage index (0-based), or last if all done
   const currentStageIndex = stages.findIndex((s) => !s.completed);
 
-  return NextResponse.json({ stages, totalCount, completedCount, currentStageIndex, certName });
+  return NextResponse.json({ stages, totalCount, completedCount, currentStageIndex, certName, examMinutes: profile.certificationPreset?.examMinutes ?? 90 });
 }

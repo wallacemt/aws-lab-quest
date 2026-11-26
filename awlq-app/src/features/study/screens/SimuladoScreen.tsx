@@ -10,7 +10,7 @@ import { SimuladoExamGuide } from "@/features/study/components/simulado/Simulado
 import { SimuladoPacksGrid } from "@/features/study/components/simulado/SimuladoPacksGrid";
 import { SimuladoResultOverview } from "@/features/study/components/simulado/SimuladoResultOverview";
 import { SimuladoResumeModal } from "@/features/study/components/simulado/SimuladoResumeModal";
-import type { SimuladoConfig } from "@/features/study/screens/SimuladoConfigScreen";
+import type { SimuladoConfig } from "@/features/study/components/SimuladoStartForm";
 import { SimuladoContext } from "@/features/study/context/SimuladoContext";
 import type { WeakServiceMetric } from "@/features/study/context/SimuladoContext";
 import { AnswerConfidence } from "@/features/retention/components/ConfidenceSelector";
