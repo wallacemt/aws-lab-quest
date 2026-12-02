@@ -1,6 +1,7 @@
 "use client";
 
 import { FlaskConical, BookOpen, ClipboardList, RotateCcw, Sword, Trophy } from "lucide-react";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
 const FEATURES = [
   {
@@ -79,8 +80,8 @@ export function FeaturesSection() {
           {FEATURES.map((feature) => {
             const Icon = feature.icon;
             return (
-              <div
-                key={feature.title}
+              <ScrollReveal key={feature.title} delay={FEATURES.indexOf(feature) * 90}>
+                <div
                 className="pixel-card-hover group relative space-y-3 border-2 p-5 transition-all duration-200"
                 style={{
                   borderColor: feature.highlight
@@ -125,7 +126,8 @@ export function FeaturesSection() {
                   <h3 className="font-mono text-xs font-bold uppercase text-white">{feature.title}</h3>
                 </div>
                 <p className="text-xs leading-relaxed text-white/60">{feature.description}</p>
-              </div>
+                </div>
+              </ScrollReveal>
             );
           })}
         </div>

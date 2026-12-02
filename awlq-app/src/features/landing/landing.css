@@ -4,6 +4,37 @@
   color: var(--pixel-text, #e2e8f0);
 }
 
+.auto-hide-header {
+  transition: transform 240ms ease;
+}
+.auto-hide-header.is-hidden {
+  transform: translateY(-100%);
+}
+.hero-enter > .hero-cloud-wrapper {
+  animation: hero-enter 700ms both, cloud-float 7s 700ms ease-in-out infinite;
+}
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 600ms ease, transform 600ms ease;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@keyframes hero-enter {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auto-hide-header, .scroll-reveal, .hero-enter > .hero-cloud-wrapper {
+    animation: none !important;
+    transition: none !important;
+  }
+  .scroll-reveal { opacity: 1; transform: none; }
+}
+
 /* ─── Hero ─── */
 .hero-bg {
   position: relative;

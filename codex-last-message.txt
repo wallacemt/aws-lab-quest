@@ -1,0 +1,1 @@
+A animação de bounce da seta de rolagem é intencional e já fazia parte da landing antes desta tarefa. Vou mantê-la; não vou suprimir o aviso do hook.

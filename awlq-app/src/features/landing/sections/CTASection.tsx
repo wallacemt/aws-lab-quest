@@ -2,6 +2,7 @@
 
 import { GitBranch } from "lucide-react";
 import Link from "next/link";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
 type Props = {
   authenticated: boolean;
@@ -20,7 +21,7 @@ export function CTASection({ authenticated }: Props) {
       {/* Dark overlay */}
       <div className="absolute inset-0 bg-black/70" />
 
-      <div className="relative z-10 mx-auto max-w-2xl space-y-8 text-center">
+      <ScrollReveal className="relative z-10 mx-auto max-w-2xl space-y-8 text-center">
         <div>
           <p
             className="mb-2 font-mono text-[10px] uppercase tracking-widest"
@@ -89,7 +90,7 @@ export function CTASection({ authenticated }: Props) {
             AWS QUEST © 2025
           </span>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }
