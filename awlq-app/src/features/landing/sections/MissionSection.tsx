@@ -1,6 +1,7 @@
 "use client";
 
 import { Zap, Target, BarChart3 } from "lucide-react";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
 const VALUES = [
   {
@@ -58,8 +59,8 @@ export function MissionSection() {
           {VALUES.map((item) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.title}
+              <ScrollReveal key={item.title} delay={VALUES.indexOf(item) * 120}>
+                <div
                 className="pixel-card-hover group relative space-y-4 border-2 p-6 transition-all duration-200"
                 style={{
                   borderColor: "var(--pixel-border,#1e293b)",
@@ -93,7 +94,8 @@ export function MissionSection() {
                   {item.title}
                 </h3>
                 <p className="text-xs leading-relaxed text-white/60">{item.description}</p>
-              </div>
+                </div>
+              </ScrollReveal>
             );
           })}
         </div>

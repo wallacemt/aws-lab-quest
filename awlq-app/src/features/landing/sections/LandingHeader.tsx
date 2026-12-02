@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
+import { AutoHideHeader } from "@/components/ui/auto-hide-header";
 
 type LandingUser = {
   id: string;
@@ -27,7 +28,8 @@ export function LandingHeader({ user }: Props) {
   }
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 backdrop-blur-md bg-black/40 border-b border-white/10">
+    <AutoHideHeader>
+      <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 backdrop-blur-md bg-black/40 border-b border-white/10">
       {/* Left: Logo */}
       <Link href="/" className="flex items-center gap-3 relative">
         <div>
@@ -110,6 +112,7 @@ export function LandingHeader({ user }: Props) {
           </Link>
         </div>
       )}
-    </header>
+      </header>
+    </AutoHideHeader>
   );
 }
