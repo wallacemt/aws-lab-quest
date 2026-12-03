@@ -1,53 +1,55 @@
 "use client";
 
-import { GitBranch } from "lucide-react";
+import type { CSSProperties } from "react";
+import { GitBranch, Rocket } from "lucide-react";
 import Link from "next/link";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
+import { useSectionReveal } from "@/features/landing/use-section-reveal";
+
+type VarsStyle = CSSProperties & Record<`--${string}`, string | number>;
 
 type Props = {
   authenticated: boolean;
 };
 
 export function CTASection({ authenticated }: Props) {
+  const sectionRef = useSectionReveal<HTMLElement>();
+
   return (
     <section
-      className="landing-section relative overflow-hidden "
+      ref={sectionRef}
+      className="landing-section relative overflow-hidden section-enter"
       style={{
+        "--section-delay": "450ms",
         backgroundImage: "url('/landing/ruins-1.png')",
         backgroundSize: "cover",
         backgroundPosition: "center",
-      }}
+      } as VarsStyle}
     >
       {/* Dark overlay */}
-      <div className="absolute inset-0 bg-black/70" />
+      <div className="absolute inset-0 bg-black/75" />
 
-      <ScrollReveal className="relative z-10 mx-auto max-w-2xl space-y-8 text-center">
-        <div>
-          <p
-            className="mb-2 font-mono text-[10px] uppercase tracking-widest"
-            style={{ color: "var(--pixel-primary,#f97316)" }}
-          >
-            Sua certificacao AWS espera
-          </p>
-          <h2 className="font-mono text-2xl font-bold uppercase tracking-wide text-white md:text-4xl">
-            Pronto para comecar?
-          </h2>
-          <p className="mt-4 text-sm leading-relaxed text-white/60">
-            Junte-se a quem ja esta estudando de forma inteligente.
-            Crie sua conta gratuitamente e comece hoje.
-          </p>
+      <ScrollReveal className="relative z-10 mx-auto max-w-2xl space-y-10 text-center">
+        <div className="mb-2 inline-flex items-center gap-2 border border-[#f97316]/40 px-5 py-2 bg-black/30 backdrop-blur-sm inline-block rounded-full">
+          <Rocket size={14} className="text-[#ff1f5a]" />
+          <span className="font-mono text-[10px] uppercase tracking-widest text-[#ff1f5a]">
+            {'// sua certificação aws espera'}
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-4">
+        <h2 className="mb-4 font-mono text-3xl font-bold uppercase tracking-[.375em] md:text-4xl leading-[1.05] text-[var(--landing-text)]">
+          Pronto para começar?
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[var(--landing-muted)] md:text-base">
+          Junte-se a quem já está estudando de forma inteligente.
+          Crie sua conta gratuitamente e comece hoje.
+        </p>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           {authenticated ? (
             <Link
               href="/home"
-              className="border-2 px-8 py-3 font-mono text-sm font-bold uppercase transition-all hover:opacity-90"
-              style={{
-                borderColor: "var(--pixel-primary,#f97316)",
-                background: "var(--pixel-primary,#f97316)",
-                color: "#000",
-              }}
+              className="border-2 border-[#f97316] bg-[#f97316] px-9 py-3 font-mono text-sm uppercase font-bold text-black cta-press transition-all hover:opacity-90 hover:-translate-y-1 pointer-events-auto"
             >
               Continuar estudando
             </Link>
@@ -55,18 +57,13 @@ export function CTASection({ authenticated }: Props) {
             <>
               <Link
                 href="/register"
-                className="border-2 px-8 py-3 font-mono text-sm font-bold uppercase transition-all hover:opacity-90"
-                style={{
-                  borderColor: "var(--pixel-primary,#f97316)",
-                  background: "var(--pixel-primary,#f97316)",
-                  color: "#000",
-                }}
+                className="border-2 border-[#f97316] bg-[#f97316] px-9 py-3 font-mono text-sm uppercase font-bold text-black cta-press transition-all hover:opacity-90 hover:-translate-y-1 pointer-events-auto"
               >
-                Criar conta gratis
+                Criar conta grátis
               </Link>
               <Link
                 href="/login"
-                className="border-2 border-white/40 px-8 py-3 font-mono text-sm uppercase text-white/80 hover:border-white transition-all"
+                className="border-2 border-[var(--landing-border-strong)] px-9 py-3 font-mono text-sm uppercase text-[var(--landing-text)] hover:border-white hover:bg-white/10 transition-all pointer-events-auto"
               >
                 Entrar
               </Link>
@@ -74,8 +71,8 @@ export function CTASection({ authenticated }: Props) {
           )}
         </div>
 
-        {/* Footer credits */}
-        <div className="flex items-center justify-center gap-4 border-t border-white/10 pt-8">
+        {/* Footer credits — mantido intacto */}
+        <div className="mt-12 flex items-center justify-center gap-4 border-t border-[var(--landing-border)] pt-8">
           <a
             href="https://github.com/wallacemt/aws-lab-quest"
             target="_blank"

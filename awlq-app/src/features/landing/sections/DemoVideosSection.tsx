@@ -1,5 +1,10 @@
 "use client";
 
+import type { CSSProperties } from "react";
+import { useSectionReveal } from "@/features/landing/use-section-reveal";
+
+type VarsStyle = CSSProperties & Record<`--${string}`, string | number>;
+
 const DEMOS = [
   { id: "QdR2LqiS4sQ", title: "Lab Quest — Como Funciona", step: "01", desc: "Veja como completar uma missao pratica e ganhar XP." },
   { id: "6Ij6GgQjoLQ", title: "Knowledge Check", step: "02", desc: "Revisao rapida por topico com feedback instantaneo." },
@@ -7,8 +12,14 @@ const DEMOS = [
 ];
 
 export function DemoVideosSection() {
+  const sectionRef = useSectionReveal<HTMLElement>();
+
   return (
-    <section className="landing-section landing-section-img relative overflow-hidden border-t-4 border-b-4 border-secondary">
+    <section
+      ref={sectionRef}
+      className="landing-section landing-section-img relative overflow-hidden border-t-4 border-b-4 border-secondary section-enter"
+      style={{ "--section-delay": "600ms" } as VarsStyle}
+    >
       {/* Pixel art background */}
       <div
         className="landing-section-bg"
@@ -21,14 +32,14 @@ export function DemoVideosSection() {
         <div className="text-center">
           <p
             className="mb-3 font-mono text-[10px] uppercase tracking-widest"
-            style={{ color: "var(--pixel-primary,#f97316)" }}
+            style={{ color: "var(--landing-accent-2)" }}
           >
             {`// VER PARA CRER`}
           </p>
-          <h2 className="font-mono text-2xl font-bold uppercase tracking-wide text-white md:text-3xl">
+          <h2 className="font-mono text-2xl font-bold uppercase tracking-[.375em] text-[var(--landing-text)] md:text-3xl">
             O app em acao
           </h2>
-          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-white/60">
+          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-[var(--landing-muted)]">
             Tres minutos de video valem mais do que mil palavras de descricao.
             Veja como funciona antes de criar sua conta.
           </p>
@@ -45,11 +56,12 @@ export function DemoVideosSection() {
                   {demo.step}
                 </span>
                 <div>
-                  <p className="font-mono text-xs font-bold uppercase text-white">{demo.title}</p>
-                  <p className="font-mono text-[10px] text-white/45 mt-0.5">{demo.desc}</p>
+                  <p className="font-mono text-xs font-bold uppercase text-[var(--landing-text)]">{demo.title}</p>
+                  <p className="font-mono text-[10px] text-[var(--landing-text-dim)] mt-0.5">{demo.desc}</p>
                 </div>
               </div>
-              <div className="crt-frame overflow-hidden" style={{ aspectRatio: "16/9" }}>
+              <div className="crt-frame crt-frame--demo overflow-hidden relative" style={{ aspectRatio: "16/9" }}>
+                <div className="absolute inset-0 bg-black/40 z-10 pointer-events-none" />
                 <iframe
                   src={`https://www.youtube.com/embed/${demo.id}?rel=0`}
                   title={demo.title}

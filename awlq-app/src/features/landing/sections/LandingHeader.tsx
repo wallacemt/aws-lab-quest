@@ -36,7 +36,7 @@ export function LandingHeader({ user }: Props) {
           <Image src="/logo.png" alt="AWS Quest logo" height={60} width={60} className="h-12 w-12" />
         </div>
         <span className="hidden sm:block font-mono text-base font-bold tracking-wider">
-          AWSL<span style={{ color: "var(--pixel-primary, #f97316)" }}>Q</span>
+          AWSL<span style={{ color: "var(--landing-accent-2)" }}>Q</span>
         </span>
       </Link>
 
@@ -45,20 +45,20 @@ export function LandingHeader({ user }: Props) {
         <div className="relative flex items-center gap-3">
           <Link
             href="/home"
-            className="hidden sm:flex items-center gap-2 border border-[var(--pixel-primary,#f97316)] px-3 py-1.5 font-mono text-[10px] uppercase text-[var(--pixel-primary,#f97316)] hover:bg-[var(--pixel-primary,#f97316)]/10 transition-colors"
+            className="hidden sm:flex items-center gap-2 border border-[var(--landing-accent-2)] px-3 py-1.5 font-mono text-[10px] uppercase text-[var(--landing-accent-2)] hover:bg-[var(--landing-accent-2)]/10 transition-colors"
           >
             Ir para o App
           </Link>
           <button
             onClick={() => setMenuOpen((o) => !o)}
-            className="h-9 w-9 overflow-hidden border-2 border-white/30 hover:border-[var(--pixel-primary,#f97316)] transition-colors"
+            className="h-9 w-9 overflow-hidden border-2 border-[var(--landing-border-strong)] hover:border-[var(--landing-accent-2)] transition-colors"
           >
             {user.image ? (
               <Image src={user.image} alt={user.name} width={36} height={36} className="h-full w-full object-cover" />
             ) : (
               <div
                 className="flex h-full w-full items-center justify-center font-mono text-sm font-bold"
-                style={{ background: "var(--pixel-card,#0d1a2d)" }}
+                style={{ background: "var(--landing-surface)" }}
               >
                 {user.name.charAt(0).toUpperCase()}
               </div>
@@ -66,20 +66,20 @@ export function LandingHeader({ user }: Props) {
           </button>
           {menuOpen && (
             <div
-              className="absolute right-0 top-12 min-w-[160px] border border-white/20 shadow-xl"
-              style={{ background: "var(--pixel-card,#0d1a2d)" }}
+              className="absolute right-0 top-12 min-w-[160px] border border-[var(--landing-border)] shadow-xl"
+              style={{ background: "var(--landing-surface)" }}
             >
               <Link
                 href="/profile"
                 onClick={() => setMenuOpen(false)}
-                className="block px-4 py-2.5 font-mono text-[10px] uppercase text-white/80 hover:bg-white/10"
+                className="block px-4 py-2.5 font-mono text-[10px] uppercase text-[var(--landing-text)] hover:bg-white/10"
               >
                 Meu Perfil
               </Link>
               <Link
                 href="/home"
                 onClick={() => setMenuOpen(false)}
-                className="block px-4 py-2.5 font-mono text-[10px] uppercase text-white/80 hover:bg-white/10"
+                className="block px-4 py-2.5 font-mono text-[10px] uppercase text-[var(--landing-text)] hover:bg-white/10"
               >
                 Ir para o App
               </Link>
@@ -96,7 +96,7 @@ export function LandingHeader({ user }: Props) {
         <div className="flex items-center gap-2">
           <Link
             href="/login"
-            className="border border-white/30 px-3 py-1.5 font-mono text-[10px] uppercase text-white/80 hover:border-white/60 hover:text-white transition-colors"
+            className="border border-[var(--landing-border-strong)] px-3 py-1.5 font-mono text-[10px] uppercase text-[var(--landing-text)] hover:border-white/60 hover:text-[var(--landing-text)] transition-colors"
           >
             Entrar
           </Link>
@@ -104,8 +104,8 @@ export function LandingHeader({ user }: Props) {
             href="/register"
             className="border px-3 py-1.5 font-mono text-[10px] uppercase transition-colors"
             style={{
-              borderColor: "var(--pixel-primary,#f97316)",
-              color: "var(--pixel-primary,#f97316)",
+              borderColor: "var(--landing-accent-2)",
+              color: "var(--landing-accent-2)",
             }}
           >
             Criar Conta

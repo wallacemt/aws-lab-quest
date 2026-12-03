@@ -1,7 +1,26 @@
+/* ─── Tokens da landing ─── */
+/* Namespace próprio de propósito: NÃO usam --pixel-*, que são consumidos
+   pelo ThemeApplier e pela personalização do usuário (que pode ser claro).
+   Assim a landing mantém contraste garantido independente do tema. */
+:root {
+  --landing-bg: #070a14;
+  --landing-surface: rgba(10, 14, 26, 0.82);
+  --landing-surface-soft: rgba(10, 14, 26, 0.66);
+  --landing-border: rgba(148, 163, 184, 0.18);
+  --landing-border-strong: rgba(249, 115, 22, 0.45);
+  --landing-text: #f4f7ff;
+  --landing-muted: rgba(226, 232, 240, 0.66);
+  --landing-text-dim: rgba(226, 232, 240, 0.4);
+  --landing-text-faint: rgba(226, 232, 240, 0.2);
+  --landing-border-soft: rgba(148, 163, 184, 0.1);
+  --landing-accent: #ff1f5a;
+  --landing-accent-2: #f97316;
+}
+
 /* ─── Base ─── */
 .landing-page {
-  background: var(--pixel-bg, #0a0e1a);
-  color: var(--pixel-text, #e2e8f0);
+  background: var(--landing-bg);
+  color: var(--landing-text);
 }
 
 .auto-hide-header {
@@ -33,6 +52,85 @@
     transition: none !important;
   }
   .scroll-reveal { opacity: 1; transform: none; }
+}
+
+/* ─── Animações de entrada imersivas (estilo emil@emilkowalski) ─── */
+.fade-in-up {
+  opacity: 0;
+  transform: translateY(24px);
+  animation: fade-in-up 700ms ease-out both;
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Fallback: se o JS não for executado, o conteúdo continua visível */
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-up {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .section-enter {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Cada seção entra com delay escalonado.
+   IMPORTANTE: só esconde se o JS estiver disponível e o observer
+   ainda não marcou a seção. Sem esse gatilho, as seções ficam invisíveis. */
+.section-enter {
+  opacity: 1;
+  transform: none;
+  transition: opacity 600ms ease, transform 600ms ease;
+  transition-delay: var(--section-delay, 0ms);
+}
+/* Estado invisível aplicado via JS (hidden until revealed) — evita conteúdo invisível sem JS */
+.section-enter[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(20px);
+}
+.section-enter[data-reveal="pending"].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Título grande estilo display (quadplex80) */
+.hero-title-display {
+  letter-spacing: 0.375em;
+  line-height: 1.05;
+}
+
+/* Hover suave em cards (elevar + brilho) */
+.card-hover-lift {
+  transition: transform 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+}
+.card-hover-lift:hover {
+  transform: translateY(-4px);
+  border-color: var(--landing-accent-2);
+  box-shadow: 0 0 24px rgba(249, 115, 22, 0.15);
+}
+
+/* Botão CTA com pressão ao clique */
+.cta-press:active {
+  transform: scale(0.98);
+}
+
+/* Scroll indicator aprimorado */
+.scroll-hint {
+  animation: bounce 2s ease-in-out infinite;
+}
+
+/* Linha de loading/progresso sutil no hero */
+.hero-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--landing-accent-2), transparent);
+  margin: 1rem 0;
+  opacity: 0.4;
 }
 
 /* ─── Hero ─── */
@@ -222,9 +320,9 @@
 
 /* ─── CRT video frame ─── */
 .crt-frame {
-  border: 3px solid var(--pixel-border, #1e3a5f);
+  border: 3px solid var(--landing-border-strong);
   box-shadow:
-    0 0 20px var(--pixel-primary, #f97316),
+    0 0 20px rgba(249, 115, 22, 0.35),
     inset 0 0 20px rgba(0, 0, 0, 0.5);
   position: relative;
 }
@@ -241,6 +339,15 @@
   );
   pointer-events: none;
   z-index: 1;
+}
+
+/* Sutileza extra nos frames de vídeo (sem alterar os 3 vídeos do YouTube) */
+.crt-frame--demo {
+  transition: border-color 300ms ease, box-shadow 300ms ease;
+}
+.crt-frame--demo:hover {
+  border-color: rgba(249, 115, 22, 0.6);
+  box-shadow: 0 0 30px rgba(249, 115, 22, 0.25), inset 0 0 20px rgba(0, 0, 0, 0.6);
 }
 
 /* ─── Sections ─── */
@@ -284,7 +391,7 @@
   position: absolute;
   width: 10px;
   height: 10px;
-  border-color: var(--pixel-primary, #f97316);
+  border-color: var(--landing-accent-2);
   border-style: solid;
   opacity: 0;
   transition: opacity 0.2s;
@@ -315,6 +422,23 @@
 }
 .pixel-card-hover:hover {
   border-color: rgba(249, 115, 22, 0.5) !important;
+}
+
+/* Seção sem papel de fundo (usa tokens próprios, não --pixel-*) */
+.landing-section:not(.landing-section-img) {
+  background: var(--landing-bg);
+}
+
+/* ─── Boot gate ─── */
+.boot-gate--exit {
+  opacity: 0;
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-gate--exit {
+    transition: none !important;
+  }
 }
 
 /* ─── Online dot ─── */
