@@ -10,7 +10,7 @@ describe("MCP simulados and gamification catalogs", () => {
     expect(names.length).toBe(new Set(names).size);
     expect(SIMULADOS_TOOLS.map(({ name }) => name)).toEqual([
       "simulado_packs_list", "simulado_pack_get", "simulado_generate_status", "simulado_generate_auto_status",
-      "simulado_artwork_migration_status", "simulado_pack_create", "simulado_pack_update", "simulado_generate",
+      "simulado_artwork_migration_status", "simulado_pack_create", "simulado_pack_import", "simulado_pack_update", "simulado_generate",
       "simulado_generate_auto", "simulado_pack_generate_artwork", "simulado_pack_delete", "simulado_artwork_migrate",
     ]);
     expect(GAMIFICATION_TOOLS.map(({ name }) => name)).toEqual([
