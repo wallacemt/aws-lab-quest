@@ -23,6 +23,12 @@ const packCreateSchema = z.object({
   isSkillBuilder: z.boolean().optional(), artworkUrl: z.string().optional(), difficultyScore: z.number().finite().optional(),
 }).strict();
 const narrativeSchema = z.object({ stageName: z.string(), storyText: z.string(), awsContext: z.string() }).strict();
+const packImportSchema = z.object({
+  name: z.string().min(1), certificationCode: z.string().min(1), difficultyScore: z.number().min(1).max(10),
+  isSkillBuilder: z.boolean().optional(), artworkUrl: z.string().optional(),
+  journeyNarrative: z.object({ stageName: z.string().min(1).max(120), storyText: z.string().min(1).max(2000), awsContext: z.string().min(1).max(2000) }).strict(),
+  questions: z.array(importItemSchema).min(20).max(65),
+}).strict();
 const packUpdateSchema = z.object({
   packId: id, active: z.boolean().optional(), isSkillBuilder: z.boolean().optional(), name: z.string().optional(),
   artworkUrl: z.string().nullable().optional(), difficultyScore: z.number().finite().optional(),
@@ -46,6 +52,7 @@ export const SIMULADOS_TOOLS: AdminToolDef[] = [
   { name: "simulado_generate_auto_status", title: "Status da geração automática", description: "Consulta disponibilidade para geração automática.", domain: "simulados", tier: "read", method: "GET", path: "simulado-packs/generate-auto", inputSchema: autoStatusSchema, queryParams: ["certificationCode", "packSize"], handler: async () => (await import("@/app/api/admin/simulado-packs/generate-auto/route")).GET as never },
   { name: "simulado_artwork_migration_status", title: "Status da migração de artes", description: "Conta artes pendentes de migração.", domain: "simulados", tier: "read", method: "GET", path: "simulado-packs/migrate-artwork", inputSchema: z.object({}).strict(), handler: async () => (await import("@/app/api/admin/simulado-packs/migrate-artwork/route")).GET as never },
   { name: "simulado_pack_create", title: "Criar pacote de simulado", description: "Cria pacote com questões.", domain: "simulados", tier: "write", method: "POST", path: "simulado-packs", inputSchema: packCreateSchema, buildBody: (input) => input, handler: async () => (await import("@/app/api/admin/simulado-packs/route")).POST as never },
+  { name: "simulado_pack_import", title: "Importar simulado completo", description: "Cria um pacote inteiro (dificuldade, jornada do herói e 20–65 questões com 2–5 alternativas) em uma única chamada.", domain: "simulados", tier: "write", method: "POST", path: "simulado-packs/import", inputSchema: packImportSchema, buildBody: (input) => input, handler: async () => (await import("@/app/api/admin/simulado-packs/import/route")).POST as never },
   { name: "simulado_pack_update", title: "Atualizar pacote de simulado", description: "Atualiza dados e questões do pacote.", domain: "simulados", tier: "write", method: "PATCH", path: "simulado-packs/[packId]", inputSchema: packUpdateSchema, pathParams: ["packId"], buildBody: ({ packId: _id, ...body }) => body, handler: async () => (await import("@/app/api/admin/simulado-packs/[packId]/route")).PATCH as never },
   { name: "simulado_generate", title: "Gerar simulados", description: "Gera pacotes a partir de questões disponíveis.", domain: "simulados", tier: "write", method: "POST", path: "simulado-packs/generate", inputSchema: certificationSchema, buildBody: (input) => input, handler: async () => (await import("@/app/api/admin/simulado-packs/generate/route")).POST as never },
   { name: "simulado_generate_auto", title: "Gerar simulados automaticamente", description: "Gera pacotes automaticamente para certificações.", domain: "simulados", tier: "write", method: "POST", path: "simulado-packs/generate-auto", inputSchema: autoGenerateSchema, buildBody: (input) => input, handler: async () => (await import("@/app/api/admin/simulado-packs/generate-auto/route")).POST as never },
