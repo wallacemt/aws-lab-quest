@@ -62,7 +62,6 @@
 
 html {
   font-size: calc(16px * var(--app-font-scale));
-  scroll-behavior: auto;
 }
 
 @theme inline {

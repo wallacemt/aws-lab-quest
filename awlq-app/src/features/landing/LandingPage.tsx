@@ -2,7 +2,6 @@
 
 import "./landing.css";
 import type { Session } from "@/lib/auth";
-import { BootGate } from "@/components/ui/boot-gate";
 import { LandingHeader } from "./sections/LandingHeader";
 import { HeroSection } from "./sections/HeroSection";
 import { MissionSection } from "./sections/MissionSection";
@@ -25,23 +24,13 @@ export default function LandingPage({ session }: Props) {
     : null;
 
   return (
-    <BootGate
-      endpoints={[
-        "/api/metrics/total-users",
-        "/api/metrics/total-questions",
-        "/api/metrics/total-xp",
-        "/api/metrics/total-simulados",
-      ]}
-      minDurationMs={1200}
-    >
-      <div className="landing-page">
-        <LandingHeader user={user} />
-        <HeroSection authenticated={!!user} />
-        <MissionSection />
-        <FeaturesSection />
-        <DemoVideosSection />
-        <CTASection authenticated={!!user} />
-      </div>
-    </BootGate>
+    <div className="landing-page">
+      <LandingHeader user={user} />
+      <HeroSection authenticated={!!user} />
+      <MissionSection />
+      <FeaturesSection />
+      <DemoVideosSection />
+      <CTASection authenticated={!!user} />
+    </div>
   );
 }

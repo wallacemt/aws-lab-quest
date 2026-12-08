@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Press_Start_2P, Inter } from "next/font/google";
+import { Nunito_Sans, Press_Start_2P, Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/stores/providers";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,11 @@ const pixelFont = Press_Start_2P({
   weight: "400",
 });
 
+const bodyFont = Nunito_Sans({
+  variable: "--font-body",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
@@ -111,7 +116,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning className={cn("font-sans", inter.variable)}>
-      <body className={`${pixelFont.variable} antialiased`}>
+      <body className={`${pixelFont.variable} ${bodyFont.variable} antialiased`}>
         <TooltipProvider>
           <Providers>{children}</Providers>
         </TooltipProvider>
