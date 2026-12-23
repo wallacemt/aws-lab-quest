@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discussões da comunidade
+    url: https://github.com/wallacemt/aws-lab-quest/discussions
+    about: Converse sobre ideias e tire dúvidas com a comunidade.
+  - name: Reportar uma vulnerabilidade em privado
+    url: https://github.com/wallacemt/aws-lab-quest/security/advisories/new
+    about: Use este canal para potenciais vulnerabilidades.

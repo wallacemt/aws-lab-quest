@@ -6,6 +6,7 @@ export const fallback: LandingData = {
   levels: [],
   achievements: [],
   library: [],
+  flashcards: [],
   changelog: [],
   reviews: [],
   features: [

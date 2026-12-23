@@ -1,18 +1,10 @@
-# AGENTS.md
+# Orientações para agentes
 
-This repo already documents itself fully in `CLAUDE.md` (stack, package manager, folder layout,
-dev/build/test/lint commands, architecture, design system, conventions and known pitfalls). Read
-that file first — this one exists only so non-Claude agents pick it up automatically.
+Leia [CONTRIBUTING.md](CONTRIBUTING.md) para setup com Bun, convenções, migrations e revisão, e [CLAUDE.md](CLAUDE.md) para detalhes de implementação. O [mapa de arquitetura](docs/ARCHITECTURE.md) descreve o fluxo entre os serviços.
 
-Quick orientation:
+- [awlq-app](awlq-app/AGENTS.md) é o app Next.js, com páginas, APIs e autenticação.
+- [awlq-worker](awlq-worker/AGENTS.md) processa jobs BullMQ.
+- [awlq-landing](awlq-landing/AGENTS.md) é o site público React + Vite, com lockfile independente.
+- [packages/db](packages/db/) contém o schema Prisma, as migrations e o client compartilhado.
 
-- **Package manager**: `bun` preferred (fallback `npm`, as documented in `CLAUDE.md`).
-- **Monorepo**: `awlq-app` (Next.js, sync) + `awlq-worker` (BullMQ, async) + `packages/` (shared, incl. `packages/db` Prisma schema).
-- **Architecture docs for ongoing work**: `docs/blueprints/` (e.g. `The-Blueprint-002.md` for the
-  Simulado/Revisão epic). Each epic/feature is tracked as a GitHub issue with `[EPIC]` title and
-  sub-issue phases (F0, F1, ...); phases tagged `[VINCI]` require a Vinci design dossier attached
-  before implementation — never trigger Vinci automatically, only on explicit request.
-- **Workflow**: feature branches + PR against `main`, never commit directly to `main`.
-
-For everything else (commands, architecture diagrams, design tokens, testing conventions), see
-`CLAUDE.md` in this same directory.
+Escreva documentação e conteúdo de interface em pt-BR e identificadores em inglês. Trabalhe em branch de contribuição, com PR para `main`. Consulte [SECURITY.md](SECURITY.md) para reportar vulnerabilidades em privado e o [guia de proteção de branch](docs/BRANCH-PROTECTION.md) para conferir os checks do PR.

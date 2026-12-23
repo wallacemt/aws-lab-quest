@@ -1,8 +1,109 @@
 export default {
-  "title": "AWS Quest — Play your way to AWS certification",
+  "v9ManifestoTag": "Why it exists",
+  "v9Manifesto": "Studying AWS alone means scattered PDFs, no routine and no feedback. Here every question becomes *XP*, every mock exam becomes a *level* and your progress stays in sight.",
+  "v9ManifestoCta": "Take today's quiz",
+  "v9XpChip": "+10 XP",
+  "v9NumbersTag": "By the numbers",
+  "v9NumbersTitle": "All real, straight from the app.",
+  "v9NumbersLive": "Live data from the public API",
+  "v9Step": "{n} of {total}",
+  "v9NumQuestions": "practice questions",
+  "v9NumQuestionsCta": "Open the question bank",
+  "v9NumExams": "timed mock exams",
+  "v9NumExamsCta": "Take a mock exam",
+  "v9NumPlayers": "players on the leaderboard",
+  "v9NumPlayersCta": "See the leaderboard",
+  "v9NumCerts": "AWS certifications covered",
+  "v9NumCertsCta": "See the learning paths",
+  "v9ProgressTag": "Progression",
+  "v9ProgressTitle": "Every session is a step up. Every milestone, a medal.",
+  "v9ProgressCta": "See all achievements",
+  "v9ProgressCta2": "Open your journey",
+  "v9Unlocked": "Unlocked",
+  "v9ReviewsTag": "Town board",
+  "v9ReviewsTitle": "People who study here leave a note.",
+  "v9ReviewsInvite": "Your turn: tell us how it is going.",
+  "v9ReadAll": "Read them all",
+  "v9DragHint": "Drag to move · click to read all",
+  "v9Mailbox": "Post your review",
+  "v9Featured": "Featured",
+  "v9ReadMore": "Read more",
+  "v9ReadLess": "Read less",
+  "v9FilterLabel": "Filter by rating",
+  "v9FilterAll": "All",
+  "v9WallError": "Could not load the reviews right now.",
+  "v9Retry": "Try again",
+  "v9WallEmptyFilter": "No reviews with this rating yet.",
+  "v9Pagination": "Board pages",
+  "v9Prev": "Previous page",
+  "v9Next": "Next page",
+  "v9CanvasHint": "Drag to explore",
+  "v9CanvasRole": "draggable board",
+  "v9ClosingTag": "End of day in Cloud Town",
+  "v9ClosingTitle": "Your next practice exam starts today.",
+  "v9ClosingLede": "Create your free account and turn the next exam into XP.",
+  "v9CatLabel": "Kitten napping at the café",
+  "v9CatPurr": "purrr…",
+  "v9GoalLegend": "What is your next certification?",
+  "v9StartGoal": "Start toward {n}",
+  "v9QuestLabel": "Your first quest",
+  "v9Quest1": "Create your account in 1 minute",
+  "v9Quest2": "Take the daily quiz and earn XP",
+  "v9Quest3": "Unlock your first achievement",
+  "v9AppTag": "The app in action",
+  "v9AppTitle": "Study, face the boss, level up.",
+  "v9AppSample": "Sample",
+  "v9AppStudyTag": "Study",
+  "v9AppStudyTitle": "Every right answer turns into XP.",
+  "v9AppStudyCta": "Take a mock exam",
+  "v9AppQuestion": "Which service stores objects with eleven 9s of durability?",
+  "v9AppOptA": "Amazon EBS",
+  "v9AppOptB": "Amazon S3",
+  "v9AppOptC": "Amazon EFS",
+  "v9AppOptD": "Instance store",
+  "v9AppCompeteTag": "Compete",
+  "v9AppCompeteTitle": "In the arena, every answer is a hit.",
+  "v9AppCompeteCta": "Enter the arena",
+  "v9AppBoss": "Storm boss",
+  "v9AppCombo": "3 in a row: critical hit!",
+  "v9AppEvolveTag": "Evolve",
+  "v9AppEvolveTitle": "XP raises your level and your rank.",
+  "v9AppEvolveCta": "See the leaderboard",
+  "v9AppLevelUp": "Level up!",
+  "v9Numbers": "Numbers",
+  "v9Soon": "coming soon",
+  "v9StartShort": "Start",
+  "v9Title": "Study",
+  "v9TitleAfterMark": "by",
+  "v9Stats": "practice questions",
+  "v9App": "The app",
+  "v9Progression": "Progression",
+  "v9Start": "Start for free",
+  "v9Login": "I have an account",
+  "v9TitleEnd": "playing.",
+  "v9Fallback": "Practice AWS with questions, mock exams and ranked challenges.",
+  "v9HintMouse": "Hover over the shops",
+  "v9HintTouch": "Tap the shops",
+  "v9Open": "Open",
+  "v9Close": "Close",
+  "v9Arena": "Arena",
+  "v9ArenaDesc": "Defeat bosses by answering questions correctly.",
+  "v9Ranking": "Leaderboard",
+  "v9RankingDesc": "Level up and earn your spot on the leaderboard.",
+  "v9Exams": "Mock exams",
+  "v9ExamsDesc": "Practice under time limits and review every answer.",
+  "v9Library": "Library",
+  "v9LibraryDesc": "Explore study materials from the community.",
+  "v9Mentor": "AI mentor",
+  "v9MentorDesc": "Get answers without leaving your study session.",
+  "v9Cards": "Flashcards",
+  "v9CardsDesc": "Remember what comes up on the exam.",
+  "v9News": "What’s new",
+  "v9NewsDesc": "See what changed in the latest release.",
+  "title": "Lab Quest — Play your way to AWS certification",
   "description": "Prepare for AWS certifications with practice exams, learning paths and missions in a study RPG.",
   "skip": "Skip to content",
-  "home": "AWS Quest — home",
+  "home": "Lab Quest — home",
   "nav": "Main navigation",
   "menu": "Menu",
   "language": "Language",
@@ -15,15 +116,15 @@ export default {
   "ranking": "Leaderboard",
   "depoimentos": "Reviews",
   "play": "Play now",
+  "heroTitle": "AWS Lab Quest",
+  "pressStart": "Press Start",
   "follow": "Follow Nimbo",
   "greeting": "Hi! I’m Nimbo. Let’s study AWS together, one exam at a time.",
-  "loading": "Loading adventure…",
-  "loadingLabel": "Adventure loading",
-  "loadingData": "Loading data",
-  "tip1": "Choose a certification before starting a learning path.",
-  "tip2": "Each correct answer damages the Arena boss.",
-  "tip3": "Review missed exam questions to see what to study next.",
-  "tip4": "Use flashcards to revisit what you need to remember.",
+  "loaderStatus1": "Waking up Nimbo…",
+  "loaderStatus2": "Opening the shops…",
+  "loaderStatus3": "Almost there…",
+  "loaderReady": "All set!",
+  "loaderLabel": "Loading Cloud Town",
   "chapter": "CHAPTER {n} OF 8",
   "c1": "Wake up",
   "c2": "Choose a certification",
@@ -135,6 +236,7 @@ export default {
   "wallCount": "{n} notes posted",
   "closeWall": "Close wall",
   "finalTitle": "Get ready for AWS",
+  "victoryTitle": "Mission complete? Yours is next.",
   "finalBenefit": "Take practice exams and track your progress toward certification.",
   "finalMicrocopy": "Free, no credit card required",
   "reviewRail": "Review row {n}",
@@ -148,8 +250,8 @@ export default {
   "signup": "Create account",
   "login": "Log in",
   "privacy": "Privacy",
-  "footer": "AWS Quest footer",
-  "footerNav": "AWS Quest links",
+  "footer": "Lab Quest footer",
+  "footerNav": "Lab Quest links",
   "footerSignoff": "Every step counts. See you in the next level.",
   "dreamBubble": "Pass the SAA-C03…",
   "wakeNimbo": "Wake Nimbo",
@@ -161,5 +263,66 @@ export default {
   "users": "Active players",
   "certifications": "Certifications",
   "changelog": "Changelog",
-  "releaseNotesOnGithub": "View release notes on GitHub ↗"
+  "releaseNotesOnGithub": "View release notes on GitHub ↗",
+  "faqTitle": "Adventure FAQ",
+  "faqFreeQ": "Is it free?",
+  "faqFreeA": "The README does not list pricing or plans. Check the sign-up screen for current terms.",
+  "faqQuestionsQ": "Where do the questions come from?",
+  "faqQuestionsA": "The question bank is built from Exam Guides and PDFs, with ongoing review and updates.",
+  "faqCertsQ": "Which certifications are available?",
+  "faqCertsA": "There is no fixed list in the docs; check the certifications currently shown in the app.",
+  "faqMobileQ": "Does it work on mobile?",
+  "faqMobileA": "Yes. You can access the site and study activities in a mobile browser.",
+  "faqTimeQ": "How long should I study each day?",
+  "faqTimeA": "There is no required daily duration; choose a pace that fits your routine.",
+  "questLog": "Quest log",
+  "missionNumber": "Mission {n}/3",
+  "missionStudy": "Explore study resources",
+  "missionReview": "Review what you got wrong",
+  "missionMentor": "Ask the mentor for help",
+  "questProgress": "Quest progress"
+  ,"v9LabsTag": "Lab Workshop"
+  ,"v9LabsTitle": "Your AWS lab becomes a quest."
+  ,"v9LabsLede": "Paste a lab, pick a theme and the AI splits its steps into tasks worth XP."
+  ,"v9LabsInput": "Pasted lab"
+  ,"v9LabsLine1": "Create an S3 bucket with versioning enabled."
+  ,"v9LabsLine2": "Configure a Lambda function triggered by uploads."
+  ,"v9LabsLine3": "Log the events to CloudWatch Logs."
+  ,"v9LabsTheme": "Theme: games"
+  ,"v9LabsQuest": "Generated quest"
+  ,"v9LabsQuestTitle": "The Vault of Versions"
+  ,"v9LabsTask1": "Forge the S3 vault and enable versioning"
+  ,"v9LabsTask2": "Wake the Lambda guardian on every upload"
+  ,"v9LabsTask3": "Write the chronicle in CloudWatch"
+  ,"v9LabsCta": "Create my quest"
+  ,"v9TowerTag": "Tower of Knowledge"
+  ,"v9TowerTitle": "Study, review and ask in one place."
+  ,"v9TowerFlashcards": "Flashcards"
+  ,"v9TowerLibraryCta": "Open the library"
+  ,"v9TowerFlashCta": "Review with spaced repetition"
+  ,"v9TowerMentorCta": "Talk to the mentor"
+  ,"v9TowerViews": "{n} views"
+  ,"v9TowerFlashDone": "Sample deck reviewed! In the app, each card comes back at the right time."
+  ,"v9TowerFlashAgain": "Review again"
+  ,"v9TowerFlip": "Tap to flip"
+  ,"v9TowerNext": "Next card"
+  ,"v9MentorHello": "Hi! I'm the mentor. Ask about AWS or ask for a study suggestion."
+  ,"v9MentorAsk1": "What's the difference between S3 Standard and Glacier?"
+  ,"v9MentorAnswer1": "S3 Standard is for frequently accessed data with immediate reads. Glacier classes cost far less for archiving, but retrieval can take minutes to hours depending on the class."
+  ,"v9MentorAsk2": "What should I study now?"
+  ,"v9MentorAnswer2": "Based on your history, I'd look at the questions you miss most. In the app I show those topics and suggest a focused Knowledge Check."
+  ,"v9MentorAsk3": "Security Group or NACL?"
+  ,"v9MentorAnswer3": "A Security Group works at the instance and is stateful: replies are allowed back automatically. A NACL works at the subnet, is stateless and supports deny rules."
+  ,"v9FootProduct": "Study"
+  ,"v9FootProject": "Project"
+  ,"v9FootAccount": "Account"
+  ,"v9FootSimulados": "Mock exams"
+  ,"v9FootReview": "Review the app"
+  ,"v9FootRegister": "Create a free account"
+  ,"v9FootStar": "Shooting star: make a wish"
+  ,"v9FootWish": "+10 XP · wish noted!"
+  ,"v9FootNimbo": "Nimbo sleeping on a cloud"
+  ,"v9FootHello": "Good night! See you tomorrow?"
+  ,"v9FootNight": "Good night, Cloud Town. The town sleeps, but your progress is saved."
+  ,"v9FootPlayers": "{n} players already live here"
 };

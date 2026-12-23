@@ -1,0 +1,37 @@
+name: Relato de bug
+description: Descreva um comportamento inesperado que você conseguiu reproduzir.
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: A meta de primeira resposta é de até 1 semana, sem garantia de prazo. Para vulnerabilidades, use o [canal privado](https://github.com/wallacemt/aws-lab-quest/security/advisories/new).
+  - type: textarea
+    id: reproducao
+    attributes:
+      label: Como reproduzir
+      description: Liste os passos e indique a rota ou o serviço afetado.
+    validations:
+      required: true
+  - type: textarea
+    id: comportamento
+    attributes:
+      label: Resultado observado e esperado
+      description: O que aconteceu? O que deveria acontecer?
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Versão e ambiente
+      description: Informe a versão ou o commit, navegador ou runtime.
+    validations:
+      required: true
+  - type: textarea
+    id: evidencias
+    attributes:
+      label: Evidências
+      description: Inclua logs ou capturas sem credenciais ou dados pessoais.
+    validations:
+      required: false

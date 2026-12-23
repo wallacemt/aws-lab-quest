@@ -1,6 +1,11 @@
 {
   "name": "aws-lab-quest-monorepo",
   "private": true,
+  "packageManager": "bun@1.4.0",
+  "scripts": {
+    "format:check": "bunx --package prettier@3.8.4 prettier --check --ignore-unknown",
+    "format": "bunx --package prettier@3.8.4 prettier --write --ignore-unknown"
+  },
   "workspaces": [
     "awlq-app",
     "awlq-worker",

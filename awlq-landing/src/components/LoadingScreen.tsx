@@ -1,45 +1,53 @@
 import { useEffect, useState } from "react";
-import { Art, Sprite } from "./art";
-import { useArt, useArtReady } from "../art";
-import { Scene } from "./Scene";
-import { NimboSprite } from "../story/NimboSprite";
-import { reducedMotion } from "../smooth-scroll";
-import type { LandingProgress } from "../services/landing-api";
+import { Nimbo } from "../acts/shared/Sprite";
 import { useI18n } from "../i18n";
+import { SLEEPY_AFTER, STATUS_EVERY } from "../loading/timing";
+import type { LandingProgress } from "../services/landing-api";
+import { reducedMotion } from "../smooth-scroll";
 
-const tips = ["tip1", "tip2", "tip3", "tip4"] as const;
+const statuses = ["loaderStatus1", "loaderStatus2", "loaderStatus3"] as const;
 
-export function LoadingScreen({ ready, progress }: { ready: boolean; progress: LandingProgress }) {
+/** Tela do loading: só o Nimbo, o nome da cidade, uma linha de progresso e uma frase. */
+export function LoadingScreen({ settled, progress, mountedAt }: {
+  settled: boolean;
+  progress: LandingProgress;
+  mountedAt: number;
+}) {
   const { t } = useI18n();
-  const [tip, setTip] = useState(0);
-  const still = reducedMotion();
-  const art = useArt();
-  const artReady = useArtReady();
-  const flying = art("flying");
-  const sky = art("loadingWide").available || art("loadingTall").available;
+  const [step, setStep] = useState(0);
+  const [sleepy, setSleepy] = useState(false);
 
   useEffect(() => {
-    if (ready || still) return;
-    const timer = window.setInterval(() => setTip((value) => (value + 1) % tips.length), 2400);
+    if (settled || reducedMotion()) return;
+    const timer = setInterval(() => setStep((value) => Math.min(value + 1, statuses.length - 1)), STATUS_EVERY);
     return () => clearInterval(timer);
-  }, [ready, still]);
+  }, [settled]);
+
+  useEffect(() => {
+    if (settled) return;
+    const timer = setTimeout(() => setSleepy(true), Math.max(0, mountedAt + SLEEPY_AFTER - performance.now()));
+    return () => clearTimeout(timer);
+  }, [settled, mountedAt]);
+
+  const status = settled ? t("loaderReady") : t(statuses[step]);
+  const napping = sleepy && !settled;
+  const fill = settled ? 1 : progress;
 
   return (
-    <div className="loading-screen" aria-label={t("loadingLabel")}>
-      {sky ? <Scene wide="loadingWide" tall="loadingTall" ultra="loadingUltra" className="loading-v4" />
-        : artReady && <Art className="loading-bg" name="loading/bg" />}
-      <div className="loading-content">
-        {flying.name ? <Sprite name={flying.name} className="loading-fly" eager />
-          : <NimboSprite pose={ready || still ? "idle-blink" : "walk"} still={still} eager />}
-        <div className="loading-panel pixel-frame">
-          <p role="status" className="pixel-label">{t("loading")}</p>
-          <progress className="sr-only" max={1} value={progress ?? undefined} aria-label={t("loadingData")} />
-          <div className="loading-bar" aria-hidden="true">
-            <div className={`loading-fill${progress === null ? " is-indeterminate" : ""}`}
-              style={progress === null ? undefined : { transform: `scaleX(${progress})` }} />
-          </div>
-          <div className="loading-tip"><Sprite name="loading/tips" width={32} columns={4} frame={tip} eager /><p>{t(tips[tip])}</p></div>
+    <div className="loader-screen">
+      <div className="loader-stage">
+        <div className="loader-nimbo" data-state={settled ? "ready" : napping ? "sleep" : "idle"}>
+          <Nimbo pose={settled ? "cheer" : napping ? "sleep" : "idle"} blink size={112} />
+          {napping && <span className="loader-z" aria-hidden="true"><i>z</i><i>z</i></span>}
         </div>
+        <span className="loader-shadow" aria-hidden="true" />
+        <p className="loader-tag">Cloud Town</p>
+        <div className="loader-line" role="progressbar" aria-label={t("loaderLabel")} aria-valuemin={0} aria-valuemax={100}
+          aria-valuenow={fill === null ? undefined : Math.round(fill * 100)}>
+          <span className={fill === null ? "is-indeterminate" : undefined}
+            style={fill === null ? undefined : { transform: `scaleX(${fill})` }} />
+        </div>
+        <p className="loader-status" role="status" aria-live="polite"><span key={status}>{status}</span></p>
       </div>
     </div>
   );

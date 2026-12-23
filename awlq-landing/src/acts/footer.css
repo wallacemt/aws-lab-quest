@@ -1,0 +1,108 @@
+/* ---------- Rodapé noturno (lote V11) ---------- */
+.v9 { --foot-sky: #231448; --foot-floor: #21175a; }
+@media (max-width: 760px) { .v9 { --foot-sky: #1e0e45; --foot-floor: #160f51; } }
+
+.v9 .night-footer { position: relative; overflow: clip; background: var(--foot-floor); color: rgb(255 246 230 / .82); }
+/* emenda com a base do café (Ato 7): feita em CSS, sem degrau de cor */
+.v9 .foot-fade { height: clamp(48px, 6vw, 96px); background: linear-gradient(var(--scene-cafe-bottom), var(--foot-sky)); }
+.v9 .foot-art { position: relative; aspect-ratio: 2752 / 902; }
+.v9 .foot-art picture img { display: block; width: 100%; height: 100%; }
+@media (max-width: 760px) { .v9 .foot-art { aspect-ratio: 1536 / 1476; } }
+
+/* a cidade vai dormir: cada janela detectada ganha uma "persiana" que fecha com a rolagem */
+.v9 .foot-windows { position: absolute; inset: 0; pointer-events: none; }
+.v9 .foot-window { position: absolute; border-radius: 1px; background: #3b2470; opacity: 0; transition: opacity .5s var(--ease); }
+.v9 .foot-window[data-off="true"] { opacity: .92; }
+.v9 .foot-window-m { display: none; }
+@media (max-width: 760px) {
+  .v9 .foot-window-d { display: none; }
+  .v9 .foot-window-m { display: block; }
+}
+
+/* estrela cadente: cruza o céu a cada ~10 s; clicável */
+.v9 .foot-star {
+  position: absolute; left: 30%; top: 4%; width: 9%; padding: 0; border: 0; background: none; cursor: pointer;
+  opacity: 0; animation: foot-star 10s linear 2s infinite;
+}
+.v9 .foot-star img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.v9 .foot-star:focus-visible { opacity: 1; animation-play-state: paused; outline: 3px solid var(--signal); }
+@keyframes foot-star {
+  0% { opacity: 0; translate: 0 0; } 2% { opacity: 1; }
+  12% { opacity: 1; translate: 260% 60%; } 14%, 100% { opacity: 0; translate: 300% 70%; }
+}
+.v9 .foot-wish {
+  position: absolute; left: 55%; top: 10%; padding: 6px 10px; border-radius: 8px; background: #ffd36b; color: var(--ink);
+  font-size: 11px; pointer-events: none; animation: foot-wish 1.4s cubic-bezier(.3, 1.5, .5, 1) forwards;
+}
+@keyframes foot-wish { from { opacity: 0; translate: 0 10px; scale: .6; } 20% { opacity: 1; scale: 1; translate: 0 0; } 80% { opacity: 1; } to { opacity: 0; translate: 0 -24px; } }
+
+/* Nimbo dormindo: ronca até o ponteiro chegar */
+.v9 .foot-nimbo {
+  position: absolute; left: 80%; top: 54%; width: 8%; padding: 0; border: 0; background: none; cursor: pointer; translate: -50% -50%;
+  animation: foot-float 5s ease-in-out infinite;
+}
+.v9 .foot-nimbo img { display: block; width: 100%; height: auto; image-rendering: pixelated; transition: scale .3s cubic-bezier(.3, 1.6, .5, 1); }
+.v9 .foot-nimbo:focus-visible { outline: 3px solid var(--signal); outline-offset: 4px; border-radius: 12px; }
+@keyframes foot-float { 50% { translate: -50% -58%; } }
+.v9 .foot-zzz { position: absolute; left: 62%; top: 0; font-size: 12px; color: #e8ddff; pointer-events: none; }
+.v9 .foot-zzz i { position: absolute; font-style: normal; opacity: 0; animation: foot-z 3s ease-out infinite; }
+.v9 .foot-zzz i:nth-child(2) { animation-delay: 1s; font-size: 15px; }
+.v9 .foot-zzz i:nth-child(3) { animation-delay: 2s; font-size: 18px; }
+@keyframes foot-z { from { opacity: 0; translate: 0 0; } 25% { opacity: 1; } to { opacity: 0; translate: 22px -46px; } }
+.v9 .foot-hello {
+  position: absolute; left: 50%; bottom: 100%; translate: -50% 6px; padding: 6px 10px; border-radius: 10px; white-space: nowrap;
+  background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 800; opacity: 0; transition: opacity .2s, translate .25s var(--ease);
+}
+.v9 .foot-nimbo[data-awake="true"] img { scale: 1.12; }
+.v9 .foot-nimbo[data-awake="true"] .foot-zzz { display: none; }
+.v9 .foot-nimbo[data-awake="true"] .foot-hello { opacity: 1; translate: -50% -4px; }
+
+/* placa do morro: as três tábuas são links */
+.v9 .foot-boards a {
+  position: absolute; left: 10.3%; width: 6%; translate: -50% -50%; padding: 4px 0 4px .8%; text-align: center;
+  color: #4a2a14; font-size: clamp(6px, .55vw, 10px); text-decoration: none; text-shadow: 0 1px 0 rgb(255 230 190 / .6);
+  transition: color var(--d-1), scale .25s cubic-bezier(.3, 1.6, .5, 1);
+}
+.v9 .foot-boards a:hover { color: #b34a00; scale: 1.08; }
+.v9 .foot-boards a:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .v9 .foot-boards { display: none; }
+  .v9 .foot-nimbo { left: 78%; top: 60%; width: 20%; }
+  .v9 .foot-star { width: 20%; left: 10%; top: 8%; }
+}
+
+/* colunas sobre o mar de nuvens calmo da arte */
+.v9 .foot-body {
+  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 28px 40px;
+  width: var(--wrap, min(1200px, 100% - 2 * var(--gutter))); margin: calc(-.26 * 100vw * 902 / 2752) auto 0;
+  padding: 0 0 32px;
+}
+@media (max-width: 760px) { .v9 .foot-body { margin-top: calc(-1 * 100vw * 1476 / 1536 * .22); padding-inline: var(--gutter); } }
+.v9 .foot-brand { display: grid; gap: 10px; align-content: start; }
+.v9 .v9-footer-logo img { display: block; width: 168px; height: auto; }
+.v9 .foot-night { margin: 0; max-width: 34ch; font-size: 15px; line-height: 1.5; }
+.v9 .foot-awake { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 800; color: #ffd36b; }
+.v9 .foot-awake i { width: 10px; height: 10px; border-radius: 2px; background: #ffc15a; box-shadow: 0 0 10px #ffb02e; animation: foot-lamp 2.4s ease-in-out infinite; }
+@keyframes foot-lamp { 50% { opacity: .55; } }
+.v9 .foot-col h2 { margin: 0 0 12px; font-size: 11px; letter-spacing: .12em; color: #c9b8ff; text-transform: uppercase; }
+.v9 .foot-col ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.v9 .foot-col a {
+  display: inline-flex; align-items: center; min-height: 36px; color: var(--paper); font-weight: 700; text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 6px) / 0 2px no-repeat; transition: background-size .3s var(--ease), color .2s;
+}
+.v9 .foot-col a:hover { color: #ffd36b; background-size: 100% 2px; }
+.v9 .foot-col a:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; border-radius: 4px; }
+.v9 .foot-legal { grid-column: 1 / -1; margin: 8px 0 0; padding-top: 18px; border-top: 1px solid rgb(255 246 230 / .12); font-size: 13px; color: rgb(255 246 230 / .6); }
+@media (max-width: 900px) { .v9 .foot-body { grid-template-columns: repeat(3, minmax(0, 1fr)); } .v9 .foot-brand { grid-column: 1 / -1; } }
+@media (max-width: 520px) { .v9 .foot-body { grid-template-columns: 1fr 1fr; } }
+
+/* vagalumes sobre a faixa dos links */
+.v9 .foot-flies { position: absolute; inset: 55% 0 0; pointer-events: none; }
+.v9 .foot-flies img { position: absolute; width: 20px; height: 20px; image-rendering: pixelated; animation: foot-fly 9s ease-in-out var(--d) infinite alternate, foot-glow 1.6s ease-in-out var(--d) infinite; }
+@keyframes foot-fly { 0% { translate: 0 0; } 33% { translate: 40px -24px; } 66% { translate: -20px -50px; } 100% { translate: 30px 10px; } }
+@keyframes foot-glow { 50% { opacity: .35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v9 .foot-star, .v9 .foot-nimbo, .v9 .foot-zzz i, .v9 .foot-flies img, .v9 .foot-awake i { animation: none; }
+  .v9 .foot-star { opacity: 1; }
+}

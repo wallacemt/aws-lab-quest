@@ -1,14 +1,11 @@
-/*
-  Warnings:
-
-  - You are about to drop the column `embedding` on the `StudyQuestion` table. All the data in the column will be lost.
-
-*/
--- DropIndex
-DROP INDEX "StudyQuestion_embedding_idx";
-
--- DropIndex
-DROP INDEX "StudyQuestion_statement_trgm_idx";
-
--- AlterTable
-ALTER TABLE "StudyQuestion" DROP COLUMN "embedding";
+-- Intencionalmente sem alterações no banco.
+--
+-- Esta migration foi gerada pelo Prisma como "drift": o schema não declarava a
+-- coluna `StudyQuestion.embedding` (pgvector) nem os índices hnsw/trgm criados
+-- por migrations SQL manuais, então ele gerou DROP INDEX / DROP COLUMN.
+-- Isso apagaria os embeddings (usados pelo worker e pela detecção de
+-- duplicatas) e falhava em bancos sem o índice (P3009).
+--
+-- A coluna agora é declarada no schema.prisma como Unsupported("vector(384)")
+-- e os índices continuam gerenciados pelas migrations SQL anteriores.
+SELECT 1;

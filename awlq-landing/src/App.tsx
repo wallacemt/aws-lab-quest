@@ -1,15 +1,24 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LoadingScreen } from "./components/LoadingScreen";
+import { LOADER_PHASES, LoadingWave, type LoaderPhase } from "./components/LoadingWave";
+import { useLoadingGate } from "./loading/useLoadingGate";
 import { BackToTop } from "./components/BackToTop";
 import { Nav } from "./components/Nav";
 import { useLandingData } from "./hooks/useLandingData";
 import { initSmoothScroll, ScrollTrigger } from "./smooth-scroll";
-import { Hero } from "./sections/Hero";
-import { enterLanding } from "./intro";
+import { Act1Street } from "./acts/Act1Street";
+import { Act2Manifesto } from "./acts/Act2Manifesto";
+import { Act3Numbers } from "./acts/Act3Numbers";
+import { Act4App } from "./acts/Act4App";
+import { Act5Progress } from "./acts/Act5Progress";
+import { ActLabs } from "./acts/ActLabs";
+import { ActTower } from "./acts/ActTower";
+import { NightFooter } from "./acts/NightFooter";
+import { Act6Reviews } from "./acts/Act6Reviews";
+import { Act7Closing } from "./acts/Act7Closing";
+import { TimeBridge } from "./acts/shared/TimeBridge";
 import { useI18n } from "./i18n";
 
-const Journey = lazy(() => import("./story/Journey").then(({ Journey }) => ({ default: Journey })));
-const Companion = lazy(() => import("./story/Companion").then(({ Companion }) => ({ default: Companion })));
 
 interface QuestCursor {
   setLoading(value: boolean): void;
@@ -23,12 +32,16 @@ declare global {
 }
 
 export function App() {
-  const { data, loading, progress, hasData } = useLandingData();
+  const { data, loading, progress } = useLandingData();
   const { t } = useI18n();
-  const [entered, setEntered] = useState(false);
+  const { ready, mountedAt } = useLoadingGate(!loading);
+  const [phase, setPhase] = useState<LoaderPhase>("loading");
+  // As fases só avançam: StrictMode ou callbacks repetidos não fazem o loader voltar.
+  const advance = useCallback((next: LoaderPhase) => setPhase((current) =>
+    LOADER_PHASES.indexOf(next) > LOADER_PHASES.indexOf(current) ? next : current), []);
+  const reached = (target: LoaderPhase) => LOADER_PHASES.indexOf(phase) >= LOADER_PHASES.indexOf(target);
+  const revealed = reached("revealed"), entered = reached("uncovering"), done = reached("done");
   const cursor = useRef<QuestCursor | undefined>(undefined);
-  const landing = useRef<HTMLDivElement>(null);
-  const loadingScreen = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const questCursor = window.AwsQuestCursor?.init({ baseUrl: "/cursor/assets/" });
@@ -39,12 +52,7 @@ export function App() {
   useEffect(() => { cursor.current?.setLoading(!entered); }, [entered]);
 
   useEffect(() => {
-    const loader = loadingScreen.current?.querySelector<HTMLElement>(".loading-screen");
-    if (landing.current && loader) return enterLanding(landing.current, loader, () => setEntered(true));
-  }, []);
-
-  useEffect(() => {
-    if (!entered) return;
+    if (!done) return;
     const stop = initSmoothScroll();
     let frame = 0;
     const initialHash = window.location.hash.slice(1);
@@ -61,20 +69,41 @@ export function App() {
     observer.observe(document.body);
     refresh();
     return () => { stop(); cancelAnimationFrame(frame); observer.disconnect(); };
-  }, [entered]);
+  }, [done]);
 
   return (
-    <div className="page" aria-busy={!entered}>
-      <div ref={landing} className={`landing${entered ? " is-entered" : ""}`} inert={!entered}>
+    <div className="page" aria-busy={!done}>
+      <div className={`landing v9${revealed ? " is-revealed" : ""}${entered ? " is-entered" : ""}`} inert={!entered}>
         <a className="skip-link pixel-button" href="#conteudo" data-cursor="pointer">{t("skip")}</a>
-        <Nav levels={data.levels} entered={entered} />
+        <Nav entered={entered} />
         <main id="conteudo" tabIndex={-1}>
-          <Hero entered={entered} />
-          {entered && <Suspense><Journey data={data} hasData={hasData} /></Suspense>}
+          <Act1Street entered={entered} stats={data.stats} version={data.version} />
+          <TimeBridge from="var(--street-exit)" to="var(--scene-desk-wall)" />
+          <Act2Manifesto />
+          {data.stats ? <>
+            <TimeBridge from="var(--scene-desk-wall)" to="var(--scene-day-top)" blend="dawn-day" />
+            <Act3Numbers stats={data.stats} certifications={data.certifications} />
+            <TimeBridge from="var(--scene-day-bottom)" to="var(--scene-library-top)" />
+          </> : <TimeBridge from="var(--scene-desk-wall)" to="var(--scene-library-top)" />}
+          <Act4App levels={data.levels} />
+          <TimeBridge from="var(--scene-podium-bottom)" to="var(--scene-labs-top)" />
+          <ActLabs />
+          <TimeBridge from="var(--scene-labs-bottom)" to="var(--scene-tower-top)" blend="day-golden" />
+          <ActTower library={data.library} flashcards={data.flashcards} />
+          <TimeBridge from="var(--scene-tower-bottom)" to="var(--scene-trophy-top)" />
+          <Act5Progress levels={data.levels} achievements={data.achievements} />
+          <TimeBridge from="var(--scene-trophy-bottom)" to="var(--scene-board-top)" />
+          <Act6Reviews reviews={data.reviews} summary={data.reviewsSummary} />
+          <TimeBridge from="var(--scene-board-bottom)" to="var(--scene-cafe-top)" blend="golden-dusk" />
+          <Act7Closing stats={data.stats} certifications={data.certifications} />
+          <NightFooter version={data.version} stats={data.stats} />
         </main>
-        {entered && <Suspense><Companion /><BackToTop /></Suspense>}
+        {entered && <BackToTop />}
       </div>
-      {!entered && <div ref={loadingScreen}><LoadingScreen ready={!loading} progress={progress} /></div>}
+      {!done && <div className="loader v9">
+        {!reached("covered") && <LoadingScreen settled={!loading} progress={progress} mountedAt={mountedAt} />}
+        <LoadingWave play={ready} onPhase={advance} />
+      </div>}
     </div>
   );
 }

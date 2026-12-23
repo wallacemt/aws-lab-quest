@@ -266,6 +266,11 @@ export const Header = () => {
                         Meu Perfil
                       </Link>
                     </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/avaliar" className="block w-full px-3 py-2 font-mono text-[0.6rem] uppercase hover:bg-muted">
+                        Avaliar o app
+                      </Link>
+                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={signOut}>
                       <div className="block w-full px-3 py-2 text-left font-mono text-[0.6rem] uppercase text-red-500 hover:bg-muted">
                         Sair

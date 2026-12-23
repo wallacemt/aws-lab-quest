@@ -27,6 +27,7 @@ const ADMIN_MENU = [
   { href: "/admin/temas", label: "Temas da Comunidade" },
   { href: "/admin/noticias", label: "Noticias" },
   { href: "/admin/changelog", label: "Changelog" },
+  { href: "/admin/reviews", label: "Avaliações" },
   { href: "/admin/home-config", label: "Home Config" },
   { href: "/admin/integracoes", label: "Integrações" },
   { href: "/admin/logs", label: "Logs" },

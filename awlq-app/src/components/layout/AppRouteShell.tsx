@@ -24,7 +24,7 @@ type AppRouteShellProps = {
   children: ReactNode;
 };
 
-const AUTH_REQUIRED_PREFIXES = ["/profile", "/minha-conta", "/history", "/achievements", "/simulado"];
+const AUTH_REQUIRED_PREFIXES = ["/profile", "/minha-conta", "/history", "/achievements", "/simulado", "/avaliar"];
 
 export function AppRouteShell({ children }: AppRouteShellProps) {
   const pathname = usePathname();

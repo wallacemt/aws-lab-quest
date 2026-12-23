@@ -14,6 +14,15 @@
         "value": "bounce-slow",
         "createdAt": "2026-10-21T20:07:47.039Z",
         "reason": "Intentional gentle vertical bob on retro loading, error, and empty-state art; ease-in-out motion fits this gamified interface."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "awlq-landing/src/styles.css"
+        ],
+        "createdAt": "2026-12-16T22:30:37.032Z",
+        "reason": "Agent: flagged declarations are full perimeter console/button borders and the intentional speech-bubble tail, not a one-sided card accent"
       }
     ]
   }

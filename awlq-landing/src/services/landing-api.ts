@@ -50,6 +50,13 @@ export interface LandingLibraryItem {
   accessCount: number;
 }
 
+export interface LandingFlashcard {
+  id: string;
+  front: string;
+  back: string;
+  service: string;
+}
+
 export interface LandingRelease {
   version: string;
   releasedAt: string;
@@ -80,6 +87,7 @@ export interface LandingData {
   levels: LandingLevel[];
   achievements: LandingAchievement[];
   library: LandingLibraryItem[];
+  flashcards: LandingFlashcard[];
   changelog: LandingRelease[];
   // TODO(api): expor todas as avaliações aprovadas. A API limita a 12 e prioriza as destacadas.
   reviews: LandingReview[];
@@ -214,23 +222,58 @@ export function normalizeLandingData(payload: unknown): LandingData {
       return id && title ? [{ id, title, type: string(item.type), description: string(item.description), category: string(item.category),
         authorName: string(item.authorName), accessCount: accessCount ?? 0 }] : [];
     }),
+    flashcards: list(data.flashcards).flatMap((item) => {
+      const id = string(item.id), front = string(item.front), back = string(item.back);
+      return id && front && back ? [{ id, front, back, service: string(item.service) }] : [];
+    }),
     changelog: list(data.changelog).flatMap((item) => {
       const version = string(item.version);
       return version ? [{ version, releasedAt: date(item.releasedAt) ? string(item.releasedAt) : "",
         entries: list(item.entries).flatMap(({ text, category }) => string(text) ? [{ text: string(text), category: string(category) }] : []) }] : [];
     }),
-    reviews: list(data.reviews).flatMap((item) => {
-      const rating = natural(item.rating);
-      const id = string(item.id), name = string(item.name), text = string(item.text);
-      const locale = string(item.locale);
-      const avatarUrl = string(item.avatarUrl);
-      return rating && rating <= 5 && id && name && text ? [{ id, name, text, rating, featured: item.featured === true,
-        avatarUrl: /^(https?:\/\/[^/]|\/(?![/\\]))/i.test(avatarUrl) ? avatarUrl : null,
-        createdAt: date(item.createdAt) ? string(item.createdAt) : "", locale: /^[a-z]{2,3}(?:-[a-z\d]{2,8})*$/i.test(locale) ? locale : "pt-BR" }] : [];
-    }),
+    reviews: normalizeReviews(data.reviews),
     reviewsSummary: reviewCount === undefined ? undefined : {
       count: reviewCount,
       average: typeof average === "number" && average >= 1 && average <= 5 ? average : null,
     },
+  };
+}
+
+function normalizeReviews(value: unknown): LandingReview[] {
+  return list(value).flatMap((item) => {
+    const rating = natural(item.rating);
+    const id = string(item.id), name = string(item.name), text = string(item.text);
+    const locale = string(item.locale);
+    const avatarUrl = string(item.avatarUrl);
+    return rating && rating <= 5 && id && name && text ? [{ id, name, text, rating, featured: item.featured === true,
+      avatarUrl: /^(https?:\/\/[^/]|\/(?![/\\]))/i.test(avatarUrl) ? avatarUrl : null,
+      createdAt: date(item.createdAt) ? string(item.createdAt) : "", locale: /^[a-z]{2,3}(?:-[a-z\d]{2,8})*$/i.test(locale) ? locale : "pt-BR" }] : [];
+  });
+}
+
+export interface ReviewsPage {
+  reviews: LandingReview[];
+  page: number;
+  pages: number;
+  total: number;
+  distribution: { rating: number; count: number }[];
+}
+
+/** Página do mural completo (`/api/public/reviews`), com filtro opcional por nota. */
+export async function loadReviewsPage(page: number, rating: number | null, signal?: AbortSignal): Promise<ReviewsPage> {
+  const query = new URLSearchParams({ page: String(page) });
+  if (rating) query.set("rating", String(rating));
+  const response = await fetch(`${apiUrl}/api/public/reviews?${query}`, { signal });
+  if (!response.ok) throw new Error(`Reviews API returned ${response.status}`);
+  const data = object(await response.json());
+  return {
+    reviews: normalizeReviews(data.reviews),
+    page: natural(data.page) || page,
+    pages: natural(data.pages) || 1,
+    total: natural(data.total) ?? 0,
+    distribution: list(data.distribution).flatMap((item) => {
+      const stars = natural(item.rating), count = natural(item.count);
+      return stars && stars <= 5 && count !== undefined ? [{ rating: stars, count }] : [];
+    }),
   };
 }

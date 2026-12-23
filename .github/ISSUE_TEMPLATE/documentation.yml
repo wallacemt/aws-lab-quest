@@ -1,0 +1,21 @@
+name: Documentação
+description: Reporte um erro, uma lacuna ou um link quebrado na documentação.
+title: "[Docs] "
+body:
+  - type: markdown
+    attributes:
+      value: A meta de primeira resposta é de até 1 semana, sem garantia de prazo. Para vulnerabilidades, use o [canal privado](https://github.com/wallacemt/aws-lab-quest/security/advisories/new).
+  - type: input
+    id: pagina
+    attributes:
+      label: Página ou arquivo
+      description: Informe o caminho ou link e a seção afetada.
+    validations:
+      required: true
+  - type: textarea
+    id: mudanca
+    attributes:
+      label: Problema e sugestão
+      description: O que precisa ser corrigido ou acrescentado?
+    validations:
+      required: true

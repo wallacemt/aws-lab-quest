@@ -17,6 +17,7 @@ export function fixture(port = 4176): LandingData {
     levels: levels.map((name, index) => ({ number: index + 1, name, min: thresholds[index], max: thresholds[index + 1] ?? null, tone: tones[index], description: "", imageUrl: null })),
     achievements: [{ code: "first_lab", name: "Primeiro Passo", description: "Concluir seu primeiro lab.", rarity: "common", imageUrl: null }],
     library: [],
+    flashcards: [],
     changelog: [{ version: "2.3.4", releasedAt: "2026-12-14T16:00:00Z", entries: [{ category: "feature", text: "Trilhas de exemplo." }] }],
     reviews: [
       { id: "demo-a", name: "exemplo_nuvem", locale: "pt-BR", rating: 5, text: "Avaliação de teste: as trilhas ajudam a organizar o estudo.", featured: true, createdAt: "2026-12-13T14:00:00Z", avatarUrl: null },

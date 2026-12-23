@@ -19,7 +19,6 @@
         "@prisma/adapter-pg": "^7.5.0",
         "@prisma/client": "^7.8.0",
         "@supabase/supabase-js": "^2.99.1",
-        "@types/pdf-parse": "^1.1.5",
         "better-auth": "^1.7.15",
         "canvas-confetti": "^1.9.4",
         "class-variance-authority": "^0.7.1",
@@ -31,7 +30,6 @@
         "next": "^16.4.2",
         "next-themes": "^0.4.6",
         "pdf-parse": "1.1.1",
-        "pdf2json": "^4.0.2",
         "pg": "^8.20.0",
         "radix-ui": "^1.4.3",
         "react": "19.2.3",
@@ -55,6 +53,7 @@
         "@types/bun": "latest",
         "@types/canvas-confetti": "^1.9.0",
         "@types/node": "^20",
+        "@types/pdf-parse": "^1.1.5",
         "@types/pg": "^8.18.0",
         "@types/react": "^19",
         "@types/react-dom": "^19",
@@ -1834,8 +1833,6 @@
     "pathe": ["pathe@2.0.3", "", {}, "sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w=="],
 
     "pdf-parse": ["pdf-parse@1.1.1", "", { "dependencies": { "debug": "^3.1.0", "node-ensure": "^0.0.0" } }, "sha512-v6ZJ/efsBpGrGGknjtq9J/oC8tZWq0KWL5vQrk2GlzLEQPUDB1ex+13Rmidl1neNN358Jn9EHZw5y07FFtaC7A=="],
-
-    "pdf2json": ["pdf2json@4.1.1", "", { "bin": { "pdf2json": "bin/pdf2json.js" } }, "sha512-i5lJ+qhl2R4dO2+Jnd/yMlxML93Fgv3WUJ+UJl1L5//44R/4exMx2b0furEjHynUR5XCx8G0QyOqbngtyTa2Dw=="],
 
     "perfect-debounce": ["perfect-debounce@2.1.0", "", {}, "sha512-LjgdTytVFXeUgtHZr9WYViYSM/g8MkcTPYDlPa3cDqMirHjKiSZPYd6DoL7pK8AJQr+uWkQvCjHNdiMqsrJs+g=="],
 

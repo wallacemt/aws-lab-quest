@@ -15,6 +15,7 @@ export const CACHE_TTL = {
 } as const;
 
 export const CACHE_KEYS = {
+  publicLanding:     (): string => "global:public-landing:v2",
   certifications:    (): string => "global:certifications",
   servicesList:      (): string => "global:services",
   servicesWithCount: (certId: string, diff: string | null): string =>

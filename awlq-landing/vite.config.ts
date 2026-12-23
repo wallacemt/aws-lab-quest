@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       proxy: {
-        "^/api/public/landing$": {
+        "^/api/public/(landing|reviews)(\\?.*)?$": {
           target: VITE_DEV_API_TARGET || "http://localhost:3000",
           changeOrigin: true,
           configure(proxy) {

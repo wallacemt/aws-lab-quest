@@ -1,0 +1,23 @@
+/* AWS Quest pixel cursors. Native pointer remains managed by the browser. */
+@media (any-hover: hover) and (any-pointer: fine) {
+  html[data-aq-cursor-on] { cursor: var(--aq-cursor, auto); }
+  html[data-aq-cursor-on] * { cursor: var(--aq-cursor, auto) !important; }
+}
+.aq-cursor-fx {
+  position: fixed; width: 64px; height: 64px;
+  pointer-events: none !important; z-index: 2147483647;
+  image-rendering: pixelated; background-repeat: no-repeat;
+  background-size: 256px 64px; contain: strict;
+}
+.aq-cursor-click { animation: aq-cursor-frames .36s steps(4) 1; }
+.aq-cursor-loading { animation: aq-cursor-frames .64s steps(4) infinite; }
+.aq-cursor-fx[hidden] { display: none; }
+@keyframes aq-cursor-frames { to { background-position: -256px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .aq-cursor-click { display: none; }
+  .aq-cursor-loading { animation: none; }
+}
+@media (forced-colors: active) {
+  html[data-aq-cursor-on], html[data-aq-cursor-on] * { cursor: auto !important; }
+  .aq-cursor-fx { display: none; }
+}

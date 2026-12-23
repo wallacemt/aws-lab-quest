@@ -1,8 +1,109 @@
 export default {
-  "title": "AWS Quest — Estude AWS jogando",
+  "v9ManifestoTag": "Por que existe",
+  "v9Manifesto": "Estudar AWS sozinho é PDF solto, sem rotina e sem retorno. Aqui cada questão vira *XP*, cada simulado vira *nível* e o seu progresso fica à vista.",
+  "v9ManifestoCta": "Fazer o quiz do dia",
+  "v9XpChip": "+10 XP",
+  "v9NumbersTag": "Em números",
+  "v9NumbersTitle": "Tudo real, direto do app.",
+  "v9NumbersLive": "Dados ao vivo da API pública",
+  "v9Step": "{n} de {total}",
+  "v9NumQuestions": "questões para praticar",
+  "v9NumQuestionsCta": "Abrir o banco de questões",
+  "v9NumExams": "simulados com tempo de prova",
+  "v9NumExamsCta": "Fazer um simulado",
+  "v9NumPlayers": "jogadores no ranking",
+  "v9NumPlayersCta": "Ver o ranking",
+  "v9NumCerts": "certificações AWS cobertas",
+  "v9NumCertsCta": "Ver as trilhas",
+  "v9ProgressTag": "Progressão",
+  "v9ProgressTitle": "Cada sessão sobe um degrau. Cada marco vira medalha.",
+  "v9ProgressCta": "Ver todas as conquistas",
+  "v9ProgressCta2": "Abrir sua jornada",
+  "v9Unlocked": "Desbloqueada",
+  "v9ReviewsTag": "Mural da cidade",
+  "v9ReviewsTitle": "Quem estuda aqui deixa recado.",
+  "v9ReviewsInvite": "Sua vez: conte como está indo.",
+  "v9ReadAll": "Ler todas",
+  "v9DragHint": "Arraste para mover · clique para ler todas",
+  "v9Mailbox": "Poste sua avaliação",
+  "v9Featured": "Destaque",
+  "v9ReadMore": "Ler mais",
+  "v9ReadLess": "Ler menos",
+  "v9FilterLabel": "Filtrar por nota",
+  "v9FilterAll": "Todas",
+  "v9WallError": "Não deu para carregar as avaliações agora.",
+  "v9Retry": "Tentar de novo",
+  "v9WallEmptyFilter": "Ainda não há avaliações com essa nota.",
+  "v9Pagination": "Páginas do mural",
+  "v9Prev": "Página anterior",
+  "v9Next": "Próxima página",
+  "v9CanvasHint": "Arraste para explorar",
+  "v9CanvasRole": "quadro arrastável",
+  "v9ClosingTag": "Fim do dia em Cloud Town",
+  "v9ClosingTitle": "O próximo simulado começa hoje.",
+  "v9ClosingLede": "Crie sua conta grátis e transforme a próxima prova em XP.",
+  "v9CatLabel": "Gatinho dormindo no café",
+  "v9CatPurr": "rrrr…",
+  "v9GoalLegend": "Qual é a sua próxima certificação?",
+  "v9StartGoal": "Começar rumo ao {n}",
+  "v9QuestLabel": "Sua primeira quest",
+  "v9Quest1": "Crie sua conta em 1 minuto",
+  "v9Quest2": "Faça o quiz diário e ganhe XP",
+  "v9Quest3": "Desbloqueie sua primeira conquista",
+  "v9AppTag": "O app em ação",
+  "v9AppTitle": "Estude, enfrente o boss, suba de nível.",
+  "v9AppSample": "Exemplo",
+  "v9AppStudyTag": "Estudar",
+  "v9AppStudyTitle": "Cada acerto vira XP na hora.",
+  "v9AppStudyCta": "Fazer um simulado",
+  "v9AppQuestion": "Qual serviço guarda objetos com 11 noves de durabilidade?",
+  "v9AppOptA": "Amazon EBS",
+  "v9AppOptB": "Amazon S3",
+  "v9AppOptC": "Amazon EFS",
+  "v9AppOptD": "Instance store",
+  "v9AppCompeteTag": "Competir",
+  "v9AppCompeteTitle": "Na arena, cada resposta é um golpe.",
+  "v9AppCompeteCta": "Entrar na arena",
+  "v9AppBoss": "Boss da tempestade",
+  "v9AppCombo": "3 acertos seguidos: golpe crítico!",
+  "v9AppEvolveTag": "Evoluir",
+  "v9AppEvolveTitle": "O XP sobe seu nível e sua posição no ranking.",
+  "v9AppEvolveCta": "Ver o ranking",
+  "v9AppLevelUp": "Subiu de nível!",
+  "v9Numbers": "Números",
+  "v9Soon": "em breve",
+  "v9StartShort": "Começar",
+  "v9Title": "Estude",
+  "v9TitleAfterMark": "como quem",
+  "v9Stats": "questões para praticar",
+  "v9App": "O app",
+  "v9Progression": "Progressão",
+  "v9Start": "Começar grátis",
+  "v9Login": "Já tenho conta",
+  "v9TitleEnd": "joga.",
+  "v9Fallback": "Pratique AWS com questões, simulados e desafios no ranking.",
+  "v9HintMouse": "Passe o mouse nas lojas",
+  "v9HintTouch": "Toque nas lojas",
+  "v9Open": "Abrir",
+  "v9Close": "Fechar",
+  "v9Arena": "Arena",
+  "v9ArenaDesc": "Derrote chefes acertando as questões.",
+  "v9Ranking": "Ranking",
+  "v9RankingDesc": "Suba de nível e apareça entre os melhores.",
+  "v9Exams": "Simulados",
+  "v9ExamsDesc": "Pratique com tempo marcado e revise cada resposta.",
+  "v9Library": "Biblioteca",
+  "v9LibraryDesc": "Explore materiais de estudo da comunidade.",
+  "v9Mentor": "Mentor IA",
+  "v9MentorDesc": "Tire dúvidas sem sair do estudo.",
+  "v9Cards": "Flashcards",
+  "v9CardsDesc": "Fixe o que cai na prova.",
+  "v9News": "Novidades",
+  "v9NewsDesc": "Veja o que mudou na última versão.",
+  "title": "Lab Quest — Estude para certificações AWS jogando",
   "description": "Prepare-se para as certificações AWS com simulados, trilhas e missões em um RPG de estudo.",
   "skip": "Pular para o conteúdo",
-  "home": "AWS Quest — início",
+  "home": "Lab Quest — início",
   "nav": "Navegação principal",
   "menu": "Menu",
   "language": "Idioma",
@@ -15,15 +116,15 @@ export default {
   "ranking": "Ranking",
   "depoimentos": "Depoimentos",
   "play": "Jogar agora",
+  "heroTitle": "AWS Lab Quest",
+  "pressStart": "Pressione Start",
   "follow": "Seguir o Nimbo",
   "greeting": "Oi! Eu sou o Nimbo. Vou estudar AWS com você — prova por prova.",
-  "loading": "Carregando aventura…",
-  "loadingLabel": "Carregamento da aventura",
-  "loadingData": "Carregamento dos dados",
-  "tip1": "Escolha a certificação antes de começar a trilha.",
-  "tip2": "Cada resposta certa causa dano ao chefão da Arena.",
-  "tip3": "Volte aos erros do simulado para decidir o que revisar.",
-  "tip4": "Use os flashcards para revisar o que precisa lembrar.",
+  "loaderStatus1": "Acordando o Nimbo…",
+  "loaderStatus2": "Abrindo as lojas…",
+  "loaderStatus3": "Quase lá…",
+  "loaderReady": "Tudo pronto!",
+  "loaderLabel": "Carregando Cloud Town",
   "chapter": "CAPÍTULO {n} DE 8",
   "c1": "Acordar",
   "c2": "Escolher a certificação",
@@ -135,6 +236,7 @@ export default {
   "wallCount": "{n} notas coladas",
   "closeWall": "Fechar mural",
   "finalTitle": "Prepare-se para a AWS",
+  "victoryTitle": "Missão cumprida? Falta a sua.",
   "finalBenefit": "Pratique com simulados e acompanhe seu progresso até a certificação.",
   "finalMicrocopy": "Gratuito, sem cartão de crédito",
   "reviewRail": "Faixa de depoimentos {n}",
@@ -148,8 +250,8 @@ export default {
   "signup": "Criar conta",
   "login": "Entrar",
   "privacy": "Privacidade",
-  "footer": "Rodapé do AWS Quest",
-  "footerNav": "Links do AWS Quest",
+  "footer": "Rodapé do Lab Quest",
+  "footerNav": "Links do Lab Quest",
   "footerSignoff": "Cada passo conta. Nos vemos no próximo nível.",
   "dreamBubble": "Conseguir passar na SAA-C03…",
   "wakeNimbo": "Acordar o Nimbo",
@@ -161,5 +263,66 @@ export default {
   "users": "Jogadores ativos",
   "certifications": "Certificações",
   "changelog": "Changelog",
-  "releaseNotesOnGithub": "Ver notas da versão no GitHub ↗"
+  "releaseNotesOnGithub": "Ver notas da versão no GitHub ↗",
+  "faqTitle": "Dúvidas da aventura",
+  "faqFreeQ": "É grátis?",
+  "faqFreeA": "O README não informa preços ou planos. Consulte as condições atuais na tela de cadastro.",
+  "faqQuestionsQ": "De onde vêm as questões?",
+  "faqQuestionsA": "O app mantém questões a partir de Exam Guides e PDFs, com revisão e atualização contínuas.",
+  "faqCertsQ": "Quais certificações existem?",
+  "faqCertsA": "A documentação não fixa uma lista; confira as certificações exibidas no app.",
+  "faqMobileQ": "Funciona no celular?",
+  "faqMobileA": "Sim. O site e as atividades de estudo podem ser acessados pelo navegador do celular.",
+  "faqTimeQ": "Quanto tempo estudar por dia?",
+  "faqTimeA": "Não há uma duração diária obrigatória; escolha um ritmo que caiba na sua rotina.",
+  "questLog": "Diário de missões"
+  ,"missionNumber": "Missão {n}/3"
+  ,"missionStudy": "Explore os recursos de estudo"
+  ,"missionReview": "Revise o que errou"
+  ,"missionMentor": "Peça ajuda ao mentor"
+  ,"questProgress": "Progresso das missões"
+  ,"v9LabsTag": "Oficina dos Labs"
+  ,"v9LabsTitle": "Seu laboratório AWS vira uma quest."
+  ,"v9LabsLede": "Cole o enunciado de um lab, escolha um tema e a IA divide as etapas em tarefas que valem XP."
+  ,"v9LabsInput": "Laboratório colado"
+  ,"v9LabsLine1": "Crie um bucket S3 com versionamento ativado."
+  ,"v9LabsLine2": "Configure uma função Lambda acionada por upload."
+  ,"v9LabsLine3": "Registre os eventos no CloudWatch Logs."
+  ,"v9LabsTheme": "Tema: games"
+  ,"v9LabsQuest": "Quest gerada"
+  ,"v9LabsQuestTitle": "O Cofre das Versões"
+  ,"v9LabsTask1": "Forje o cofre S3 e ative o versionamento"
+  ,"v9LabsTask2": "Desperte o guardião Lambda a cada upload"
+  ,"v9LabsTask3": "Grave a crônica no CloudWatch"
+  ,"v9LabsCta": "Criar minha quest"
+  ,"v9TowerTag": "Torre do Saber"
+  ,"v9TowerTitle": "Estude, revise e pergunte no mesmo lugar."
+  ,"v9TowerFlashcards": "Flashcards"
+  ,"v9TowerLibraryCta": "Abrir a biblioteca"
+  ,"v9TowerFlashCta": "Revisar com repetição espaçada"
+  ,"v9TowerMentorCta": "Falar com o mentor"
+  ,"v9TowerViews": "{n} acessos"
+  ,"v9TowerFlashDone": "Deck de amostra revisado! No app, cada cartão volta na hora certa."
+  ,"v9TowerFlashAgain": "Revisar de novo"
+  ,"v9TowerFlip": "Toque para virar"
+  ,"v9TowerNext": "Próximo cartão"
+  ,"v9MentorHello": "Oi! Sou o mentor. Pergunte sobre AWS ou peça uma sugestão de estudo."
+  ,"v9MentorAsk1": "Qual a diferença entre S3 Standard e Glacier?"
+  ,"v9MentorAnswer1": "S3 Standard é para dados acessados com frequência, com leitura imediata. As classes Glacier custam bem menos para arquivamento, mas a recuperação pode levar de minutos a horas, conforme a classe."
+  ,"v9MentorAsk2": "O que devo estudar agora?"
+  ,"v9MentorAnswer2": "Pelo seu histórico, eu olharia para as questões que você mais erra. No app eu mostro esses tópicos e sugiro um Knowledge Check focado neles."
+  ,"v9MentorAsk3": "Security Group ou NACL?"
+  ,"v9MentorAnswer3": "Security Group atua na instância e é stateful: a resposta volta sozinha. NACL atua na sub-rede, é stateless e aceita regras de negar."
+  ,"v9FootProduct": "Estudar"
+  ,"v9FootProject": "Projeto"
+  ,"v9FootAccount": "Conta"
+  ,"v9FootSimulados": "Simulados"
+  ,"v9FootReview": "Avaliar o app"
+  ,"v9FootRegister": "Criar conta grátis"
+  ,"v9FootStar": "Estrela cadente: faça um pedido"
+  ,"v9FootWish": "+10 XP · pedido anotado!"
+  ,"v9FootNimbo": "Nimbo dormindo numa nuvem"
+  ,"v9FootHello": "Boa noite! Volta amanhã?"
+  ,"v9FootNight": "Boa noite, Cloud Town. A cidade dorme, mas o progresso fica salvo."
+  ,"v9FootPlayers": "{n} jogadores já moram aqui"
 };

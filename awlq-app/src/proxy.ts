@@ -18,7 +18,7 @@ const PUBLIC_PREFIXES = [
 const PUBLIC_EXACT_PATHS = ["/", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/changelog"];
 
 // /api/changelog is public (RF-16) — served without session
-const PUBLIC_API_EXACT = ["/api/changelog", "/api/certifications"];
+const PUBLIC_API_EXACT = ["/api/changelog", "/api/certifications", "/api/public/landing"];
 
 // Better Auth may prefix secure cookies in production environments.
 const SESSION_COOKIE_NAMES = [

@@ -43,4 +43,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-.envawlq-app/.impeccable/hook.cache.json
+
+# Configuração local de agentes e variantes privadas de ambiente
+/.agents/
+/.codex/
+.env.*
+!.env.example

@@ -101,3 +101,12 @@ NOTA: no WSL com projeto em `/mnt/e`, o Vite NÃO detecta mudanças de arquivo. 
 - [x] `bun run lint`, `bun test scripts/landing.test.ts` (7 testes) e `bun run build` passaram.
 - [~] LCP: preload responsivo do céu e fetch priority já existem; medição e identificação do elemento atual não conferidas porque o Chromium Playwright foi bloqueado pela revisão de execução.
 - [~] Capturas/hover/tooltip, cenas de capítulo, Nimbo animado e ausência de erros de console em 1440, 768 e 375 px: não conferidos visualmente pelo mesmo bloqueio.
+
+## RODADA 11 (2026-12-18) — ajustes visuais para viewport baixo
+- [x] Hero preservado; capítulos usam altura dinâmica, marcação `.chapter-props .story-anchor` casa com os seletores finais e dimensiona Nimbo por `svh`/`vw`. `NimboSprite` usa folhas existentes em `public/art/v2/nimbo/` como fallback; os metadados e duração por pose mantêm a animação quando movimento reduzido não está ativo.
+- [x] Biblioteca corrigida na RODADA 11b: `library/book-open` não consta nos manifestos, então as capas usam a imagem estática `badge-book.png`; `.library-items` ocupa a largura inteira, usa `auto-fit/minmax(220px, 1fr)` (quatro colunas em desktop, duas em tablet, uma em mobile) e os cartões têm altura natural. Removida a linha `1fr` que esticava os cartões.
+- [x] Métricas: `Stats.tsx` marca `.stats-section`/`.stat`; estilos correspondem, valores não são ocultados por reveal e o GSAP inicia apenas barra/contador ao entrar na viewport. Depoimentos: `ReviewsMarquee.tsx` marca `.landing-reviews`, `.landing-reviews-window` e `.landing-reviews-track`; estilos do mural e animação correspondem, sem estado inicial de opacidade que esconda os cartões.
+- [x] Certificações: `.cert-code` está antes do título na marcação e ocupa linha própria; grade mantém colunas/linhas uniformes, altura pelo conteúdo e scroll-snap quando necessário.
+- [x] CTA final e capítulos mantêm as regras responsivas da RODADA 11. Footer corrigido na RODADA 11b: spritesheet V4 de Nimbo e links confirmada no manifesto; Nimbo tem quadro de sono visível/animado, balão centrado acima e cinco links viraram pílulas compactas com ícones; palco cobre a altura do footer.
+- [ ] Validação visual pelo usuário em 1365×650; Chromium indisponível no sandbox. Não inferir aprovação visual a partir do build.
+- [x] `bun run lint`, `bun test scripts/landing.test.ts` (7 testes) e `bun run build` passaram nesta rodada. A remoção do `dist/` foi solicitada ao sandbox, mas o pedido de execução foi rejeitado; pasta ainda presente.

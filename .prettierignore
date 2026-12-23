@@ -1,0 +1,10 @@
+**/node_modules/
+**/.next/
+**/dist/
+**/generated/
+**/coverage/
+**/bun.lock
+**/package-lock.json
+**/pnpm-lock.yaml
+**/yarn.lock
+graphify-out/
