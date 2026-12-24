@@ -9,16 +9,24 @@ versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+---
+
+## [2.8.0] — 2026-12-23
+
 ### Adicionado
 
 - Importação de simulados completos via JSON pelo MCP, com suporte a Jornada do Herói e dificuldade ([#154](https://github.com/wallacemt/aws-lab-quest/pull/154)).
+- Landing Lab Quest V9, com Oficina dos Labs, Torre do Saber, mural de avaliações e rodapé noturno ([#155](https://github.com/wallacemt/aws-lab-quest/pull/155)).
+- Avaliações de usuários em `/avaliar`, com moderação em `/admin/reviews`, e APIs públicas `/api/public/landing` e `/api/public/reviews` ([#155](https://github.com/wallacemt/aws-lab-quest/pull/155)).
 
 ### Alterado
 
+- A landing passa a ser servida pela imagem `wallacestm/awslq-landing`, e a rota `/` do app redireciona para `/home` ([#155](https://github.com/wallacemt/aws-lab-quest/pull/155)).
 - O simulado de uma fase da Jornada pode ser iniciado diretamente pelo mapa ([#152](https://github.com/wallacemt/aws-lab-quest/pull/152)).
 
 ### Segurança
 
+- Atualização de `mysql2` e `jsdom` (`parse5`) para corrigir alertas do `bun audit` ([#155](https://github.com/wallacemt/aws-lab-quest/pull/155)).
 - Overrides de `cross-spawn` e `ws` para corrigir alertas do `bun audit` ([#154](https://github.com/wallacemt/aws-lab-quest/pull/154)).
 
 ---

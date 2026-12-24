@@ -9,7 +9,7 @@ from PIL import Image, ImageChops, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 SHEET = Image.open(ROOT / "public/art/v2/nimbo/idle-blink.png").convert("RGBA")
 BACKGROUND = (32, 32, 48, 255)
-PATTERN = argv[1] if len(argv) > 1 else "/tmp/awlq-b3-nimbo-frame-{frame}.png"
+PATTERN = argv[1] if len(argv) > 1 else ".captures/awlq-b3-nimbo-frame-{frame}.png"
 
 
 def mask(image):

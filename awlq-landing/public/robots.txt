@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /login
+Disallow: /register
+Disallow: /admin
 
 Sitemap: https://awslq.wallacedev.com.br/sitemap.xml

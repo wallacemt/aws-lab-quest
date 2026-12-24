@@ -45,6 +45,23 @@ bun test scripts/landing.test.ts
 bun run build
 ```
 
-Com Playwright disponível, use `PLAYWRIGHT_MODULE` com o caminho para `playwright-core/index.mjs` e execute `bun scripts/verify-browser.ts`. O script inicia e encerra a API mockada e o Vite. As portas padrão são 4176 e 4177. `FIREFOX_BINARY` e `CHROMIUM_BINARY` podem apontar para executáveis locais compatíveis com a versão do Playwright. O Chromium é usado na medição se `CHROMIUM_BINARY` for informado. As capturas ficam em `/tmp/awlq-b3-*.png`. Depois da captura, rode `python3 scripts/check-frame-captures.py` com Pillow instalado para conferir a sequência de quadros.
+Com Playwright disponível, use `PLAYWRIGHT_MODULE` com o caminho para `playwright-core/index.mjs` e execute `bun scripts/verify-browser.ts`. O script inicia e encerra a API mockada e o Vite. As portas padrão são 4176 e 4177. `FIREFOX_BINARY` e `CHROMIUM_BINARY` podem apontar para executáveis locais compatíveis com a versão do Playwright. O Chromium é usado na medição se `CHROMIUM_BINARY` for informado. As capturas ficam em `.captures/awlq-b3-*.png`. Depois da captura, rode `python3 scripts/check-frame-captures.py` com Pillow instalado para conferir a sequência de quadros.
 
-Para executar com a compilação de produção e interceptação de rede, gere também o fixture visual com `bun build scripts/sprite-preview.tsx --target=browser --outfile=/tmp/awlq-b3-sprite-preview.js` e use `B3_NO_LISTEN=1`. Esse modo usa o fallback silencioso da compilação de produção.
+Para executar com a compilação de produção e interceptação de rede, gere também o fixture visual com `bun build scripts/sprite-preview.tsx --target=browser --outfile=.captures/awlq-b3-sprite-preview.js` e use `B3_NO_LISTEN=1`. Esse modo usa o fallback silencioso da compilação de produção.
+
+## Roteamento em produção
+
+A landing e o app dividem o mesmo domínio. No Nginx Proxy Manager, o host aponta para `rt-awslq-app:3000` e o campo **Advanced** desvia estas rotas para a landing:
+
+```nginx
+location = / { set $server rt-awslq-landing; set $port 80; include conf.d/include/proxy.conf; }
+location = /robots.txt { set $server rt-awslq-landing; set $port 80; include conf.d/include/proxy.conf; }
+location = /sitemap.xml { set $server rt-awslq-landing; set $port 80; include conf.d/include/proxy.conf; }
+location ^~ /assets/ { set $server rt-awslq-landing; set $port 80; include conf.d/include/proxy.conf; }
+location ^~ /art/ { set $server rt-awslq-landing; set $port 80; include conf.d/include/proxy.conf; }
+location ^~ /brand/ { set $server rt-awslq-landing; set $port 80; include conf.d/include/proxy.conf; }
+location ^~ /fonts/ { set $server rt-awslq-landing; set $port 80; include conf.d/include/proxy.conf; }
+location ^~ /cursor/ { set $server rt-awslq-landing; set $port 80; include conf.d/include/proxy.conf; }
+```
+
+Mantenha o `^~`. Com **Cache Assets** ativo, o NPM usa um `location` por regex para `.js`, `.css`, `.webp` e fontes, que venceria um prefixo simples e enviaria os arquivos ao app. Pelo mesmo motivo, não use a aba **Custom locations**. O container `rt-awslq-landing` precisa estar na rede `rt-network`.

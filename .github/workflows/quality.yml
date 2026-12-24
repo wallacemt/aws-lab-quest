@@ -89,8 +89,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
-          types: |
-            [A-Za-z][A-Za-z0-9-]*
           headerPattern: '^(\w[\w-]*)(?:\(([^)]+)\))?!?: (.+)$'
           headerPatternCorrespondence: type, scope, subject
           requireScope: false
