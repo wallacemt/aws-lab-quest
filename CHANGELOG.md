@@ -13,13 +13,19 @@ versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - Tela de carregamento do app com o bonde do Nimbo e a transição de nuvens da landing ([#159](https://github.com/wallacemt/aws-lab-quest/issues/159)).
 - Cursor personalizado em todo o app ([#159](https://github.com/wallacemt/aws-lab-quest/issues/159)).
+- Nimbo interativo nas telas de login: reage ao campo em foco, ao erro, ao envio e ao clique ([#160](https://github.com/wallacemt/aws-lab-quest/issues/160)).
+- Cabeçalho em placa que some ao descer a página e volta ao subir ([#85](https://github.com/wallacemt/aws-lab-quest/issues/85), [#160](https://github.com/wallacemt/aws-lab-quest/issues/160)).
 
 ### Alterado
 
 - Login, cadastro, recuperação de senha e login administrativo agora são lugares da cidade na nuvem ([#159](https://github.com/wallacemt/aws-lab-quest/issues/159)).
+- Cenas de login para desktop refeitas em alta resolução ([#160](https://github.com/wallacemt/aws-lab-quest/issues/160)).
+- Navegação, botões, cartões, diálogos, campos e estados vazios e de erro no visual da cidade, com novas cores padrão nos temas claro e escuro ([#160](https://github.com/wallacemt/aws-lab-quest/issues/160)).
 
 ### Corrigido
 
+- Títulos da tela inicial não criam mais rolagem horizontal no celular.
+- Texto sobre botões coloridos mantém contraste nos temas personalizados.
 - Aviso de cookies não causa mais erro de hidratação na primeira visita.
 
 ### Removido

@@ -1,0 +1,354 @@
+/* Casca do app: placas da cidade. Usa os tokens --pixel-*, para os temas do usuário continuarem valendo. */
+.town-app {
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Céu atrás das telas. Some quando o usuário escolhe uma imagem de fundo ou entra na arena. */
+.app-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+:root:is([data-has-bg], [data-arena-bg]) .app-sky {
+  display: none;
+}
+.app-cloud {
+  position: absolute;
+  left: 100%;
+  aspect-ratio: 285 / 105;
+  background: center / contain no-repeat;
+  opacity: 0.75;
+  animation: app-drift linear infinite;
+}
+.dark .app-cloud {
+  opacity: 0.16;
+}
+.app-cloud[data-art="a"] {
+  background-image: url("/town/sprites/cloud-a.webp");
+}
+.app-cloud[data-art="b"] {
+  background-image: url("/town/sprites/cloud-b.webp");
+}
+.app-cloud[data-art="c"] {
+  background-image: url("/town/sprites/cloud-c.webp");
+}
+.app-stars {
+  display: none;
+}
+.dark .app-stars {
+  position: absolute;
+  inset: 0 0 35%;
+  display: block;
+  background:
+    radial-gradient(circle, #fff6e6 1px, transparent 1.5px) 12px 30px / 190px 170px,
+    radial-gradient(circle, #c9a7f0 1px, transparent 1.5px) 90px 80px / 260px 230px,
+    radial-gradient(circle, #ffd58a 1.5px, transparent 2px) 150px 120px / 430px 310px;
+  mask-image: linear-gradient(#000, transparent);
+  opacity: 0.6;
+}
+
+/* Placa do topo: some ao descer a página e volta ao subir. */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: 12px clamp(8px, 2vw, 24px) 0;
+  transition: transform 320ms var(--ease);
+}
+.app-header[data-hidden="true"]:not(:focus-within, :has([data-state="open"])) {
+  transform: translateY(-110%);
+}
+.app-sign {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1200px;
+  min-height: 60px;
+  margin-inline: auto;
+  padding: 6px 10px 6px 14px;
+  border: 2px solid var(--pixel-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pixel-card) 92%, transparent);
+  box-shadow:
+    0 4px 0 var(--pixel-shadow),
+    0 14px 30px rgb(18 10 42 / 0.16);
+  backdrop-filter: blur(8px);
+}
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  border-radius: 999px;
+  font:
+    12px/1 var(--font-pixel),
+    monospace;
+  white-space: nowrap;
+  color: var(--pixel-text);
+}
+.app-brand img {
+  transition: rotate 320ms var(--ease);
+}
+.app-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--pixel-muted);
+  font: 800 15px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--pixel-text);
+}
+.app-chip[data-gain] {
+  animation: app-gain 0.6s var(--ease);
+}
+.app-chip[data-tone="danger"] {
+  background: var(--pixel-danger);
+  color: var(--pixel-on-danger);
+}
+.app-online {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2fb36d;
+  animation: app-online 2.4s ease-out infinite;
+}
+.app-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--pixel-text);
+  transition: background-color 220ms var(--ease);
+}
+.app-avatar {
+  overflow: hidden;
+  border: 3px solid var(--pixel-primary);
+  background: var(--pixel-muted);
+  font: 800 18px/1 var(--font-body);
+}
+.app-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.app-enter {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 20px;
+  border-bottom: 3px solid color-mix(in srgb, var(--pixel-primary) 62%, #000);
+  border-radius: 999px;
+  background: var(--pixel-primary);
+  font: 800 15px/1 var(--font-body);
+  color: var(--pixel-on-primary);
+}
+.app-menu {
+  width: max-content;
+  min-width: 236px;
+  padding: 8px;
+  border: 2px solid var(--pixel-border);
+  border-radius: 18px;
+  background: var(--pixel-card);
+  color: var(--pixel-text);
+  box-shadow:
+    0 4px 0 var(--pixel-shadow),
+    0 14px 30px rgb(18 10 42 / 0.2);
+}
+.app-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font: 700 15px/1.2 var(--font-body);
+  cursor: pointer;
+}
+.app-menu-item[data-tone="danger"] {
+  color: var(--pixel-danger);
+}
+
+/* Aviso de atividade em andamento */
+.app-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 14px auto 0;
+  padding: 10px 18px;
+  border: 2px solid var(--pixel-danger);
+  border-radius: 16px;
+  background: var(--pixel-card);
+  text-align: center;
+  font: 700 15px/1.4 var(--font-body);
+  color: var(--pixel-text);
+}
+
+/* Placas de rua: navegação inferior */
+.app-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding: 0 8px calc(8px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.app-nav-post {
+  position: relative;
+  width: min(100%, 460px);
+  pointer-events: auto;
+  transition: transform 320ms var(--ease);
+}
+.app-nav-post[data-open="false"] {
+  transform: translateY(calc(100% + 8px + env(safe-area-inset-bottom)));
+}
+.app-nav-post[data-open="false"] nav {
+  visibility: hidden;
+}
+.app-nav nav {
+  transition: visibility 320ms;
+  border: 2px solid var(--pixel-border);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--pixel-card) 94%, transparent);
+  box-shadow:
+    0 4px 0 var(--pixel-shadow),
+    0 14px 30px rgb(18 10 42 / 0.2);
+  backdrop-filter: blur(8px);
+}
+.app-nav ul {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  padding: 6px;
+}
+/* O marcador desliza até a placa atual. */
+.app-nav-marker {
+  position: absolute;
+  inset-block: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / var(--count));
+  border-radius: 18px;
+  background: var(--pixel-primary);
+  transform: translateX(calc(var(--current) * 100%));
+  transition: transform 420ms var(--ease);
+}
+.app-nav-link {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border-radius: 18px;
+  font: 700 13px/1.2 var(--font-body);
+  color: var(--pixel-subtext);
+  transition: color 220ms var(--ease);
+}
+.app-nav-link svg {
+  width: 24px;
+  height: 24px;
+  transition: transform 320ms var(--ease);
+}
+.app-nav-link[aria-current="page"] {
+  color: var(--pixel-on-primary);
+}
+.app-nav-toggle {
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% + 8px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--pixel-border);
+  border-radius: 50%;
+  background: var(--pixel-card);
+  color: var(--pixel-text);
+}
+
+/* Com espaço ao lado, o botão de recolher não cobre o conteúdo. */
+@media (min-width: 620px) {
+  .app-nav-post[data-open="true"] .app-nav-toggle {
+    right: auto;
+    bottom: 14px;
+    left: calc(100% + 10px);
+  }
+}
+
+.town-app :is(a, button, input, select, textarea, [role="button"]):focus-visible {
+  outline: 3px solid var(--pixel-primary);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .app-brand:hover img {
+    rotate: -10deg;
+  }
+  .app-icon-button:hover,
+  .app-menu-item:hover {
+    background: var(--pixel-muted);
+  }
+  .app-nav-link:not([aria-current]):hover {
+    color: var(--pixel-text);
+  }
+  .app-nav-link:hover svg {
+    transform: translateY(-3px);
+  }
+}
+@media (max-width: 480px) {
+  .app-brand span {
+    display: none;
+  }
+}
+
+@keyframes app-drift {
+  to {
+    transform: translateX(-160vw);
+  }
+}
+@keyframes app-gain {
+  40% {
+    transform: scale(1.18);
+    background: var(--pixel-primary);
+    color: var(--pixel-on-primary);
+  }
+}
+@keyframes app-online {
+  from {
+    box-shadow: 0 0 0 0 rgb(47 179 109 / 0.6);
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 8px rgb(47 179 109 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-header,
+  .app-nav-post,
+  .app-nav-marker,
+  .app-nav-link svg,
+  .app-brand img {
+    transition: none;
+  }
+  .app-cloud,
+  .app-online,
+  .app-chip[data-gain] {
+    animation: none;
+  }
+  .app-cloud {
+    left: auto;
+    right: 6%;
+  }
+}

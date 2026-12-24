@@ -1,0 +1,35 @@
+.nimbo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url("/town/sprites/nimbo-poses.webp") no-repeat;
+  background-size: 600% 200%;
+}
+.nimbo[data-pose="idle"] {
+  animation: nimbo-blink 4.6s steps(1) infinite;
+}
+.nimbo[data-pose="walk1"] {
+  animation: nimbo-walk 0.36s steps(1) infinite;
+}
+@keyframes nimbo-blink {
+  0%,
+  100% {
+    background-position: 0 0;
+  }
+  95% {
+    background-position: 20% 0;
+  }
+}
+@keyframes nimbo-walk {
+  0% {
+    background-position: 40% 0;
+  }
+  50% {
+    background-position: 60% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nimbo[data-pose] {
+    animation: none;
+  }
+}

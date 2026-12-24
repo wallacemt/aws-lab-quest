@@ -9,6 +9,7 @@ import { Turnstile } from "@/components/auth/Turnstile";
 import { SocialLoginButtons } from "@/features/auth/components/SocialLoginButtons";
 import { TownCheck, TownField, TownNotice, TownPasswordField } from "@/components/town/TownForm";
 import { AuthPanel } from "@/features/auth/components/AuthPanel";
+import { authStatus } from "@/features/auth/components/auth-status";
 
 export function RegisterScreen() {
   const router = useRouter();
@@ -121,6 +122,7 @@ export function RegisterScreen() {
       place="Registro da cidade"
       title="Tire seu passaporte"
       lead="Crie sua conta para começar a estudar na cidade."
+      status={authStatus({ loading, error, success })}
     >
       <form onSubmit={handleSubmit} className="auth-form">
         <TownField

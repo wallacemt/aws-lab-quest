@@ -5,6 +5,7 @@ import Link from "next/link";
 import { TownButton } from "@/components/town/TownButton";
 import { TownField, TownNotice } from "@/components/town/TownForm";
 import { AuthPanel } from "@/features/auth/components/AuthPanel";
+import { authStatus } from "@/features/auth/components/auth-status";
 
 function getResetRedirectUrl() {
   if (typeof window === "undefined") {
@@ -63,6 +64,7 @@ export function ForgotPasswordScreen() {
       place="Chaveiro da cidade"
       title="Perdeu a chave?"
       lead="Informe seu e-mail e enviaremos um link para redefinir a senha."
+      status={authStatus({ loading, error, success: message })}
     >
       <form onSubmit={handleSubmit} className="auth-form">
         <TownField

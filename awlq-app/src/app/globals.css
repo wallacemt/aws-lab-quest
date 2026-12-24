@@ -12,26 +12,29 @@
   --app-font-scale: 1;
 
   --admin-bg: #0b1220;
-  --pixel-bg: #efe8d6;
-  --pixel-card: #fff8ea;
-  --pixel-border: #2f2a23;
-  --pixel-shadow: #2f2a23;
-  --pixel-text: #14141f;
-  --pixel-subtext: #544f46;
-  --pixel-primary: #e06700;
-  --pixel-accent: #008f52;
-  --pixel-muted: #e0d7c6;
-  --pixel-danger: #b42318;
+  /* Cloud Town de dia. Os temas do usuário sobrescrevem estes tokens (ThemeApplier). */
+  --pixel-bg: #f3e6fb;
+  --pixel-card: #fffaf0;
+  --pixel-border: #8a68c0;
+  --pixel-shadow: #d5bfee;
+  --pixel-text: #1d1233;
+  --pixel-subtext: #56447c;
+  --pixel-primary: #b84c00;
+  --pixel-accent: #1c6b45;
+  --pixel-muted: #ecdff8;
+  --pixel-danger: #a3123a;
+  --pixel-on-primary: #ffffff;
+  --pixel-on-accent: #ffffff;
   --pixel-on-danger: #ffffff;
   --pixel-origin-user: var(--pixel-accent);
   --pixel-origin-auto: var(--pixel-primary);
   --flashcard-face-max-h: min(56dvh, 34rem);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: var(--pixel-bg);
+  --foreground: var(--pixel-text);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --popover: var(--pixel-card);
+  --popover-foreground: var(--pixel-text);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
@@ -81,6 +84,7 @@ html {
   --font-mono: var(--font-pixel);
   --font-reading: var(--font-body);
   --color-pixel-danger: var(--pixel-danger);
+  --color-pixel-muted: var(--pixel-muted);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -118,24 +122,27 @@ html {
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
+  --background: var(--pixel-bg);
+  --foreground: var(--pixel-text);
 
-  --pixel-bg: #0f1327;
-  --pixel-card: #1c2242;
-  --pixel-border: #93a0ff;
-  --pixel-shadow: #000000;
-  --pixel-text: #e8ebff;
-  --pixel-subtext: #a2a9df;
-  --pixel-primary: #ff7a00;
-  --pixel-accent: #19e26d;
-  --pixel-muted: #101834;
-  --pixel-danger: #ff8a80;
-  --pixel-on-danger: #000000;
+  /* Cloud Town à noite */
+  --pixel-bg: #140b2e;
+  --pixel-card: #241446;
+  --pixel-border: #8a6cc6;
+  --pixel-shadow: #0a0518;
+  --pixel-text: #fff6e6;
+  --pixel-subtext: #c8b4e8;
+  --pixel-primary: #ff9900;
+  --pixel-accent: #5fd39a;
+  --pixel-muted: #33205e;
+  --pixel-danger: #ff8fa3;
+  --pixel-on-primary: #1d1233;
+  --pixel-on-accent: #1d1233;
+  --pixel-on-danger: #1d1233;
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  --popover: var(--pixel-card);
+  --popover-foreground: var(--pixel-text);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
@@ -164,7 +171,9 @@ html {
 }
 
 @keyframes pixel-caret-blink {
-  to { visibility: hidden; }
+  to {
+    visibility: hidden;
+  }
 }
 
 .pixel-caret {
@@ -182,7 +191,9 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pixel-caret { animation: none; }
+  .pixel-caret {
+    animation: none;
+  }
 }
 
 body {
@@ -191,14 +202,13 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
-  background-image:
-    radial-gradient(circle at 20% 20%, rgba(255, 122, 0, 0.2), transparent 30%),
-    radial-gradient(circle at 80% 30%, rgba(25, 226, 109, 0.12), transparent 28%),
-    linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.15) 51%);
-  background-size:
-    auto,
-    auto,
-    100% 4px;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pixel-border) 26%, var(--pixel-bg)),
+    var(--pixel-bg) 62%,
+    color-mix(in srgb, var(--pixel-primary) 9%, var(--pixel-bg))
+  );
+  background-attachment: fixed;
 }
 
 p,
@@ -268,22 +278,27 @@ textarea {
   body {
     @apply bg-background text-foreground;
   }
+  /* Campos crus das telas ainda não migradas acompanham o canto das placas. */
+  .town-app
+    :where(button, select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"])) {
+    border-radius: 12px;
+  }
   html {
     @apply font-sans;
   }
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 4px;
+  width: 10px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background-color: var(--pixel-primary);
+  background-color: var(--pixel-muted);
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: var(--pixel-accent);
+  background-color: var(--pixel-border);
   border-radius: 10px;
 }
 
@@ -402,6 +417,8 @@ html[data-arena-bg] .pixel-bg-adaptive {
   --pixel-accent: #22c55e;
   --pixel-danger: #f87171;
   --pixel-on-danger: #0b1220;
+  --pixel-on-primary: #0b1220;
+  --pixel-on-accent: #0b1220;
 
   --admin-inset: #0b1220;
   --admin-control-border: #64748b;
@@ -417,10 +434,19 @@ html[data-arena-bg] .pixel-bg-adaptive {
   --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 .pixel-hazard {
-  background-image: repeating-linear-gradient(-45deg, var(--pixel-danger) 0 4px, var(--admin-inset) 4px 8px);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--pixel-danger) 0 4px,
+    var(--admin-inset) 4px 8px
+  );
 }
 /* trilho do agente: xadrez 4×4, legível em escala de cinza */
 .agent-rail {
-  background-image: conic-gradient(var(--admin-actor-agent) 25%, transparent 0 50%, var(--admin-actor-agent) 0 75%, transparent 0);
+  background-image: conic-gradient(
+    var(--admin-actor-agent) 25%,
+    transparent 0 50%,
+    var(--admin-actor-agent) 0 75%,
+    transparent 0
+  );
   background-size: 8px 8px;
 }

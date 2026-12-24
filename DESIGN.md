@@ -77,6 +77,15 @@ Movimento: `--ease cubic-bezier(.2,.7,.2,1)`, durações `--d-1 220ms` (hover), 
 Telas densas (questão, revisão, admin) usam a cena só como moldura/topo esmaecido; o miolo é um
 painel de papel largo com tipografia de leitura. Legibilidade > ilustração.
 
+## Casca do app (`awlq-app/src/components/layout/shell.css`)
+
+- As cores vêm dos tokens `--pixel-*` de `globals.css`: cidade de dia no `:root`, à noite no `.dark`. O padrão claro é repetido em `DEFAULT_PIXEL_VARS` (`src/lib/themes.ts`); altere os dois juntos.
+- Temas do usuário sobrescrevem `--pixel-*` pelo `ThemeApplier`. Nunca fixe cor nos componentes da casca. Texto sobre cor cheia usa `--pixel-on-primary`, `--pixel-on-accent` e `--pixel-on-danger`.
+- `AppSky` (nuvens e estrelas) some com imagem de fundo do usuário e na arena.
+- O cabeçalho some ao descer e volta ao subir, mas fica parado durante o simulado, com foco dentro dele ou com menu aberto.
+- `Nimbo` (`src/components/town/Nimbo.tsx`) tem 12 poses. Vazio usa `sleep`, erro usa `think`, por meio de `TownState`.
+- Nas cenas de login, a arte de desktop não leva personagem: o Nimbo e o brilho dos lampiões são posicionados em % da arte, no objeto `SCENES` de `AuthScene.tsx`. Ao trocar a arte, ajuste esses valores.
+
 ## Regras de produção de arte
 
 - Gerar fora (prompts em `docs/artes/`), salvar em `awlq-landing/public/art/v9/<grupo>/`

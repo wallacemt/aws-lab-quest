@@ -9,6 +9,7 @@ import { Turnstile } from "@/components/auth/Turnstile";
 import { SocialLoginButtons } from "@/features/auth/components/SocialLoginButtons";
 import { TownField, TownNotice, TownPasswordField } from "@/components/town/TownForm";
 import { AuthPanel } from "@/features/auth/components/AuthPanel";
+import { authStatus } from "@/features/auth/components/auth-status";
 
 export function LoginScreen() {
   return <LoginScreenBase mode="user" />;
@@ -28,6 +29,7 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [entered, setEntered] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaKey, setCaptchaKey] = useState(0);
 
@@ -120,10 +122,12 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
         return;
       }
 
+      setEntered(true);
       router.replace("/admin");
       return;
     }
 
+    setEntered(true);
     if (isAdmin) {
       router.replace("/admin");
       return;
@@ -144,6 +148,7 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
           ? "Acesso restrito a administradores."
           : "Entre para continuar seus estudos de onde parou."
       }
+      status={authStatus({ loading, error, success: entered })}
     >
       <form onSubmit={handleSubmit} className="auth-form">
         <TownField
