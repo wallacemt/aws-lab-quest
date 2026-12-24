@@ -1,12 +1,26 @@
-import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 type Entry = readonly [path: string, fallback?: string];
 type Dimensions = {
-  largura: number; altura: number; columns: number; rows: number;
-  frame_width: number; frame_height: number; duration_ms: number;
+  largura: number;
+  altura: number;
+  columns: number;
+  rows: number;
+  frame_width: number;
+  frame_height: number;
+  duration_ms: number;
 };
 type Asset = Dimensions & {
-  arquivo: string; loop: boolean; nine_slice?: number;
+  arquivo: string;
+  loop: boolean;
+  nine_slice?: number;
   arquivo_2x?: string;
   anchor?: { x: number; y: number };
   screen_rect?: { x: number; y: number; width: number; height: number };
@@ -99,37 +113,109 @@ const registryV4 = {
 } as const;
 
 const registryV5 = {
-  world1: "world/world-1", world2: "world/world-2", world3: "world/world-3",
-  world4: "world/world-4", world5: "world/world-5", world6: "world/world-6",
-  arenaWide: "arena/arena-stage-16x9", ctaWide: "cta/cta-scene-16x9", footerWide: "footer/footer-night-16x9",
-  heroSky: "hero/hero-sky", cloudBank: "transitions/cloud-bank-wide", cloudBankFlip: "transitions/cloud-bank-wide-flip",
-  mistFade: "transitions/mist-fade", cloudSmall: "transitions/cloud-small-set", sunsetBand: "transitions/sunset-band",
-  nightBand: "transitions/night-band", ctaButton: "cta/cta-button-large", ctaTitlePlate: "cta/cta-title-plate",
-  reviewCard: "reviews/review-card-large", reviewCardEmpty: "reviews/review-card-empty",
-  footerCopyPlate: "footer/footer-copy-plate", releaseCard: "footer/release-card", dreamBubble: "footer/dream-bubble",
+  world1: "world/world-1",
+  world2: "world/world-2",
+  world3: "world/world-3",
+  world4: "world/world-4",
+  world5: "world/world-5",
+  world6: "world/world-6",
+  arenaWide: "arena/arena-stage-16x9",
+  ctaWide: "cta/cta-scene-16x9",
+  footerWide: "footer/footer-night-16x9",
+  heroSky: "hero/hero-sky",
+  cloudBank: "transitions/cloud-bank-wide",
+  cloudBankFlip: "transitions/cloud-bank-wide-flip",
+  mistFade: "transitions/mist-fade",
+  cloudSmall: "transitions/cloud-small-set",
+  sunsetBand: "transitions/sunset-band",
+  nightBand: "transitions/night-band",
+  ctaButton: "cta/cta-button-large",
+  ctaTitlePlate: "cta/cta-title-plate",
+  reviewCard: "reviews/review-card-large",
+  reviewCardEmpty: "reviews/review-card-empty",
+  footerCopyPlate: "footer/footer-copy-plate",
+  releaseCard: "footer/release-card",
+  dreamBubble: "footer/dream-bubble",
 } as const;
 
 export type ArtKey = keyof typeof registry | keyof typeof registryV4 | keyof typeof registryV5;
-export const artUrl = (name: string) => name.startsWith("/") ? name : `/art/v2/${name}.png`;
+export const artUrl = (name: string) => (name.startsWith("/") ? name : `/art/v2/${name}.png`);
 const emptyManifest: Manifest = new Map();
 type Manifests = readonly [Manifest, Manifest, Manifest, Manifest];
 const ArtManifest = createContext<Manifests | null>(null);
 let manifestRequest: Promise<Manifests> | undefined;
 
 export function parseArtManifest(payload: unknown): Manifest {
-  if (!payload || typeof payload !== "object" || !("assets" in payload) || !Array.isArray(payload.assets)) return emptyManifest;
+  if (
+    !payload ||
+    typeof payload !== "object" ||
+    !("assets" in payload) ||
+    !Array.isArray(payload.assets)
+  )
+    return emptyManifest;
   const files = new Map<string, Asset>();
   for (const item of payload.assets) {
-    if (!item || typeof item !== "object" || item.exists === false || typeof item.arquivo !== "string") continue;
-    const { largura, altura, columns, rows, frame_width, frame_height, duration_ms, loop, nine_slice, anchor, screen_rect: screen } = item;
-    if (![largura, altura, columns, rows, frame_width, frame_height].every((value) => Number.isInteger(value) && value > 0) ||
-      frame_width * columns !== largura || frame_height * rows !== altura || !Number.isInteger(duration_ms) || duration_ms < 0 ||
-      typeof loop !== "boolean") continue;
-    if (nine_slice !== undefined && (!Number.isInteger(nine_slice) || nine_slice < 1 || 2 * nine_slice >= Math.min(largura, altura))) continue;
-    if (anchor !== undefined && (!anchor || !Number.isInteger(anchor.x) || !Number.isInteger(anchor.y) ||
-      anchor.x < 0 || anchor.x >= frame_width || anchor.y < 0 || anchor.y >= frame_height)) continue;
-    if (screen !== undefined && (!screen || ![screen.x, screen.y, screen.width, screen.height].every(Number.isInteger) ||
-      screen.x < 0 || screen.y < 0 || screen.width < 1 || screen.height < 1 || screen.x + screen.width > largura || screen.y + screen.height > altura)) continue;
+    if (
+      !item ||
+      typeof item !== "object" ||
+      item.exists === false ||
+      typeof item.arquivo !== "string"
+    )
+      continue;
+    const {
+      largura,
+      altura,
+      columns,
+      rows,
+      frame_width,
+      frame_height,
+      duration_ms,
+      loop,
+      nine_slice,
+      anchor,
+      screen_rect: screen,
+    } = item;
+    if (
+      ![largura, altura, columns, rows, frame_width, frame_height].every(
+        (value) => Number.isInteger(value) && value > 0,
+      ) ||
+      frame_width * columns !== largura ||
+      frame_height * rows !== altura ||
+      !Number.isInteger(duration_ms) ||
+      duration_ms < 0 ||
+      typeof loop !== "boolean"
+    )
+      continue;
+    if (
+      nine_slice !== undefined &&
+      (!Number.isInteger(nine_slice) ||
+        nine_slice < 1 ||
+        2 * nine_slice >= Math.min(largura, altura))
+    )
+      continue;
+    if (
+      anchor !== undefined &&
+      (!anchor ||
+        !Number.isInteger(anchor.x) ||
+        !Number.isInteger(anchor.y) ||
+        anchor.x < 0 ||
+        anchor.x >= frame_width ||
+        anchor.y < 0 ||
+        anchor.y >= frame_height)
+    )
+      continue;
+    if (
+      screen !== undefined &&
+      (!screen ||
+        ![screen.x, screen.y, screen.width, screen.height].every(Number.isInteger) ||
+        screen.x < 0 ||
+        screen.y < 0 ||
+        screen.width < 1 ||
+        screen.height < 1 ||
+        screen.x + screen.width > largura ||
+        screen.y + screen.height > altura)
+    )
+      continue;
     files.set(item.arquivo, item);
   }
   return files;
@@ -138,19 +224,34 @@ export function parseArtManifest(payload: unknown): Manifest {
 function loadManifest() {
   function load(version: 3 | 4 | 5 | 6) {
     return fetch(`/art/v${version}/manifest.json`, { signal: AbortSignal.timeout(2500) })
-    .then((response) => response.ok && response.headers.get("content-type")?.includes("json") ? response.json() : null)
-      .then(parseArtManifest).catch(() => emptyManifest);
+      .then((response) =>
+        response.ok && response.headers.get("content-type")?.includes("json")
+          ? response.json()
+          : null,
+      )
+      .then(parseArtManifest)
+      .catch(() => emptyManifest);
   }
-  return manifestRequest ??= Promise.all([load(3), load(4), load(5), load(6)]);
+  return (manifestRequest ??= Promise.all([load(3), load(4), load(5), load(6)]));
 }
 
 export function ArtProvider({ children }: { children: ReactNode }) {
   const [manifest, setManifest] = useState<Manifests | null>(null);
-  useEffect(() => { let active = true; void loadManifest().then((files) => { if (active) setManifest(files); }); return () => { active = false; }; }, []);
+  useEffect(() => {
+    let active = true;
+    void loadManifest().then((files) => {
+      if (active) setManifest(files);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   return <ArtManifest.Provider value={manifest}>{children}</ArtManifest.Provider>;
 }
 
-export function useArtReady() { return useContext(ArtManifest) !== null; }
+export function useArtReady() {
+  return useContext(ArtManifest) !== null;
+}
 
 export function useArtMetadata(name: string) {
   const manifest = useContext(ArtManifest);
@@ -160,7 +261,9 @@ export function useArtMetadata(name: string) {
   if (name.startsWith("/art/v3/")) return manifest?.[0].get(name.slice(8));
 }
 
-const supportsImageSet = typeof CSS === "undefined" || CSS.supports("background-image", 'image-set(url("a") type("image/webp") 1x)');
+const supportsImageSet =
+  typeof CSS === "undefined" ||
+  CSS.supports("background-image", 'image-set(url("a") type("image/webp") 1x)');
 
 export function webpUrl(url: string) {
   return url.startsWith("/art/") && url.endsWith(".png") ? url.slice(0, -4) + ".webp" : undefined;
@@ -170,12 +273,17 @@ export function artSources(url?: string, dense?: string) {
   const paths = dense && url ? [url, dense] : url ? [url] : [];
   const webp = paths.map(webpUrl).filter((path) => path !== undefined);
   const candidates = (files: string[]) => files.map((file, i) => `${file} ${i + 1}x`).join(", ");
-  const css = (files: string[], type = "") => files.map((file, i) => `url("${file}")${type} ${i + 1}x`);
+  const css = (files: string[], type = "") =>
+    files.map((file, i) => `url("${file}")${type} ${i + 1}x`);
   const options = [...css(webp, ' type("image/webp")'), ...css(paths)];
   return {
     srcSet: dense ? candidates(paths) : undefined,
     webpSrcSet: candidates(webp) || undefined,
-    imageSet: !url ? undefined : supportsImageSet && webp.length ? `image-set(${options.join(", ")})` : `url("${url}")`,
+    imageSet: !url
+      ? undefined
+      : supportsImageSet && webp.length
+        ? `image-set(${options.join(", ")})`
+        : `url("${url}")`,
   };
 }
 
@@ -189,7 +297,7 @@ export function useArt() {
     const v4 = pathV4 && manifest?.[1].get(`${pathV4}.png`);
     const meta = v5 || v4 || (path ? manifest?.[0].get(`${path}.png`) : undefined);
     const version = v5 ? 5 : v4 ? 4 : 3;
-    const name = meta ? `/art/v${version}/${meta.arquivo}` : fallback ?? v2;
+    const name = meta ? `/art/v${version}/${meta.arquivo}` : (fallback ?? v2);
     const url = name && artUrl(name);
     const dense = v5?.arquivo_2x ? `/art/v5/${v5.arquivo_2x}` : undefined;
     return { name, available: Boolean(meta), meta, url, ...artSources(url, dense) };
@@ -197,5 +305,7 @@ export function useArt() {
 }
 
 export function borderArt(art: ReturnType<ReturnType<typeof useArt>>): CSSProperties | undefined {
-  return art.url && art.meta?.nine_slice ? { borderImage: `${art.imageSet} ${art.meta.nine_slice} fill stretch` } : undefined;
+  return art.url && art.meta?.nine_slice
+    ? { borderImage: `${art.imageSet} ${art.meta.nine_slice} fill stretch` }
+    : undefined;
 }

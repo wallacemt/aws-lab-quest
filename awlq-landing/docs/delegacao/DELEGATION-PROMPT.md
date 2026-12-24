@@ -1,8 +1,9 @@
 # Prompt de delegação — Landing v2 (NÃO executar antes das imagens)
 
 **Pré-requisitos (checar antes de disparar):**
+
 1. Imagens geradas conforme `docs/artes/prompts/ASSETS-PROMPTS.md` e copiadas para `awlq-landing/public/art/` (pelo menos hero 1–5, mascote, ícones, stats; o resto pode vir depois e o agente deve tratar ausência com fallback).
-2. MCP do Magic UI: **configurado no escopo do projeto** em `awlq-landing/.mcp.json` (servidor `magicui`, `@magicuidesign/mcp`). Aprovar o servidor ao abrir a sessão dentro de `awlq-landing/`. (O comando `install claude` do CLI só escreve no Claude *Desktop*, por isso não foi usado.)
+2. MCP do Magic UI: **configurado no escopo do projeto** em `awlq-landing/.mcp.json` (servidor `magicui`, `@magicuidesign/mcp`). Aprovar o servidor ao abrir a sessão dentro de `awlq-landing/`. (O comando `install claude` do CLI só escreve no Claude _Desktop_, por isso não foi usado.)
 3. Branch `landing-refractor` limpa e atualizada com `origin/main`.
 
 **Decisões fechadas:** tema **claro** (creme/azul-céu); mascote **Nimbo**, uma nuvem pixel carismática; Magic UI no projeto da landing; landing conversa com o app **pela rede interna do Docker** (nginx da landing faz proxy same-origin de `/api/public/landing` → `rt-awslq-app:3000`, já feito em `nginx.conf`), e há **tela de loading** enquanto os dados chegam.
@@ -97,6 +98,7 @@ O MCP do Magic UI está em .mcp.json do projeto (servidor "magicui"); verifique 
 ---
 
 ## Pontos que eu (Claude principal) reviso depois de cada fase
+
 - Fase A: nenhum dado sensível no endpoint, CORS restrito, descrições fiéis às features reais, testes passando.
 - Fase B: fontes/tokens iguais aos do app, logo presente em nav/hero/footer, nada hardcoded vindo da API, métricas sem números falsos, reduced-motion, peso do bundle e das imagens.
 - Tela de loading: aparece, não pisca (<600ms), libera o scroll e o Lenis só depois; em erro/timeout cai no fallback sem travar.

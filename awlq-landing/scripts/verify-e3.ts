@@ -97,39 +97,64 @@ const expectDev = process.env.E3_DEV === "1";
 const heroOnly = process.env.E3_HERO_ONLY === "1";
 const failures: string[] = [];
 const scenes = [
-  ["cap2", "#certificacoes"], ["cap4", "#revisao"], ["flashcard", ".review-demo"],
-  ["cap5", "#mentor"], ["cap6", "#arena"], ["cap8", "#partida"],
-  ["console", ".feature-layout"], ["cta", ".final-content"], ["footer", "#rodape"],
+  ["cap2", "#certificacoes"],
+  ["cap4", "#revisao"],
+  ["flashcard", ".review-demo"],
+  ["cap5", "#mentor"],
+  ["cap6", "#arena"],
+  ["cap8", "#partida"],
+  ["console", ".feature-layout"],
+  ["cta", ".final-content"],
+  ["footer", "#rodape"],
 ] as const;
 
 async function checkArt(page: Page, selector: string, fitViewport = false) {
-  const issues = await page.locator(selector).first().evaluate((scope, fitViewport) => {
-    const problems: string[] = [];
-    const stage = scope.getBoundingClientRect();
-    const viewport = {
-      left: 0, top: 0, right: document.documentElement.clientWidth, bottom: innerHeight,
-    };
-    const outside = (box: DOMRect, bounds: Pick<DOMRect, "left" | "right" | "top" | "bottom">, axis: "x" | "y") =>
-      axis === "x" ? box.left < bounds.left - 2 || box.right > bounds.right + 2
-        : box.top < bounds.top - 2 || box.bottom > bounds.bottom + 2;
-    for (const art of scope.querySelectorAll<HTMLElement>('[data-art], img[src^="/art/"]')) {
-      const box = art.getBoundingClientRect();
-      const name = art.dataset.art ?? art.getAttribute("src");
-      if (!box.width || !box.height || getComputedStyle(art).visibility === "hidden") continue;
-      const rail = art.closest(".cert-marquee, .landing-reviews-window");
-      if (outside(box, stage, "y") || (!rail && outside(box, stage, "x"))) problems.push(`${name} excede ${scope.className || scope.id}`);
-      if ((!rail && outside(box, viewport, "x")) || (fitViewport && outside(box, viewport, "y"))) problems.push(`${name} excede a viewport`);
-      for (let parent = art.parentElement; parent && scope.contains(parent); parent = parent.parentElement) {
-        const { overflowX, overflowY } = getComputedStyle(parent);
-        const bounds = parent.getBoundingClientRect();
-        if ((parent !== rail && overflowX !== "visible" && outside(box, bounds, "x")) ||
-            (overflowY !== "visible" && outside(box, bounds, "y"))) {
-          problems.push(`${name} cortado por ${parent.className || parent.id}`);
+  const issues = await page
+    .locator(selector)
+    .first()
+    .evaluate((scope, fitViewport) => {
+      const problems: string[] = [];
+      const stage = scope.getBoundingClientRect();
+      const viewport = {
+        left: 0,
+        top: 0,
+        right: document.documentElement.clientWidth,
+        bottom: innerHeight,
+      };
+      const outside = (
+        box: DOMRect,
+        bounds: Pick<DOMRect, "left" | "right" | "top" | "bottom">,
+        axis: "x" | "y",
+      ) =>
+        axis === "x"
+          ? box.left < bounds.left - 2 || box.right > bounds.right + 2
+          : box.top < bounds.top - 2 || box.bottom > bounds.bottom + 2;
+      for (const art of scope.querySelectorAll<HTMLElement>('[data-art], img[src^="/art/"]')) {
+        const box = art.getBoundingClientRect();
+        const name = art.dataset.art ?? art.getAttribute("src");
+        if (!box.width || !box.height || getComputedStyle(art).visibility === "hidden") continue;
+        const rail = art.closest(".cert-marquee, .landing-reviews-window");
+        if (outside(box, stage, "y") || (!rail && outside(box, stage, "x")))
+          problems.push(`${name} excede ${scope.className || scope.id}`);
+        if ((!rail && outside(box, viewport, "x")) || (fitViewport && outside(box, viewport, "y")))
+          problems.push(`${name} excede a viewport`);
+        for (
+          let parent = art.parentElement;
+          parent && scope.contains(parent);
+          parent = parent.parentElement
+        ) {
+          const { overflowX, overflowY } = getComputedStyle(parent);
+          const bounds = parent.getBoundingClientRect();
+          if (
+            (parent !== rail && overflowX !== "visible" && outside(box, bounds, "x")) ||
+            (overflowY !== "visible" && outside(box, bounds, "y"))
+          ) {
+            problems.push(`${name} cortado por ${parent.className || parent.id}`);
+          }
         }
       }
-    }
-    return problems;
-  }, fitViewport);
+      return problems;
+    }, fitViewport);
   failures.push(...issues.map((issue) => `${page.viewportSize()?.width}px ${selector}: ${issue}`));
 }
 
@@ -140,17 +165,27 @@ async function checkConsole(page: Page) {
     const screen = node.querySelector("#console-preview")!.getBoundingClientRect();
     const scanlines = node.querySelector(".console-scanlines")!;
     return [
-      screen.x - frame.x - frame.width / 4, screen.y - frame.y - frame.height / 4,
-      screen.width - frame.width / 2, screen.height - frame.height / 2,
+      screen.x - frame.x - frame.width / 4,
+      screen.y - frame.y - frame.height / 4,
+      screen.width - frame.width / 2,
+      screen.height - frame.height / 2,
       1 - Number(getComputedStyle(scanlines).opacity),
     ];
   });
-  assert.ok(delta.every((value) => Math.abs(value) < 1), JSON.stringify(delta));
+  assert.ok(
+    delta.every((value) => Math.abs(value) < 1),
+    JSON.stringify(delta),
+  );
   await page.locator(".cartridge").nth(1).press("Enter");
   assert.equal(await page.locator(".cartridge").nth(1).getAttribute("aria-pressed"), "true");
-  assert.match(await page.locator(".console-open").getAttribute("href") ?? "", /\/lab$/);
-  const overflow = await page.locator("#console-preview").evaluate((node) => node.scrollHeight - node.clientHeight);
-  if (overflow > 2) failures.push(`${page.viewportSize()?.width}px: o conteúdo do console excede a tela em ${overflow}px`);
+  assert.match((await page.locator(".console-open").getAttribute("href")) ?? "", /\/lab$/);
+  const overflow = await page
+    .locator("#console-preview")
+    .evaluate((node) => node.scrollHeight - node.clientHeight);
+  if (overflow > 2)
+    failures.push(
+      `${page.viewportSize()?.width}px: o conteúdo do console excede a tela em ${overflow}px`,
+    );
 }
 
 async function verify(width: number, height: number) {
@@ -161,19 +196,30 @@ async function verify(width: number, height: number) {
   await shot(missing.page, width + "-loading");
   await ready(missing.page);
   if (!baseline) {
-    assert.doesNotMatch(await missing.page.locator("body").innerText(), /404|api (?:do app )?(?:unavailable|indisponível|no disponible)/i);
+    assert.doesNotMatch(
+      await missing.page.locator("body").innerText(),
+      /404|api (?:do app )?(?:unavailable|indisponível|no disponible)/i,
+    );
     assert.equal(await missing.page.locator(".final-proof").count(), 0);
-    assert.equal(missing.warnings.some((warning) => warning.includes("Falha ao carregar os dados da landing")), expectDev);
+    assert.equal(
+      missing.warnings.some((warning) => warning.includes("Falha ao carregar os dados da landing")),
+      expectDev,
+    );
     assert.deepEqual(missing.errors, []);
     await checkArt(missing.page, ".hero", true);
     const sky = (await missing.page.locator(".layer-sky img").boundingBox())!;
     const hero = (await missing.page.locator(".hero").boundingBox())!;
-    assert.ok(Math.abs(sky.height - hero.height) < 1 && Math.abs(sky.width - hero.width) < 1, "A arte do céu deve preencher o hero.");
+    assert.ok(
+      Math.abs(sky.height - hero.height) < 1 && Math.abs(sky.width - hero.width) < 1,
+      "A arte do céu deve preencher o hero.",
+    );
   }
   await shot(missing.page, width + "-hero-404");
   await missing.page.close();
   if (expectDev || heroOnly) {
-    console.log(`Firefox ${width}px: API 404 com UI silenciosa${expectDev ? " e console.warn em desenvolvimento" : ""}.`);
+    console.log(
+      `Firefox ${width}px: API 404 com UI silenciosa${expectDev ? " e console.warn em desenvolvimento" : ""}.`,
+    );
     return;
   }
 
@@ -182,14 +228,24 @@ async function verify(width: number, height: number) {
   await page.locator(".feature-layout").waitFor({ state: "attached" });
   if (!baseline) {
     assert.equal(await page.locator("html").getAttribute("lang"), "pt-BR");
-    assert.ok(await page.locator(".final-proof li").count() === 2);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
-    const worlds = await page.locator(".world").evaluateAll((nodes) => nodes.map((node) => {
-      const { top, bottom } = node.getBoundingClientRect();
-      return { top, bottom };
-    }));
+    assert.ok((await page.locator(".final-proof li").count()) === 2);
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+      0,
+    );
+    const worlds = await page.locator(".world").evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { top, bottom } = node.getBoundingClientRect();
+        return { top, bottom };
+      }),
+    );
     assert.equal(worlds.length, 6);
-    assert.ok(worlds.every(({ top }, i) => !i || Math.abs(worlds[i - 1].bottom - top) < 1), JSON.stringify(worlds));
+    assert.ok(
+      worlds.every(({ top }, i) => !i || Math.abs(worlds[i - 1].bottom - top) < 1),
+      JSON.stringify(worlds),
+    );
   }
   for (const [name, selector] of scenes) {
     const offset = baseline ? 86 : name === "console" ? (width >= 900 ? 116 : 100) : 0;
@@ -205,7 +261,8 @@ async function verify(width: number, height: number) {
       await go(page, selector, offset);
     }
     if (!baseline) {
-      if (["cap2", "cap4", "cap5"].includes(name)) await checkArt(page, `${selector} .chapter-stage`, true);
+      if (["cap2", "cap4", "cap5"].includes(name))
+        await checkArt(page, `${selector} .chapter-stage`, true);
       else if (name === "footer") await checkArt(page, "#rodape", true);
       else if (name === "cta") await checkArt(page, "#partida", true);
     }
@@ -218,8 +275,10 @@ async function verify(width: number, height: number) {
     const menu = page.locator(".hud-menu");
     if (await menu.isVisible()) await menu.click();
     await page.locator('.hud-tab[href="#arena"]').click();
-    await page.waitForFunction(() => Math.abs(document.getElementById("arena")!.getBoundingClientRect().top) < 2);
-    await page.evaluate(() => scrollBy(0, innerHeight * .18));
+    await page.waitForFunction(
+      () => Math.abs(document.getElementById("arena")!.getBoundingClientRect().top) < 2,
+    );
+    await page.evaluate(() => scrollBy(0, innerHeight * 0.18));
     await page.waitForTimeout(200);
     const stage = (await page.locator(".arena-game").boundingBox())!;
     assert.ok(Math.abs(stage.y) < 2 && Math.abs(stage.height - height) < 2, JSON.stringify(stage));
@@ -236,7 +295,10 @@ async function verify(width: number, height: number) {
       await checkArt(page, ".arena-game", true);
       if (hp < 3) {
         assert.equal(await boss.evaluate((button) => getComputedStyle(button).boxShadow), "none");
-        assert.equal(await boss.evaluate((button) => getComputedStyle(button).outlineStyle), "none");
+        assert.equal(
+          await boss.evaluate((button) => getComputedStyle(button).outlineStyle),
+          "none",
+        );
       }
     }
     await shot(page, width + "-arena-hp" + hp);
@@ -245,9 +307,17 @@ async function verify(width: number, height: number) {
 
   if (!baseline) {
     for (const selector of [
-      "#certificacoes .cert-section", "#recursos .chapter-stage", ".feature-layout",
-      "#ranking .chapter-stage", ".ranking-demo", ".level-section", ".achievements-section",
-      "#biblioteca", ".stats-section", "#depoimentos", "#changelog",
+      "#certificacoes .cert-section",
+      "#recursos .chapter-stage",
+      ".feature-layout",
+      "#ranking .chapter-stage",
+      ".ranking-demo",
+      ".level-section",
+      ".achievements-section",
+      "#biblioteca",
+      ".stats-section",
+      "#depoimentos",
+      "#changelog",
     ]) {
       await go(page, selector, 108);
       await checkArt(page, selector);
@@ -256,8 +326,15 @@ async function verify(width: number, height: number) {
     await go(page, "#revisao", 0);
     const top = page.getByRole("link", { name: "Voltar ao topo" });
     await top.focus();
-    assert.equal(await page.locator("html").evaluate((node) => getComputedStyle(node).scrollbarColor), "rgb(117, 75, 161) rgb(253, 243, 227)");
-    assert.ok(await page.locator(".scroll-indicator i").evaluate((node) => Number(node.style.getPropertyValue("--scroll-progress"))) > 0);
+    assert.equal(
+      await page.locator("html").evaluate((node) => getComputedStyle(node).scrollbarColor),
+      "rgb(117, 75, 161) rgb(253, 243, 227)",
+    );
+    assert.ok(
+      (await page
+        .locator(".scroll-indicator i")
+        .evaluate((node) => Number(node.style.getPropertyValue("--scroll-progress")))) > 0,
+    );
     await shot(page, width + "-rolagem");
     await top.press("Enter");
     await page.waitForFunction(() => scrollY < 2 && document.activeElement?.id === "inicio");
@@ -286,10 +363,18 @@ async function verify(width: number, height: number) {
 
 try {
   console.log(`Firefox ${browser.version()}`);
-  const widths = [[1920, 1080], [1280, 900], [768, 850], [375, 812]]
-    .filter(([width]) => !process.env.E3_WIDTH || width === Number(process.env.E3_WIDTH));
+  const widths = [
+    [1920, 1080],
+    [1280, 900],
+    [768, 850],
+    [375, 812],
+  ].filter(([width]) => !process.env.E3_WIDTH || width === Number(process.env.E3_WIDTH));
   for (const [width, height] of widths) await verify(width, height);
-  assert.deepEqual([...new Set(failures)], [], "Foram encontrados recortes ou estouros no enquadramento.");
+  assert.deepEqual(
+    [...new Set(failures)],
+    [],
+    "Foram encontrados recortes ou estouros no enquadramento.",
+  );
   if (!baseline) console.log("Verificação de enquadramento sem falhas.");
 } finally {
   await browser.close();

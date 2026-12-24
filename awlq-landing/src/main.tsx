@@ -12,6 +12,8 @@ import "./loading/loading.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <I18nProvider><App /></I18nProvider>
+    <I18nProvider>
+      <App />
+    </I18nProvider>
   </StrictMode>,
 );

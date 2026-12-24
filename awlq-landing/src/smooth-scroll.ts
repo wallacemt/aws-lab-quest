@@ -20,13 +20,25 @@ export function pausePageScroll() {
 
 /** Lenis drives the scroll; GSAP's ticker drives Lenis so ScrollTrigger stays in sync. */
 export function initSmoothScroll() {
-  const lenis = reducedMotion() ? null : new Lenis({ lerp: 0.082, wheelMultiplier: 0.88, syncTouch: false, smoothWheel: true });
+  const lenis = reducedMotion()
+    ? null
+    : new Lenis({ lerp: 0.082, wheelMultiplier: 0.88, syncTouch: false, smoothWheel: true });
   activeLenis = lenis;
   lenis?.on("scroll", ScrollTrigger.update);
 
   function navigate(event: MouseEvent) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const anchor = event.composedPath().find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement);
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    const anchor = event
+      .composedPath()
+      .find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement);
     const hash = anchor?.getAttribute("href");
     if (!hash?.startsWith("#") || anchor?.target || anchor?.hasAttribute("download")) return;
     const target = document.getElementById(hash.slice(1));
@@ -37,7 +49,8 @@ export function initSmoothScroll() {
     function focusTarget() {
       if (hash === "#inicio" || hash === "#conteudo") target?.focus({ preventScroll: true });
     }
-    if (lenis && !reducedMotion()) lenis.scrollTo(hash === "#inicio" ? 0 : target, { onComplete: focusTarget });
+    if (lenis && !reducedMotion())
+      lenis.scrollTo(hash === "#inicio" ? 0 : target, { onComplete: focusTarget });
     else {
       if (hash === "#inicio") window.scrollTo(0, 0);
       else target.scrollIntoView();

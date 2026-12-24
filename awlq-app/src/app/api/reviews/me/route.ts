@@ -32,17 +32,26 @@ export async function PUT(request: NextRequest) {
     return Response.json({ error: "Escolha uma nota de 1 a 5 estrelas." }, { status: 400 });
   }
   if (publicConsent !== true) {
-    return Response.json({ error: "Autorize a publicação para enviar sua avaliação." }, { status: 400 });
+    return Response.json(
+      { error: "Autorize a publicação para enviar sua avaliação." },
+      { status: 400 },
+    );
   }
 
   const cleanText = typeof text === "string" ? sanitizeUserText(text) : "";
   if (cleanText.length < REVIEW_MIN_LENGTH || cleanText.length > REVIEW_MAX_LENGTH) {
-    return Response.json({
-      error: `Escreva entre ${REVIEW_MIN_LENGTH} e ${REVIEW_MAX_LENGTH} caracteres.`,
-    }, { status: 400 });
+    return Response.json(
+      {
+        error: `Escreva entre ${REVIEW_MIN_LENGTH} e ${REVIEW_MAX_LENGTH} caracteres.`,
+      },
+      { status: 400 },
+    );
   }
   if (/[<>]/.test(cleanText)) {
-    return Response.json({ error: "Escreva sua avaliação em texto simples, sem HTML." }, { status: 400 });
+    return Response.json(
+      { error: "Escreva sua avaliação em texto simples, sem HTML." },
+      { status: 400 },
+    );
   }
 
   const rateLimit = await checkRateLimit(auth.user.id, "reviews:write", 5, 60);

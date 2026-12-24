@@ -1,5 +1,6 @@
 Run NÃO interativo: não pergunte nada, continue sobre o existente. Sem commit. Rode `bun run lint` ao fim.
 Ajustes finais (veja src/sections/Hero.tsx, Collections.tsx, src/styles.css):
+
 1. HERO: o título "AWS Lab Quest" está BRANCO sobre miolo creme da moldura (ilegível). Use cor escura #2a1650 com contorno/sombra dura clara 3px (ou fundo roxo escuro no miolo com texto creme), centralizado, sem letter-spacing exagerado. O balão de fala está deslocado para a direita: centralize no eixo da página (margin-inline:auto, left:50% translateX(-50%)), largura max 560px. "Follow Nimbo" / "Seguir o Nimbo": texto creme #fff7e0 com sombra dura escura, ≥14px, sem azul-petróleo sobre azul.
 2. NÍVEIS: título "Levels and XP" e subtítulo estão escuros sobre fundo escuro: use creme #fff7e0 + text-shadow 3px 3px 0 #1b1033. Os cartões dos níveis estão altos demais com vazio no meio: altura auto (min 220px), ícone centralizado no topo (todos na mesma altura, 72–96px), nome e XP logo abaixo, tudo alinhado igual nas 6 colunas.
 3. CONQUISTAS: mantenha o mural grande; garanta título "Achievements" e texto legíveis, e as medalhas reais das conquistas do banco centralizadas sobre os slots do mural (posicionamento % no container com aspect-ratio da imagem), com title/aria-label.

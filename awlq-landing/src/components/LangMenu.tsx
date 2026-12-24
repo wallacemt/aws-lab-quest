@@ -1,7 +1,11 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { languages, useI18n, type Locale } from "../i18n";
 
-const languageNames: Record<Locale, string> = { "pt-BR": "Português", en: "English", es: "Español" };
+const languageNames: Record<Locale, string> = {
+  "pt-BR": "Português",
+  en: "English",
+  es: "Español",
+};
 const code = (locale: Locale) => locale.slice(0, 2).toUpperCase();
 
 export function LangMenu() {
@@ -38,7 +42,9 @@ export function LangMenu() {
       case "ArrowUp": {
         event.preventDefault();
         const step = event.key === "ArrowDown" ? 1 : -1;
-        setActive(active === undefined ? selected : (active + step + languages.length) % languages.length);
+        setActive(
+          active === undefined ? selected : (active + step + languages.length) % languages.length,
+        );
         break;
       }
       case "Home":
@@ -59,27 +65,56 @@ export function LangMenu() {
     }
   }
 
-  return <div className="act-lang" ref={root}>
-    <button type="button" className="act-lang-trigger act-pixel" role="combobox"
-      aria-label={t("language")} aria-expanded={open} aria-controls={id}
-      aria-activedescendant={open ? `${id}-${active}` : undefined}
-      onClick={(event) => {
-        event.currentTarget.focus();
-        setActive(open ? undefined : selected);
-      }}
-      onBlur={() => setActive(undefined)} onKeyDown={onKeyDown} data-cursor="pointer">
-      <span lang={lang}>{code(lang)}</span>
-      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-        <path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      </svg>
-    </button>
-    <div id={id} className="act-lang-list" role="listbox" aria-label={t("language")} hidden={!open}>
-      {languages.map((locale, index) => <div key={locale} id={`${id}-${index}`} role="option" lang={locale}
-        aria-selected={locale === lang} data-highlighted={active === index} data-cursor="pointer"
-        onPointerMove={() => setActive(index)} onPointerDown={(event) => event.preventDefault()}
-        onClick={() => choose(index)}>
-        <span>{languageNames[locale]}</span><span className="act-pixel" aria-hidden="true">{code(locale)}</span>
-      </div>)}
+  return (
+    <div className="act-lang" ref={root}>
+      <button
+        type="button"
+        className="act-lang-trigger act-pixel"
+        role="combobox"
+        aria-label={t("language")}
+        aria-expanded={open}
+        aria-controls={id}
+        aria-activedescendant={open ? `${id}-${active}` : undefined}
+        onClick={(event) => {
+          event.currentTarget.focus();
+          setActive(open ? undefined : selected);
+        }}
+        onBlur={() => setActive(undefined)}
+        onKeyDown={onKeyDown}
+        data-cursor="pointer"
+      >
+        <span lang={lang}>{code(lang)}</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      </button>
+      <div
+        id={id}
+        className="act-lang-list"
+        role="listbox"
+        aria-label={t("language")}
+        hidden={!open}
+      >
+        {languages.map((locale, index) => (
+          <div
+            key={locale}
+            id={`${id}-${index}`}
+            role="option"
+            lang={locale}
+            aria-selected={locale === lang}
+            data-highlighted={active === index}
+            data-cursor="pointer"
+            onPointerMove={() => setActive(index)}
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={() => choose(index)}
+          >
+            <span>{languageNames[locale]}</span>
+            <span className="act-pixel" aria-hidden="true">
+              {code(locale)}
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
-  </div>;
+  );
 }

@@ -10,7 +10,7 @@ const NAV_LINKS = [
   { id: "depoimentos", label: "depoimentos" },
 ] as const;
 
-type Destination = typeof NAV_LINKS[number]["id"];
+type Destination = (typeof NAV_LINKS)[number]["id"];
 
 export function Nav({ entered }: { entered: boolean }) {
   const nav = useRef<HTMLElement>(null);
@@ -28,7 +28,9 @@ export function Nav({ entered }: { entered: boolean }) {
     const marker = indicator.current;
     if (!entered || !menu || !bar || !main || !marker) return;
 
-    const activeLine = Number.parseFloat(getComputedStyle(menu).getPropertyValue("--nav-clearance"));
+    const activeLine = Number.parseFloat(
+      getComputedStyle(menu).getPropertyValue("--nav-clearance"),
+    );
     let frame = 0;
     let scenes: HTMLElement[] = [];
     let targets: { id: Destination; section: HTMLElement }[] = [];
@@ -64,7 +66,10 @@ export function Nav({ entered }: { entered: boolean }) {
 
     function collect() {
       const nextScenes = Array.from(main!.querySelectorAll<HTMLElement>("[data-nav]"));
-      if (scenes.length !== nextScenes.length || scenes.some((scene, index) => scene !== nextScenes[index])) {
+      if (
+        scenes.length !== nextScenes.length ||
+        scenes.some((scene, index) => scene !== nextScenes[index])
+      ) {
         observer.disconnect();
         scenes = nextScenes;
         scenes.forEach((scene) => observer.observe(scene));
@@ -74,16 +79,30 @@ export function Nav({ entered }: { entered: boolean }) {
         return section ? [{ id, section }] : [];
       });
       const ids = targets.map(({ id }) => id);
-      setReady((previous) => previous.join() === ids.join() ? previous : ids);
+      setReady((previous) => (previous.join() === ids.join() ? previous : ids));
       schedule();
     }
 
     const mutations = new MutationObserver((records) => {
-      if (records.some((record) => record.type === "attributes" ||
-        [...record.addedNodes, ...record.removedNodes].some((node) =>
-          node instanceof Element && (node.matches("[id], [data-nav]") || node.querySelector("[id], [data-nav]"))))) collect();
+      if (
+        records.some(
+          (record) =>
+            record.type === "attributes" ||
+            [...record.addedNodes, ...record.removedNodes].some(
+              (node) =>
+                node instanceof Element &&
+                (node.matches("[id], [data-nav]") || node.querySelector("[id], [data-nav]")),
+            ),
+        )
+      )
+        collect();
     });
-    mutations.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ["id", "data-nav"] });
+    mutations.observe(main, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["id", "data-nav"],
+    });
     resize.observe(document.body);
     for (const item of menu.querySelectorAll(".act-nav-item")) resize.observe(item);
     window.addEventListener("scroll", schedule, { passive: true });
@@ -99,25 +118,51 @@ export function Nav({ entered }: { entered: boolean }) {
     };
   }, [entered]);
 
-  return <header>
-    <span ref={fill} className="act-page-progress" aria-hidden="true" />
-    <nav ref={nav} className="act-nav" data-theme="dark" aria-label={t("nav")}>
-      <a href="#inicio" className="act-brand act-pixel" aria-label={t("home")} data-cursor="pointer">
-        <img src="/brand/lq-symbol.svg" width="30" height="30" alt="" decoding="async" /> <span>Lab Quest</span>
-      </a>
-      <div className="act-nav-links">
-        {NAV_LINKS.map(({ id, label }) => <span key={id} className="act-nav-item">
-          {ready.includes(id)
-            ? <a ref={(node) => { links.current[id] = node; }} href={`#${id}`}
-              aria-current={current === id ? "location" : undefined} data-cursor="pointer">{t(label)}</a>
-            : <span role="link" aria-disabled="true" title={import.meta.env.DEV ? t("v9Soon") : undefined}>{t(label)}</span>}
-        </span>)}
-        <span ref={indicator} className="act-nav-indicator" aria-hidden="true" />
-      </div>
-      <div className="act-nav-actions">
-        <LangMenu />
-        <CtaButton variant="nav" enabled={entered} />
-      </div>
-    </nav>
-  </header>;
+  return (
+    <header>
+      <span ref={fill} className="act-page-progress" aria-hidden="true" />
+      <nav ref={nav} className="act-nav" data-theme="dark" aria-label={t("nav")}>
+        <a
+          href="#inicio"
+          className="act-brand act-pixel"
+          aria-label={t("home")}
+          data-cursor="pointer"
+        >
+          <img src="/brand/lq-symbol.svg" width="30" height="30" alt="" decoding="async" />{" "}
+          <span>Lab Quest</span>
+        </a>
+        <div className="act-nav-links">
+          {NAV_LINKS.map(({ id, label }) => (
+            <span key={id} className="act-nav-item">
+              {ready.includes(id) ? (
+                <a
+                  ref={(node) => {
+                    links.current[id] = node;
+                  }}
+                  href={`#${id}`}
+                  aria-current={current === id ? "location" : undefined}
+                  data-cursor="pointer"
+                >
+                  {t(label)}
+                </a>
+              ) : (
+                <span
+                  role="link"
+                  aria-disabled="true"
+                  title={import.meta.env.DEV ? t("v9Soon") : undefined}
+                >
+                  {t(label)}
+                </span>
+              )}
+            </span>
+          ))}
+          <span ref={indicator} className="act-nav-indicator" aria-hidden="true" />
+        </div>
+        <div className="act-nav-actions">
+          <LangMenu />
+          <CtaButton variant="nav" enabled={entered} />
+        </div>
+      </nav>
+    </header>
+  );
 }

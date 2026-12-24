@@ -102,9 +102,7 @@ try {
   ]) {
     if (process.env.D3_WIDTH && width !== Number(process.env.D3_WIDTH)) continue;
     const { page, requests, errors } = await open(width, height, "mock");
-    await page
-      .locator(".loading-bg")
-      .waitFor({ state: "attached", timeout: 45_000 });
+    await page.locator(".loading-bg").waitFor({ state: "attached", timeout: 45_000 });
     await shot(page, `${width}-veu`);
     await ready(page);
     await page.waitForTimeout(350);

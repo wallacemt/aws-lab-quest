@@ -10,11 +10,11 @@ A ampliação desktop mira 58% da altura visível e é limitada a 108% da largur
 
 ## Arquivos
 
-| Ação | Arquivos |
-| --- | --- |
-| Criados | `src/acts/Act1Street.tsx`, `src/acts/acts.css`, `src/acts/shared/{tokens.css,Sprite.tsx,Hotspot.tsx,useActProgress.ts,WordReveal.tsx,CountUp.tsx}` |
-| Alterados | `index.html`, `src/{App.tsx,main.tsx,intro.ts,styles.css}`, `src/components/Nav.tsx`, `src/i18n/{pt-BR,en,es}.ts` |
-| Removidos | `src/sections/Hero.tsx`, `src/story/Companion.tsx`, estilos do Hero, do Companion e da navegação anterior |
+| Ação      | Arquivos                                                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Criados   | `src/acts/Act1Street.tsx`, `src/acts/acts.css`, `src/acts/shared/{tokens.css,Sprite.tsx,Hotspot.tsx,useActProgress.ts,WordReveal.tsx,CountUp.tsx}` |
+| Alterados | `index.html`, `src/{App.tsx,main.tsx,intro.ts,styles.css}`, `src/components/Nav.tsx`, `src/i18n/{pt-BR,en,es}.ts`                                  |
+| Removidos | `src/sections/Hero.tsx`, `src/story/Companion.tsx`, estilos do Hero, do Companion e da navegação anterior                                          |
 
 `useActProgress(ref, onProgress)` emite progresso normalizado por ScrollTrigger. `WordReveal` e `CountUp` preenchem o `progressRef` recebido com um callback que atualiza o DOM. Um consumidor futuro pode repassar o valor do hook com `(progress) => progressRef.current?.(progress)`. Com movimento reduzido, a revelação e o contador mostram o estado final.
 
@@ -22,12 +22,12 @@ A ampliação desktop mira 58% da altura visível e é limitada a 108% da largur
 
 A primeira e a última linha foram lidas em RGB com PIL. Os tokens usam o pixel mais frequente de cada borda, que tem pequenas variações de compressão e da própria arte.
 
-| Token | Borda | Cor modal | Ocorrências |
-| --- | --- | --- | ---: |
-| `--scene-hero-top` | Primeira linha de `hero-street.webp` | `#ccaafc` | 980 de 3.840 |
-| `--scene-hero-mobile-top` | Primeira linha de `hero-street-mobile.webp` | `#bf9ff5` | 880 de 1.440 |
-| `--scene-bridge-top` | Primeira linha de `blend-dawn-day.webp` | `#fed1be` | 2.486 de 3.840 |
-| `--scene-bridge-bottom` | Última linha de `blend-dawn-day.webp` | `#88d1fd` | 1.923 de 3.840 |
+| Token                     | Borda                                       | Cor modal |    Ocorrências |
+| ------------------------- | ------------------------------------------- | --------- | -------------: |
+| `--scene-hero-top`        | Primeira linha de `hero-street.webp`        | `#ccaafc` |   980 de 3.840 |
+| `--scene-hero-mobile-top` | Primeira linha de `hero-street-mobile.webp` | `#bf9ff5` |   880 de 1.440 |
+| `--scene-bridge-top`      | Primeira linha de `blend-dawn-day.webp`     | `#fed1be` | 2.486 de 3.840 |
+| `--scene-bridge-bottom`   | Última linha de `blend-dawn-day.webp`       | `#88d1fd` | 1.923 de 3.840 |
 
 Na primeira linha desktop, esquerda, centro e direita deram `#caa8fc`, `#cba9fb` e `#c9aafb`. No mobile, deram `#be9ef4`, `#bf9ff5` e `#be9ef4`. A borda inferior da rua varia com a ilustração. O gradiente dissolve essa borda na cor de entrada da ponte.
 
@@ -35,19 +35,19 @@ Na primeira linha desktop, esquerda, centro e direita deram `#caa8fc`, `#cba9fb`
 
 O cálculo linearizou os canais sRGB, aplicou os pesos de luminância relativa 0,2126, 0,7152 e 0,0722 e dividiu `(Lclaro + 0,05)` por `(Lescuro + 0,05)`. A tabela usa cores compostas com o pior fundo teórico para os painéis e para as alfas indicadas do scrim. Esses valores caracterizam as combinações de CSS e as amostras do arquivo, sem leitura de pixels em uma captura do navegador.
 
-| Uso | Texto ou sinal | Fundo de cálculo | Contraste |
-| --- | --- | --- | ---: |
-| Título e rótulo na faixa de 96% do scrim | `#1d1233` | `#f5ecdd`, papel a 96% sobre preto | 15,11:1 |
-| Itálico do título | `#b34a00` | `#f5ecdd`, papel a 96% sobre preto | 4,60:1 |
-| Corpo, link secundário e dica na faixa de 72% do scrim | `#1d1233` | `#b8b1a6`, papel a 72% sobre preto | 8,32:1 |
-| Itálico sobre as duas amostras de céu sem scrim | `#b34a00` | `#ccaafc` e `#bf9ff5` | 2,75:1 e 2,44:1 |
-| CTA primário | `#1d1233` | `#ff9900` | 8,27:1 |
-| Rótulos do Nav escuro | `#fff6e6` | `#6c677b`, noite a 62% sobre branco | 5,07:1 |
-| Rótulos do Nav claro | `#1d1233` | `#c7c0b3`, papel a 78% sobre preto | 9,79:1 |
-| Tooltip e cartão móvel | `#fff6e6` | `#251e3b`, noite a 92% sobre branco | 14,75:1 |
-| Chips e opções de idioma | `#fff6e6` | `#120a2a` | 17,76:1 |
-| Fechar cartão | `#fff6e6` | `#241446` | 15,49:1 |
-| Foco laranja sobre o halo escuro | `#ff9900` | `#120a2a` | 8,90:1 |
+| Uso                                                    | Texto ou sinal | Fundo de cálculo                    |       Contraste |
+| ------------------------------------------------------ | -------------- | ----------------------------------- | --------------: |
+| Título e rótulo na faixa de 96% do scrim               | `#1d1233`      | `#f5ecdd`, papel a 96% sobre preto  |         15,11:1 |
+| Itálico do título                                      | `#b34a00`      | `#f5ecdd`, papel a 96% sobre preto  |          4,60:1 |
+| Corpo, link secundário e dica na faixa de 72% do scrim | `#1d1233`      | `#b8b1a6`, papel a 72% sobre preto  |          8,32:1 |
+| Itálico sobre as duas amostras de céu sem scrim        | `#b34a00`      | `#ccaafc` e `#bf9ff5`               | 2,75:1 e 2,44:1 |
+| CTA primário                                           | `#1d1233`      | `#ff9900`                           |          8,27:1 |
+| Rótulos do Nav escuro                                  | `#fff6e6`      | `#6c677b`, noite a 62% sobre branco |          5,07:1 |
+| Rótulos do Nav claro                                   | `#1d1233`      | `#c7c0b3`, papel a 78% sobre preto  |          9,79:1 |
+| Tooltip e cartão móvel                                 | `#fff6e6`      | `#251e3b`, noite a 92% sobre branco |         14,75:1 |
+| Chips e opções de idioma                               | `#fff6e6`      | `#120a2a`                           |         17,76:1 |
+| Fechar cartão                                          | `#fff6e6`      | `#241446`                           |         15,49:1 |
+| Foco laranja sobre o halo escuro                       | `#ff9900`      | `#120a2a`                           |          8,90:1 |
 
 ## O que o dono deve conferir no navegador
 

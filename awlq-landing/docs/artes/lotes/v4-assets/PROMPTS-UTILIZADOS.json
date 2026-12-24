@@ -136,11 +136,7 @@
       "kind": "sheet",
       "alpha": true,
       "loop": false,
-      "states": [
-        "normal",
-        "hover",
-        "pressed"
-      ]
+      "states": ["normal", "hover", "pressed"]
     },
     {
       "path": "cta/cta-confetti-loop",
@@ -232,13 +228,7 @@
       "kind": "sheet",
       "alpha": true,
       "loop": false,
-      "states": [
-        "account",
-        "login",
-        "changelog",
-        "github",
-        "privacy"
-      ]
+      "states": ["account", "login", "changelog", "github", "privacy"]
     },
     {
       "path": "footer/footer-stars-twinkle",
@@ -326,12 +316,7 @@
       "kind": "sheet",
       "alpha": true,
       "loop": false,
-      "states": [
-        "front",
-        "turn",
-        "back",
-        "success"
-      ]
+      "states": ["front", "turn", "back", "success"]
     },
     {
       "path": "story/props-set",
@@ -347,14 +332,7 @@
         "x": 96,
         "y": 180
       },
-      "states": [
-        "cartridge",
-        "books",
-        "flashcards",
-        "chest-closed",
-        "chest-open",
-        "flag"
-      ]
+      "states": ["cartridge", "books", "flashcards", "chest-closed", "chest-open", "flag"]
     },
     {
       "path": "story/trail-loop",

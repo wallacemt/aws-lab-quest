@@ -1,72 +1,223 @@
 /* Loading V9 + onda de nuvens. A landing só fica visível quando a onda cobre a tela. */
-.landing:not(.is-revealed) { visibility: hidden; }
+.landing:not(.is-revealed) {
+  visibility: hidden;
+}
 
-.loader { position: fixed; inset: 0; z-index: calc(var(--z-nav) + 50); overflow: hidden; contain: layout paint; }
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-nav) + 50);
+  overflow: hidden;
+  contain: layout paint;
+}
 
 .loader-screen {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
   /* Mesmo céu do topo do hero: o loading já "é" a manhã de Cloud Town. */
-  background: linear-gradient(180deg, var(--lilac) 0%, var(--scene-hero-top) 38%, #e9cdf4 72%, var(--scene-street-bottom) 100%);
+  background: linear-gradient(
+    180deg,
+    var(--lilac) 0%,
+    var(--scene-hero-top) 38%,
+    #e9cdf4 72%,
+    var(--scene-street-bottom) 100%
+  );
   color: var(--ink);
 }
-.loader-stage { display: grid; justify-items: center; gap: 0; translate: 0 -2svh; }
-
-.loader-nimbo { position: relative; animation: loader-bob 2.4s var(--ease) infinite alternate; }
-.loader-nimbo[data-state="sleep"] { animation-duration: 3.6s; }
-.loader-nimbo[data-state="ready"] { animation: loader-hop .5s var(--ease) both; }
-.loader-nimbo .act-sprite { display: block; }
-.loader-shadow {
-  width: 64px; height: 8px; margin-top: 2px; border-radius: 50%;
-  background: rgba(59, 42, 99, .2); animation: loader-shadow 2.4s var(--ease) infinite alternate;
+.loader-stage {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  translate: 0 -2svh;
 }
-.loader-z { position: absolute; top: 4px; right: -10px; font: 12px/1 "Press Start 2P", monospace; color: var(--ink-2); }
-.loader-z i { display: block; font-style: normal; animation: loader-z 2.4s var(--ease) infinite; }
-.loader-z i + i { margin: -18px 0 0 12px; font-size: 9px; animation-delay: 1.2s; }
+
+.loader-nimbo {
+  position: relative;
+  animation: loader-bob 2.4s var(--ease) infinite alternate;
+}
+.loader-nimbo[data-state="sleep"] {
+  animation-duration: 3.6s;
+}
+.loader-nimbo[data-state="ready"] {
+  animation: loader-hop 0.5s var(--ease) both;
+}
+.loader-nimbo .act-sprite {
+  display: block;
+}
+.loader-shadow {
+  width: 64px;
+  height: 8px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: rgba(59, 42, 99, 0.2);
+  animation: loader-shadow 2.4s var(--ease) infinite alternate;
+}
+.loader-z {
+  position: absolute;
+  top: 4px;
+  right: -10px;
+  font:
+    12px/1 "Press Start 2P",
+    monospace;
+  color: var(--ink-2);
+}
+.loader-z i {
+  display: block;
+  font-style: normal;
+  animation: loader-z 2.4s var(--ease) infinite;
+}
+.loader-z i + i {
+  margin: -18px 0 0 12px;
+  font-size: 9px;
+  animation-delay: 1.2s;
+}
 
 .loader-tag {
-  margin: 20px 0 0; font: 12px/1.5 "Press Start 2P", monospace; letter-spacing: .14em;
-  text-transform: uppercase; color: var(--ink);
+  margin: 20px 0 0;
+  font:
+    12px/1.5 "Press Start 2P",
+    monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
 }
 .loader-line {
-  position: relative; width: 168px; height: 3px; margin-top: 14px; overflow: hidden;
-  border-radius: 2px; background: rgba(29, 18, 51, .14);
+  position: relative;
+  width: 168px;
+  height: 3px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(29, 18, 51, 0.14);
 }
 .loader-line span {
-  position: absolute; inset: 0; border-radius: inherit; background: var(--signal);
-  transform-origin: left; transition: transform var(--d-2) var(--ease);
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--signal);
+  transform-origin: left;
+  transition: transform var(--d-2) var(--ease);
 }
-.loader-line .is-indeterminate { width: 32%; animation: loader-sweep 1.4s var(--ease) infinite; }
+.loader-line .is-indeterminate {
+  width: 32%;
+  animation: loader-sweep 1.4s var(--ease) infinite;
+}
 .loader-status {
-  min-width: 26ch; min-height: 1.5em; margin: 14px 0 0; text-align: center;
-  font: 700 15px/1.5 "Nunito Sans", system-ui, sans-serif; color: var(--ink); /* ~8.4:1 sobre o céu */
+  min-width: 26ch;
+  min-height: 1.5em;
+  margin: 14px 0 0;
+  text-align: center;
+  font:
+    700 15px/1.5 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  color: var(--ink); /* ~8.4:1 sobre o céu */
 }
-.loader-status span { display: inline-block; animation: loader-status var(--d-2) var(--ease) both; }
+.loader-status span {
+  display: inline-block;
+  animation: loader-status var(--d-2) var(--ease) both;
+}
 
-.loader-wave { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.loader-wave {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 .loader-wave-layer {
   /* 165svh: o corpo sólido começa a ~35% da altura, então a tela inteira fica coberta sem fresta. */
-  position: absolute; left: -20%; bottom: 0; width: 140%; height: max(165svh, 1100px);
-  background-repeat: repeat-x; background-position: left top; background-size: auto 100%;
+  position: absolute;
+  left: -20%;
+  bottom: 0;
+  width: 140%;
+  height: max(165svh, 1100px);
+  background-repeat: repeat-x;
+  background-position: left top;
+  background-size: auto 100%;
 }
 .loader-puff {
-  position: absolute; top: 0;
-  background: url("/art/v9/loading/cloud-puffs.webp") no-repeat; background-size: 400% 100%;
+  position: absolute;
+  top: 0;
+  background: url("/art/v9/loading/cloud-puffs.webp") no-repeat;
+  background-size: 400% 100%;
 }
 
-@keyframes loader-bob { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
-@keyframes loader-shadow { from { transform: scaleX(.78); opacity: .7; } to { transform: scaleX(1); opacity: 1; } }
-@keyframes loader-hop { 50% { transform: translateY(-12px); } }
-@keyframes loader-z { 0% { opacity: 0; transform: translate(0, 6px); } 30%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -10px); } }
-@keyframes loader-sweep { from { transform: translateX(-100%); } to { transform: translateX(320%); } }
-@keyframes loader-status { from { opacity: 0; transform: translateY(4px); } }
+@keyframes loader-bob {
+  from {
+    transform: translateY(-6px);
+  }
+  to {
+    transform: translateY(6px);
+  }
+}
+@keyframes loader-shadow {
+  from {
+    transform: scaleX(0.78);
+    opacity: 0.7;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+@keyframes loader-hop {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+@keyframes loader-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px);
+  }
+  30%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -10px);
+  }
+}
+@keyframes loader-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+@keyframes loader-status {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
 
 @media (max-width: 640px) {
-  .loader-nimbo .act-sprite { width: 96px !important; height: 96px !important; }
-  .loader-status { font-size: 14px; }
+  .loader-nimbo .act-sprite {
+    width: 96px !important;
+    height: 96px !important;
+  }
+  .loader-status {
+    font-size: 14px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loader-nimbo, .loader-shadow, .loader-z i, .loader-status span { animation: none; }
-  .loader-line .is-indeterminate { animation: none; width: 100%; opacity: .35; }
+  .loader-nimbo,
+  .loader-shadow,
+  .loader-z i,
+  .loader-status span {
+    animation: none;
+  }
+  .loader-line .is-indeterminate {
+    animation: none;
+    width: 100%;
+    opacity: 0.35;
+  }
 }

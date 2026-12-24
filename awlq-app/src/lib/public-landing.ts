@@ -26,7 +26,8 @@ export const LANDING_FEATURES: readonly LandingFeature[] = [
     key: "lab",
     group: "estudar",
     title: "Labs temáticos",
-    description: "Cole um laboratório AWS, escolha um tema e deixe a IA transformar as etapas em uma missão.",
+    description:
+      "Cole um laboratório AWS, escolha um tema e deixe a IA transformar as etapas em uma missão.",
     href: "/lab",
     icon: "lab",
     emoji: "🧪",
@@ -116,7 +117,8 @@ export const LANDING_FEATURES: readonly LandingFeature[] = [
     key: "flashcards",
     group: "evoluir",
     title: "Flashcards",
-    description: "Fixe conceitos da AWS com cartões que voltam na hora certa pela repetição espaçada.",
+    description:
+      "Fixe conceitos da AWS com cartões que voltam na hora certa pela repetição espaçada.",
     href: "/flashcards",
     icon: "flashcards",
     emoji: "🗂️",
@@ -134,7 +136,8 @@ export const LANDING_FEATURES: readonly LandingFeature[] = [
     key: "quiz-diario",
     group: "evoluir",
     title: "Quiz diário",
-    description: "Libere quizzes de cinco questões com um selo de certificação e ganhe XP ao praticar.",
+    description:
+      "Libere quizzes de cinco questões com um selo de certificação e ganhe XP ao praticar.",
     href: "/quiz-diario",
     icon: "quiz-diario",
     emoji: "📅",
@@ -143,7 +146,8 @@ export const LANDING_FEATURES: readonly LandingFeature[] = [
     key: "achievements",
     group: "evoluir",
     title: "Conquistas",
-    description: "Desbloqueie conquistas ao bater metas de estudo e compartilhe os marcos que alcançar.",
+    description:
+      "Desbloqueie conquistas ao bater metas de estudo e compartilhe os marcos que alcançar.",
     href: "/achievements",
     icon: "conquistas",
     emoji: "🏅",
@@ -179,28 +183,44 @@ export const LANDING_FEATURES: readonly LandingFeature[] = [
 
 export async function getPublicLandingReviews() {
   const where = { status: "approved", publicConsent: true } as const;
-  const [rows, summary] = await prisma.$transaction([
-    prisma.appReview.findMany({
-      where: { ...where, user: { username: { not: null } } },
-      orderBy: [{ featured: "desc" }, { createdAt: "desc" }, { id: "desc" }],
-      take: 12,
-      select: {
-        id: true,
-        rating: true,
-        text: true,
-        locale: true,
-        featured: true,
-        createdAt: true,
-        user: { select: { username: true, profile: { select: { avatarUrl: true } }, image: true } },
-      },
-    }),
-    prisma.appReview.aggregate({ where, _count: true, _avg: { rating: true } }),
-  ], { isolationLevel: "RepeatableRead" });
+  const [rows, summary] = await prisma.$transaction(
+    [
+      prisma.appReview.findMany({
+        where: { ...where, user: { username: { not: null } } },
+        orderBy: [{ featured: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+        take: 12,
+        select: {
+          id: true,
+          rating: true,
+          text: true,
+          locale: true,
+          featured: true,
+          createdAt: true,
+          user: {
+            select: { username: true, profile: { select: { avatarUrl: true } }, image: true },
+          },
+        },
+      }),
+      prisma.appReview.aggregate({ where, _count: true, _avg: { rating: true } }),
+    ],
+    { isolationLevel: "RepeatableRead" },
+  );
 
   return {
     reviews: rows.flatMap(({ id, rating, text, locale, featured, createdAt, user }) =>
       user.username && isValidUsername(user.username)
-        ? [{ id, rating, text, name: user.username, avatarUrl: user.profile?.avatarUrl ?? user.image ?? null, locale, featured, createdAt: createdAt.toISOString() }]
+        ? [
+            {
+              id,
+              rating,
+              text,
+              name: user.username,
+              avatarUrl: user.profile?.avatarUrl ?? user.image ?? null,
+              locale,
+              featured,
+              createdAt: createdAt.toISOString(),
+            },
+          ]
         : [],
     ),
     reviewsSummary: {
@@ -214,31 +234,61 @@ export const PUBLIC_REVIEWS_PAGE_SIZE = 12;
 
 /** Página do mural público: mesmos filtros da landing, com filtro opcional por nota e distribuição das notas. */
 export async function getPublicReviewsPage(page: number, rating?: number) {
-  const where = { status: "approved", publicConsent: true, user: { username: { not: null } } } as const;
+  const where = {
+    status: "approved",
+    publicConsent: true,
+    user: { username: { not: null } },
+  } as const;
   const filtered = rating ? { ...where, rating } : where;
-  const [rows, total, groups] = await prisma.$transaction([
-    prisma.appReview.findMany({
-      where: filtered,
-      orderBy: [{ featured: "desc" }, { createdAt: "desc" }, { id: "desc" }],
-      skip: (page - 1) * PUBLIC_REVIEWS_PAGE_SIZE,
-      take: PUBLIC_REVIEWS_PAGE_SIZE,
-      select: {
-        id: true, rating: true, text: true, locale: true, featured: true, createdAt: true,
-        user: { select: { username: true, profile: { select: { avatarUrl: true } }, image: true } },
-      },
-    }),
-    prisma.appReview.count({ where: filtered }),
-    prisma.appReview.groupBy({ by: ["rating"], where, _count: { _all: true }, orderBy: { rating: "desc" } }),
-  ], { isolationLevel: "RepeatableRead" });
+  const [rows, total, groups] = await prisma.$transaction(
+    [
+      prisma.appReview.findMany({
+        where: filtered,
+        orderBy: [{ featured: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+        skip: (page - 1) * PUBLIC_REVIEWS_PAGE_SIZE,
+        take: PUBLIC_REVIEWS_PAGE_SIZE,
+        select: {
+          id: true,
+          rating: true,
+          text: true,
+          locale: true,
+          featured: true,
+          createdAt: true,
+          user: {
+            select: { username: true, profile: { select: { avatarUrl: true } }, image: true },
+          },
+        },
+      }),
+      prisma.appReview.count({ where: filtered }),
+      prisma.appReview.groupBy({
+        by: ["rating"],
+        where,
+        _count: { _all: true },
+        orderBy: { rating: "desc" },
+      }),
+    ],
+    { isolationLevel: "RepeatableRead" },
+  );
 
   const distribution = [5, 4, 3, 2, 1].map((stars) => {
     const counted = groups.find((group) => group.rating === stars)?._count;
-    return { rating: stars, count: typeof counted === "object" ? counted._all ?? 0 : 0 };
+    return { rating: stars, count: typeof counted === "object" ? (counted._all ?? 0) : 0 };
   });
   return {
     reviews: rows.flatMap(({ id, rating, text, locale, featured, createdAt, user }) =>
       user.username && isValidUsername(user.username)
-        ? [{ id, rating, text, name: user.username, avatarUrl: user.profile?.avatarUrl ?? user.image ?? null, locale, featured, createdAt: createdAt.toISOString() }]
+        ? [
+            {
+              id,
+              rating,
+              text,
+              name: user.username,
+              avatarUrl: user.profile?.avatarUrl ?? user.image ?? null,
+              locale,
+              featured,
+              createdAt: createdAt.toISOString(),
+            },
+          ]
         : [],
     ),
     page,

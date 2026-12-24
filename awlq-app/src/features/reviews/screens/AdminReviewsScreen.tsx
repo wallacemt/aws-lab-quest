@@ -25,8 +25,12 @@ export function AdminReviewsScreen() {
   useEffect(() => {
     const controller = new AbortController();
     void listReviews(status, page, controller.signal).then(
-      (data) => { if (!controller.signal.aborted) setResult(data); },
-      (error: Error) => { if (!controller.signal.aborted) setError(error.message); },
+      (data) => {
+        if (!controller.signal.aborted) setResult(data);
+      },
+      (error: Error) => {
+        if (!controller.signal.aborted) setError(error.message);
+      },
     );
     return () => controller.abort();
   }, [status, page, refresh]);
@@ -57,7 +61,9 @@ export function AdminReviewsScreen() {
   return (
     <section className="space-y-5 text-pixel-text">
       <h1 className="font-mono text-lg uppercase">Moderação de avaliações</h1>
-      <p className="text-sm text-pixel-subtext">Antes de aprovar, confira se o texto pode ser publicado sem expor dados pessoais.</p>
+      <p className="text-sm text-pixel-subtext">
+        Antes de aprovar, confira se o texto pode ser publicado sem expor dados pessoais.
+      </p>
       <label className="flex flex-wrap items-center gap-3">
         Status
         <select
@@ -71,13 +77,19 @@ export function AdminReviewsScreen() {
           }}
         >
           <option value="">Todas</option>
-          {REVIEW_STATUSES.map((value) => <option key={value} value={value}>{REVIEW_STATUS_LABELS[value]}</option>)}
+          {REVIEW_STATUSES.map((value) => (
+            <option key={value} value={value}>
+              {REVIEW_STATUS_LABELS[value]}
+            </option>
+          ))}
         </select>
       </label>
       {error ? (
         <>
           <p role="alert">{error}</p>
-          <PixelButton onClick={reload} variant="ghost">Tentar novamente</PixelButton>
+          <PixelButton onClick={reload} variant="ghost">
+            Tentar novamente
+          </PixelButton>
         </>
       ) : !result ? (
         <p role="status">Carregando avaliações...</p>
@@ -88,18 +100,38 @@ export function AdminReviewsScreen() {
             {result.reviews.map((review) => (
               <li key={review.id}>
                 <PixelCard className="space-y-3">
-                  <p className="font-bold">{review.user.username ? `@${review.user.username}` : "Sem nome de usuário"} · {review.rating}/5 estrelas</p>
-                  <p className="text-sm text-pixel-subtext">{REVIEW_STATUS_LABELS[review.status]}{review.featured && " · Em destaque"}</p>
+                  <p className="font-bold">
+                    {review.user.username ? `@${review.user.username}` : "Sem nome de usuário"} ·{" "}
+                    {review.rating}/5 estrelas
+                  </p>
+                  <p className="text-sm text-pixel-subtext">
+                    {REVIEW_STATUS_LABELS[review.status]}
+                    {review.featured && " · Em destaque"}
+                  </p>
                   <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{review.text}</p>
                   <div className="flex flex-wrap gap-3">
                     {review.status !== "approved" && review.publicConsent && (
-                      <PixelButton disabled={busy} onClick={() => void moderate(review, "approve")}>Aprovar</PixelButton>
+                      <PixelButton disabled={busy} onClick={() => void moderate(review, "approve")}>
+                        Aprovar
+                      </PixelButton>
                     )}
                     {review.status !== "rejected" && (
-                      <PixelButton variant="danger" disabled={busy} onClick={() => void moderate(review, "reject")}>Rejeitar</PixelButton>
+                      <PixelButton
+                        variant="danger"
+                        disabled={busy}
+                        onClick={() => void moderate(review, "reject")}
+                      >
+                        Rejeitar
+                      </PixelButton>
                     )}
                     {review.status === "approved" && review.publicConsent && (
-                      <PixelButton variant="ghost" disabled={busy} onClick={() => void moderate(review, review.featured ? "unfeature" : "feature")}>
+                      <PixelButton
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() =>
+                          void moderate(review, review.featured ? "unfeature" : "feature")
+                        }
+                      >
                         {review.featured ? "Retirar destaque" : "Destacar"}
                       </PixelButton>
                     )}
@@ -113,7 +145,10 @@ export function AdminReviewsScreen() {
               <PixelButton
                 variant="ghost"
                 disabled={busy || page === 1}
-                onClick={() => { clearList(); setPage(page - 1); }}
+                onClick={() => {
+                  clearList();
+                  setPage(page - 1);
+                }}
               >
                 Anterior
               </PixelButton>
@@ -121,7 +156,10 @@ export function AdminReviewsScreen() {
               <PixelButton
                 variant="ghost"
                 disabled={busy || page * result.pageSize >= result.total}
-                onClick={() => { clearList(); setPage(page + 1); }}
+                onClick={() => {
+                  clearList();
+                  setPage(page + 1);
+                }}
               >
                 Próxima
               </PixelButton>

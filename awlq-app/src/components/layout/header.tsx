@@ -88,7 +88,10 @@ export const Header = () => {
       {/* Esquerda: Logo + Nome */}
       <div className="flex items-center gap-3">
         <Link href="/home" className="flex min-w-0 items-center gap-3">
-          <div className={`pixel-cloud-icon ${theme === "dark" ? "bg-primary" : ""}`} aria-hidden="true">
+          <div
+            className={`pixel-cloud-icon ${theme === "dark" ? "bg-primary" : ""}`}
+            aria-hidden="true"
+          >
             <Image src={"/logo.png"} alt="AWS Quest logo" height={260} width={260} />
           </div>
           <div className="hidden min-w-0 sm:block">
@@ -100,7 +103,9 @@ export const Header = () => {
       </div>
       {simulatedExamActive && (
         <div className="flex items-center gap-2 border-2 border-red-500 bg-red-900/20 px-3 py-2">
-          <span className="font-mono text-[10px] uppercase text-red-300">Simulado {simTimerLabel}</span>
+          <span className="font-mono text-[10px] uppercase text-red-300">
+            Simulado {simTimerLabel}
+          </span>
         </div>
       )}
 
@@ -217,7 +222,10 @@ export const Header = () => {
 
           {/* Avatar */}
           {!simulatedExamActive && !isPending && !isAuthenticated && (
-            <Button asChild className="border-2 border-[var(--pixel-border)] bg-pixel-card px-3 font-mono text-xs uppercase text-pixel-text shadow-[3px_3px_0_0_var(--pixel-shadow)] hover:bg-pixel-muted">
+            <Button
+              asChild
+              className="border-2 border-[var(--pixel-border)] bg-pixel-card px-3 font-mono text-xs uppercase text-pixel-text shadow-[3px_3px_0_0_var(--pixel-shadow)] hover:bg-pixel-muted"
+            >
               <Link href="/login">Entrar</Link>
             </Button>
           )}
@@ -267,7 +275,10 @@ export const Header = () => {
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href="/avaliar" className="block w-full px-3 py-2 font-mono text-[0.6rem] uppercase hover:bg-muted">
+                      <Link
+                        href="/avaliar"
+                        className="block w-full px-3 py-2 font-mono text-[0.6rem] uppercase hover:bg-muted"
+                      >
                         Avaliar o app
                       </Link>
                     </DropdownMenuItem>

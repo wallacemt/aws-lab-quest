@@ -1723,13 +1723,7 @@
         "x": 96,
         "y": 104
       },
-      "directions": [
-        "left",
-        "right",
-        "up",
-        "down",
-        "center"
-      ],
+      "directions": ["left", "right", "up", "down", "center"],
       "sha256": "57f053a288f0e26aae609c8f90e5dc07de7871b303323f2879a6a3d57220899f",
       "batch": 2
     },

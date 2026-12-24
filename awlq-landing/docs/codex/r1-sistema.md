@@ -1,4 +1,4 @@
-Run NÃO interativo: não pergunte nada, continue sobre as alterações existentes. Projeto: landing Vite/React (bun), sem Tailwind, arte pixel 8-bit. Leia docs/codex/erros-frame-a-frame.md. Edite só src/**, index.html e public/art (nada de commit). Rode `bun run lint` ao fim e corrija.
+Run NÃO interativo: não pergunte nada, continue sobre as alterações existentes. Projeto: landing Vite/React (bun), sem Tailwind, arte pixel 8-bit. Leia docs/codex/erros-frame-a-frame.md. Edite só src/\*\*, index.html e public/art (nada de commit). Rode `bun run lint` ao fim e corrija.
 
 OBJETIVO RODADA 1: sistema visual unificado + hero + nav + footer + CTA final. Referência de estilo: ecolevision.com (display ENORME, peso 900, tracking apertado, UMA palavra do título em cor de destaque; botões em pílula com círculo de seta; bordas/sombras definidas e iguais em todo lugar; espaçamento vertical consistente).
 
@@ -9,4 +9,4 @@ OBJETIVO RODADA 1: sistema visual unificado + hero + nav + footer + CTA final. R
 5. NAV: a barra de progresso de scroll está com texto minúsculo ilegível e grande demais: reduza para uma barra fina (8px de altura, 160px de largura desktop, esconder rótulo; rótulo só em title/aria-label), contraste alto, alinhada ao centro vertical do nav. Nav com altura única e itens alinhados.
 6. FOOTER: redesenhe: bloco central com logo, 5 links em grade responsiva (pílulas padronizadas iguais às da UI, 2 colunas no mobile, linha única no desktop, mesmo tamanho), Nimbo com balão alinhado ao centro abaixo, linha legal alinhada, versão em badge. Tudo centralizado, sem elementos soltos.
 7. CTA FINAL: reorganize em coluna central com grade previsível: kicker, título na moldura, subtítulo, linha de botões (primário + secundário MESMA altura e largura mínima, lado a lado ≥ 600px, empilhados abaixo), nota "gratuito". Baú e portal em posições simétricas laterais no desktop (escondidos/menores no mobile), Nimbo sobre o pódio sem sobrepor botões. Nada sobreposto em 375, 768, 1365, 1920.
-8. index.html: remova preloads de art/v2/hero/island-desk.webp e art/v6/bg/ch1-dawn*; preload de public/art/v7/title/sky.webp (media desktop) e sky-mobile.webp (mobile).
+8. index.html: remova preloads de art/v2/hero/island-desk.webp e art/v6/bg/ch1-dawn\*; preload de public/art/v7/title/sky.webp (media desktop) e sky-mobile.webp (mobile).

@@ -279,11 +279,7 @@
       "alpha": true,
       "loop": false,
       "prompt": "Use case: stylized-concept. Production raster asset for AWS Quest V3. Crisp 16-bit pixel art, hard square pixels, ink outline #2f2a23, limited palette cream #fdf3e3, lavender #8b6bd6 #b89cf0, orange #f08a24, sky blue #4cc3ff; consistent with reference images. No blur, no antialiasing, no photorealism, no letters, text, watermark or AWS logos (EXCEPT explicit damage digits and quotation punctuation). Image1 Nimbo identity ONLY; Image2 environment style/palette ONLY. Do NOT reproduce the reference scenery or characters unless asset specifically requests them. EXACT 3 equal columns in ONE horizontal row. Each cell separate generously padded fully transparent, no divider lines. Same square cartridge SLOT FRAME, purple bevel border smallnotch top, entirely TRANSPARENT EMPTY center, three states normal hoverbright selectedorange. ONE connected frame percell, no icons inside. TRUE transparent background outside isolated art. No checker pattern painted into image.",
-      "states": [
-        "normal",
-        "hover",
-        "selected"
-      ]
+      "states": ["normal", "hover", "selected"]
     },
     {
       "path": "header/hud-plate",
@@ -318,10 +314,7 @@
       "alpha": true,
       "loop": false,
       "prompt": "Use case: stylized-concept. Production raster asset for AWS Quest V3. Crisp 16-bit pixel art, hard square pixels, ink outline #2f2a23, limited palette cream #fdf3e3, lavender #8b6bd6 #b89cf0, orange #f08a24, sky blue #4cc3ff; consistent with reference images. No blur, no antialiasing, no photorealism, no letters, text, watermark or AWS logos (EXCEPT explicit damage digits and quotation punctuation). Image1 Nimbo identity ONLY; Image2 environment style/palette ONLY. Do NOT reproduce the reference scenery or characters unless asset specifically requests them. EXACT 6 equal columns in ONE horizontal row. Each cell separate generously padded fully transparent, no divider lines. TWO rows, exact6columns x2rows. Columns trophy with ribbon, cartridge with four squares, crossed swords, podium with crown, speech bubble with star, globe. Toprow idle, bottomrow same icon slightly brighter lifted1pixel tiny sparkle. 12equal square cells. CONSISTENT small centered icon scale. TRUE transparent background outside isolated art. No checker pattern painted into image.",
-      "states": [
-        "idle",
-        "hover"
-      ]
+      "states": ["idle", "hover"]
     },
     {
       "path": "header/xp-bar-complete",
@@ -355,11 +348,7 @@
       "alpha": true,
       "loop": false,
       "prompt": "Use case: stylized-concept. Production raster asset for AWS Quest V3. Crisp 16-bit pixel art, hard square pixels, ink outline #2f2a23, limited palette cream #fdf3e3, lavender #8b6bd6 #b89cf0, orange #f08a24, sky blue #4cc3ff; consistent with reference images. No blur, no antialiasing, no photorealism, no letters, text, watermark or AWS logos (EXCEPT explicit damage digits and quotation punctuation). Image1 Nimbo identity ONLY; Image2 environment style/palette ONLY. Do NOT reproduce the reference scenery or characters unless asset specifically requests them. EXACT 3 equal columns in ONE horizontal row. Each cell separate generously padded fully transparent, no divider lines. THREE simplified flags exactorder: Brazil green yellowdiamond bluecircle; English language UNITEDKINGDOM blue redwhitecross; Spain redyellowred. No text, tiny rectangularflags only. No poles. TRUE transparent background outside isolated art. No checker pattern painted into image.",
-      "states": [
-        "pt-BR",
-        "en",
-        "es"
-      ]
+      "states": ["pt-BR", "en", "es"]
     },
     {
       "path": "i18n/lang-switch-frame",
@@ -581,11 +570,7 @@
       "alpha": true,
       "loop": false,
       "prompt": "Use case: stylized-concept. Production raster asset for AWS Quest V3. Crisp 16-bit pixel art, hard square pixels, ink outline #2f2a23, limited palette cream #fdf3e3, lavender #8b6bd6 #b89cf0, orange #f08a24, sky blue #4cc3ff; consistent with reference images. No blur, no antialiasing, no photorealism, no letters, text, watermark or AWS logos (EXCEPT explicit damage digits and quotation punctuation). Image1 Nimbo identity ONLY; Image2 environment style/palette ONLY. Do NOT reproduce the reference scenery or characters unless asset specifically requests them. EXACT 3 equal columns in ONE horizontal row. Each cell separate generously padded fully transparent, no divider lines. THREE star rating icons: cell1 FULL goldenstar, cell2 LEFT HALF gold RIGHT HALF cream darkoutline star, cell3 EMPTY outline star. Same centeredshape. TRUE transparent background outside isolated art. No checker pattern painted into image.",
-      "states": [
-        "full",
-        "half",
-        "empty"
-      ]
+      "states": ["full", "half", "empty"]
     },
     {
       "path": "reviews/verified-badge",

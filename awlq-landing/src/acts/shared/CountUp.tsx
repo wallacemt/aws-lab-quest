@@ -1,7 +1,11 @@
 import { useLayoutEffect, useRef } from "react";
 import type { ActProgress } from "./useActProgress";
 
-export function CountUp({ value, locale, progressRef }: {
+export function CountUp({
+  value,
+  locale,
+  progressRef,
+}: {
   value: number;
   locale: string;
   progressRef: { current: ActProgress | null };
@@ -16,7 +20,9 @@ export function CountUp({ value, locale, progressRef }: {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update: ActProgress = (next) => {
       progress.current = Math.min(1, Math.max(0, next));
-      const amount = preference.matches ? value : Math.round((1 - (1 - progress.current) ** 3) * value);
+      const amount = preference.matches
+        ? value
+        : Math.round((1 - (1 - progress.current) ** 3) * value);
       const label = amount.toLocaleString(locale);
       if (node.textContent !== label) node.textContent = label;
     };
@@ -30,8 +36,12 @@ export function CountUp({ value, locale, progressRef }: {
     };
   }, [locale, progressRef, value]);
 
-  return <span className="act-count">
-    <span aria-hidden="true" ref={number}>{formatted}</span>
-    <span className="sr-only">{formatted}</span>
-  </span>;
+  return (
+    <span className="act-count">
+      <span aria-hidden="true" ref={number}>
+        {formatted}
+      </span>
+      <span className="sr-only">{formatted}</span>
+    </span>
+  );
 }

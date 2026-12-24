@@ -17,14 +17,18 @@ Os sheets do Nimbo têm uma linha de frames de 128 × 128. A ancoragem do canvas
   width: 128px;
   height: 128px;
   image-rendering: pixelated;
-  background: url('/art/v2/nimbo/idle-blink.png') 0 0 no-repeat;
+  background: url("/art/v2/nimbo/idle-blink.png") 0 0 no-repeat;
   animation: nimbo-idle 900ms steps(6) infinite;
 }
 @keyframes nimbo-idle {
-  to { background-position-x: -768px; }
+  to {
+    background-position-x: -768px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nimbo { animation: none; }
+  .nimbo {
+    animation: none;
+  }
 }
 ```
 

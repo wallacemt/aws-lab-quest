@@ -4,10 +4,12 @@ Legenda: `[x]` feito e confirmado por você · `[~]` implementado, falta conferi
 Nada foi commitado.
 
 ## Confirmados por você
+
 - [x] Linha do topo do loading removida
 - [x] Scrollbar nativa oculta
 
 ## BLOCO 1 — Código (Codex)
+
 - [~] 1. Loader único no React; painel V2 decorativo removido. Confirmar visualmente se a transição não exibe snapshot duplicado.
 - [~] 2. Follow segue com Companion/ScrollTrigger; sprites usam metadados V4 se a folha estiver no manifesto e V2 como fallback. O manifesto V4 atual não contém spritesheets de Nimbo.
 - [~] 3. Tela do console usa o aspect ratio e área do `screen_rect`; conferir enquadramento visual.
@@ -22,6 +24,7 @@ Nada foi commitado.
 - [~] 12. Camadas do capítulo 2 e do card ajustadas em relação ao header; conferir a saída do sticky visualmente.
 
 ## BLOCO 2 — Transições e artes (você gera, Codex aplica)
+
 - [~] 13. Transições V5 aplicadas; falta conferência visual no navegador.
 - [~] 14. Nuvens e cenas V5 aplicadas com limite de dimensão nativa; falta conferência visual no navegador.
 - [~] 15. Conquistas V5 transparentes aplicadas com ponte temporária para a API; falta conferência visual no navegador.
@@ -29,6 +32,7 @@ Nada foi commitado.
 - [ ] 17. Migrar imagens das conquistas em PRODUÇÃO (só com sua confirmação explícita e o MCP admin autenticado; hoje 401)
 
 ## BLOCO 3 — Validação (eu, no navegador)
+
 - [ ] 18. Subir app local (bloqueado: `/mnt/e` travado, precisa `wsl --shutdown`)
 - [ ] 19. Validar com dados mock: certificações, XP, conquistas, biblioteca, releases, depoimentos
 - [ ] 20. Performance: Lighthouse + throttling (Slow 3G/Fast 4G), skeleton de imagens
@@ -36,12 +40,15 @@ Nada foi commitado.
 - [ ] 22. Responsivo 375px e telas grandes; pt-BR/en/es
 
 ## Pendências gerais
+
 - [ ] Revisar a remoção de `awlq-app/.impeccable/config.json` feita pelo Codex
 - [ ] Remover `dist/` gerado pelo build
 - [ ] Commit pelo usuário
 
 ## VERIFICAÇÃO 1 (Playwright 1440x900, dados reais do dump) — defeitos encontrados
+
 Sem erros no console; página de 15.180 px; API real respondendo.
+
 - [~] V1. Hero: arte do mundo removida; imagem do céu cobre a dobra inteira e recebe fade inferior para integrar a ilha
 - [~] V2. Mundos V5: máscara radial mais ampla suaviza as bordas opacas sem caixas visíveis
 - [~] V3. Arena: fade lilás no topo integra a cena da arena em pelo menos 160 px
@@ -59,7 +66,9 @@ Sem erros no console; página de 15.180 px; API real respondendo.
 - [ ] V15. Depoimentos com avaliação real e marquee: sem avaliação no banco; criar uma de teste no banco local para testar o cartão preenchido
 
 ## VERIFICAÇÃO 2 (servidor dev reiniciado com polling; antes servia código antigo)
+
 NOTA: no WSL com projeto em `/mnt/e`, o Vite NÃO detecta mudanças de arquivo. Suba com `CHOKIDAR_USEPOLLING=1 bun run dev` ou reinicie o servidor a cada rodada, senão as capturas mostram código velho.
+
 - [x] W1. Hero: céu cobre a dobra inteira, sem caixa retangular, sol e pássaros visíveis
 - [x] W2. Release notes: cards com tag, data e "View release notes on GitHub ↗" (produção não tem `ChangelogEntry`)
 - [ ] W3. DEPOIMENTOS: seção quebrada. O trilho de nuvens (`rail-a/b`) virou fundo gigante de ~700px e o cartão preenchido é uma caixa creme alta com texto minúsculo no topo, sem a arte `review-card-large`, sem estrelas/avatar visíveis. Redesenhar: cartões de ~320x420 em linha (grid/marquee), fundo `review-card-large`, avatar + @handle + estrelas dentro; trilho de nuvens só como faixa fina (≤160px) atrás
@@ -71,6 +80,7 @@ NOTA: no WSL com projeto em `/mnt/e`, o Vite NÃO detecta mudanças de arquivo. 
 - [x] W9. Footer: Nimbo agora abaixo dos portais, balão pequeno acima dele sem cobrir botões (visto)
 
 ## RODADA 8 (2026-12-17)
+
 - [x] A. WebP em todos os PNG de `public/art` (61 MB -> 11 MB), `<picture>`, lazy, esqueleto (Codex gpt-6.3-astra). Falta medir Lighthouse/3G.
 - [x] B. Depoimentos em mural de notas + modal "Ver mural", CTA sem retângulo (máscara CSS), footer sem card de versão e com contraste. Pendente: API só devolve 12 avaliações (`TODO(api)`).
 - [ ] C. Níveis fora do container com hover, mural de conquistas maior + grade alinhada + nomes formatados, bug "Ç" nas siglas (pt-BR): NÃO aplicado. Codex bateu o limite de uso até 2026-12-19 01:02. Prompt pronto em scratchpad `codex-prompt8c.md`.
@@ -79,6 +89,7 @@ NOTA: no WSL com projeto em `/mnt/e`, o Vite NÃO detecta mudanças de arquivo. 
 - [ ] Remover `test-review-1` do banco local ao final.
 
 ## RODADA 9 (2026-12-17) — fechamento
+
 - [x] Níveis legíveis (cenário de degraus OCULTO temporariamente), conquistas com medalhas nos encaixes (desktop e 375 px), flashcards novos, footer mobile OK.
 - [x] 375 e 768 px capturados: hero, depoimentos, conquistas, níveis, CTA, footer sem erro de console.
 - [x] Medição (build de produção, Playwright/CDP): desktop 4G LCP 3,3 s, 1,05 MB, 71 req; mobile slow 4G LCP 3,7 s, 0,88 MB; mobile 3G LCP 9,2 s; CLS 0 nos três. Lighthouse não rodou (erro de pacote no Node).
@@ -89,12 +100,14 @@ NOTA: no WSL com projeto em `/mnt/e`, o Vite NÃO detecta mudanças de arquivo. 
 - [ ] Codex volta em 2026-12-19 01:02. `awlq-app/.impeccable/config.json` aparece como exclusão staged: revisar.
 
 ## MIGRAÇÃO DE PRODUÇÃO (2026-12-17, autorizada pelo usuário)
+
 - [x] 13 conquistas com arte transparente migradas: PNG 512 enviados a `aws-lab-quest/achievements/v5/<code>.png` (bucket Supabase) e `Achievement.imageUrl`/`supabasePath` atualizados no banco `awlq` da VPS (transação, 13 linhas).
 - Rollback: valores antigos em scratchpad `achievements-prod-backup.csv` (id, code, imageUrl, supabasePath); os `.jpg` antigos continuam no Storage.
 - [ ] 7 conquistas sem arte V5 e ainda com fundo preto: arquiteto_de_fluxo, estudioso_incansavel, explorador_de_trilhas, guerreiro_da_arena, habito_de_ouro, memoria_de_aco, mestre_do_gap. Gerar com `ACHIEVEMENT-PROMPTS-V2.md` e migrar igual.
 - [ ] Níveis (`LevelBadge`): aguardam as imagens de LEVEL-PROMPTS-V1.
 
 ## RODADA 10 (2026-12-18)
+
 - [x] Manifestos V5/V6 conferidos no verificador; 70 PNGs V5 e 27 V6, incluindo dimensões `@2x`.
 - [x] Landing usa as 7 medalhas novas V5, níveis usam emblemas transparentes, fundos V6 e WebP responsivo; recorte circular das medalhas removido.
 - [x] Cartões de certificação ampliados sobre papel pontilhado; nuvens alfa, flashcards, mural e placa escura do footer permanecem ligados às artes V6.
@@ -103,6 +116,7 @@ NOTA: no WSL com projeto em `/mnt/e`, o Vite NÃO detecta mudanças de arquivo. 
 - [~] Capturas/hover/tooltip, cenas de capítulo, Nimbo animado e ausência de erros de console em 1440, 768 e 375 px: não conferidos visualmente pelo mesmo bloqueio.
 
 ## RODADA 11 (2026-12-18) — ajustes visuais para viewport baixo
+
 - [x] Hero preservado; capítulos usam altura dinâmica, marcação `.chapter-props .story-anchor` casa com os seletores finais e dimensiona Nimbo por `svh`/`vw`. `NimboSprite` usa folhas existentes em `public/art/v2/nimbo/` como fallback; os metadados e duração por pose mantêm a animação quando movimento reduzido não está ativo.
 - [x] Biblioteca corrigida na RODADA 11b: `library/book-open` não consta nos manifestos, então as capas usam a imagem estática `badge-book.png`; `.library-items` ocupa a largura inteira, usa `auto-fit/minmax(220px, 1fr)` (quatro colunas em desktop, duas em tablet, uma em mobile) e os cartões têm altura natural. Removida a linha `1fr` que esticava os cartões.
 - [x] Métricas: `Stats.tsx` marca `.stats-section`/`.stat`; estilos correspondem, valores não são ocultados por reveal e o GSAP inicia apenas barra/contador ao entrar na viewport. Depoimentos: `ReviewsMarquee.tsx` marca `.landing-reviews`, `.landing-reviews-window` e `.landing-reviews-track`; estilos do mural e animação correspondem, sem estado inicial de opacidade que esconda os cartões.

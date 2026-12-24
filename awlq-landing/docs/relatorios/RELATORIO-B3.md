@@ -2,18 +2,18 @@
 
 ## Tratamento de imagem e proporção
 
-| Arte ou contexto | Problema identificado | Alteração |
-| --- | --- | --- |
-| Camadas V1 e ilha do hero | Camadas usavam preenchimento com corte. O mascote fixo dividia espaço com a caixa de diálogo. | Camadas inteiras com dimensões intrínsecas, máscara nas bordas e medição do ponto da ilha. Nimbo do hero com célula de 256 px, partindo de 128 px. |
-| Loading V2 | Imagem de fundo cobria todo o viewport com corte. A parede de nuvens era esticada. | Imagem com `contain`, gradiente nas sobras e sobreposição da entrada. O véu com alfa usa o V3 quando anunciado. |
-| Mundos, arena e rodapé | Imagem recortada para preencher cada seção, faixas coloridas e divisores separando as cenas. | Arte com `contain`, gradientes e máscaras em sobreposição. Textos longos ficam sobre painéis. |
-| Folhas de sprites e botões | O recorte por porcentagem e `steps()` podia interpolar a transição. O botão Start tinha três recortes CSS próprios. | Um componente usa posições integrais em pixels, proporção do manifesto V2, escala inteira de ampliação e reduções discretas nos espaços menores. A folha anterior permanece até a nova estar decodificada e atingir uma fronteira de loop. |
-| Acessórios do Nimbo, olhos do boss e fala do mentor | Posições baseadas em um quadro de referência. | Medição do canal alfa em 229 quadros e 42 estados. Os acessórios seguem a cabeça, os olhos e efeitos seguem o corpo na Arena e o balão acompanha a coruja. |
-| Estante, mesa, adereços, baús e pódio | Caixas quadradas ou dimensões declaradas manualmente podiam divergir do PNG. | `Art` usa as dimensões do manifesto V2. Núcleos ilustrativos e adereços mantêm a proporção. |
-| Selos de certificação | A URL remota pode falhar e os selos podem ter proporções diferentes. | Selo com `contain`, sem envio de referenciador. O placeholder mostra o código do exame. |
-| Console, slots e ícones | Console ocupava menos da metade da largura útil e a tela tinha pouco espaço para descrição. | Coluna de cerca de 62% da largura útil no desktop, prévia com link, grade com teclas de direção e arte separada por papel. |
-| Molduras do HUD, cartões, plaquetas e barras | Reaproveitamento de molduras pesadas e fundos CSS esticados para decorar. | Placa cream, estados focáveis, 9-slice para as artes V3 anunciadas e componentes CSS para XP e HP no fallback. |
-| Tipografia pixel | Rótulos dependiam de conversão para maiúsculas no CSS. | Rótulos de destaque acentuados já são escritos em maiúsculas. A tabela `cmap` local contém Í, Ç, Õ, Ã, É, Ú, Á, Ó, Ñ, Ê, Ô e Ü. |
+| Arte ou contexto                                    | Problema identificado                                                                                               | Alteração                                                                                                                                                                                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Camadas V1 e ilha do hero                           | Camadas usavam preenchimento com corte. O mascote fixo dividia espaço com a caixa de diálogo.                       | Camadas inteiras com dimensões intrínsecas, máscara nas bordas e medição do ponto da ilha. Nimbo do hero com célula de 256 px, partindo de 128 px.                                                                                         |
+| Loading V2                                          | Imagem de fundo cobria todo o viewport com corte. A parede de nuvens era esticada.                                  | Imagem com `contain`, gradiente nas sobras e sobreposição da entrada. O véu com alfa usa o V3 quando anunciado.                                                                                                                            |
+| Mundos, arena e rodapé                              | Imagem recortada para preencher cada seção, faixas coloridas e divisores separando as cenas.                        | Arte com `contain`, gradientes e máscaras em sobreposição. Textos longos ficam sobre painéis.                                                                                                                                              |
+| Folhas de sprites e botões                          | O recorte por porcentagem e `steps()` podia interpolar a transição. O botão Start tinha três recortes CSS próprios. | Um componente usa posições integrais em pixels, proporção do manifesto V2, escala inteira de ampliação e reduções discretas nos espaços menores. A folha anterior permanece até a nova estar decodificada e atingir uma fronteira de loop. |
+| Acessórios do Nimbo, olhos do boss e fala do mentor | Posições baseadas em um quadro de referência.                                                                       | Medição do canal alfa em 229 quadros e 42 estados. Os acessórios seguem a cabeça, os olhos e efeitos seguem o corpo na Arena e o balão acompanha a coruja.                                                                                 |
+| Estante, mesa, adereços, baús e pódio               | Caixas quadradas ou dimensões declaradas manualmente podiam divergir do PNG.                                        | `Art` usa as dimensões do manifesto V2. Núcleos ilustrativos e adereços mantêm a proporção.                                                                                                                                                |
+| Selos de certificação                               | A URL remota pode falhar e os selos podem ter proporções diferentes.                                                | Selo com `contain`, sem envio de referenciador. O placeholder mostra o código do exame.                                                                                                                                                    |
+| Console, slots e ícones                             | Console ocupava menos da metade da largura útil e a tela tinha pouco espaço para descrição.                         | Coluna de cerca de 62% da largura útil no desktop, prévia com link, grade com teclas de direção e arte separada por papel.                                                                                                                 |
+| Molduras do HUD, cartões, plaquetas e barras        | Reaproveitamento de molduras pesadas e fundos CSS esticados para decorar.                                           | Placa cream, estados focáveis, 9-slice para as artes V3 anunciadas e componentes CSS para XP e HP no fallback.                                                                                                                             |
+| Tipografia pixel                                    | Rótulos dependiam de conversão para maiúsculas no CSS.                                                              | Rótulos de destaque acentuados já são escritos em maiúsculas. A tabela `cmap` local contém Í, Ç, Õ, Ã, É, Ú, Á, Ó, Ñ, Ê, Ô e Ü.                                                                                                            |
 
 ## Integração
 
@@ -25,24 +25,24 @@ O catálogo traduz os 18 recursos e os 14 códigos atuais de conquistas. Título
 
 ## Pontos da revisão
 
-| Nº | Implementação |
-| --- | --- |
-| 1 | Entrada com GSAP, sobreposição da abertura e do hero, pré-decodificação e integração com View Transitions quando disponível. Movimento reduzido usa um fade de 180 ms. |
-| 2 | Lenis com `lerp: 0.082`, `wheelMultiplier: 0.88`, touch nativo e ticker GSAP. Parallax com `scrub: 0.8`. O HUD escreve o progresso com `quickSetter`. |
-| 3 | Placa de HUD cream de 2 px, logo, um ícone por item, estado ativo pelo ScrollTrigger e menu recolhível com Escape e retorno de foco. |
-| 4 | Barra ligada à extensão rolável, oito marcos clicáveis, nomes reais dos níveis quando disponíveis e evento de comemoração com retorno ao estado normal ao subir. |
-| 5 | Sprite compartilhado, relógio acumulado por frame, pré-decodificação e verificador de dimensões reais. Os 169 PNGs V2 correspondem às dimensões esperadas. |
-| 6 | Tabela de âncoras gerada por alfa. Os PNGs de acessório mantêm a mesma escala da célula. |
-| 7 | Fundo contínuo, máscaras entre cenas, painéis legíveis e transição para o rodapé noturno. |
-| 8 | Console maior, prévia com link, grupos em grade e encaixe de cartucho. O payload completo contém 18 itens. |
-| 9 | Ajustes de proporção detalhados na tabela anterior. A fonte embutida passou na inspeção de maiúsculas acentuadas. |
-| 10 | Arena com três níveis de HP, redução em passos, fase 2, ataque, projétil, combo, dano, partículas, loot e reinício. |
-| 11 | Seção de sequência e referências de apresentação removidas. Quiz diário e desafio semanal permanecem no catálogo do app. |
-| 12 | Alvo configurável no Vite, aviso de fallback em desenvolvimento, proxy nginx revisado, selos remotos com placeholder e teste do contrato. |
-| 13 | Depoimentos reais em duas faixas, estrelas, datas locais, destaque, CTA externo e baú no estado vazio. |
-| 14 | PT-BR, EN e ES com persistência, metadados, formatação de números e datas e testes das chaves e dos parâmetros. |
-| 15 | Nimbo da ilha em 2×. |
-| 16 | Cursor e modo reduzido preservados. O build divide os módulos de seções em chunks. O tamanho inicial foi medido. |
+| Nº  | Implementação                                                                                                                                                          |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Entrada com GSAP, sobreposição da abertura e do hero, pré-decodificação e integração com View Transitions quando disponível. Movimento reduzido usa um fade de 180 ms. |
+| 2   | Lenis com `lerp: 0.082`, `wheelMultiplier: 0.88`, touch nativo e ticker GSAP. Parallax com `scrub: 0.8`. O HUD escreve o progresso com `quickSetter`.                  |
+| 3   | Placa de HUD cream de 2 px, logo, um ícone por item, estado ativo pelo ScrollTrigger e menu recolhível com Escape e retorno de foco.                                   |
+| 4   | Barra ligada à extensão rolável, oito marcos clicáveis, nomes reais dos níveis quando disponíveis e evento de comemoração com retorno ao estado normal ao subir.       |
+| 5   | Sprite compartilhado, relógio acumulado por frame, pré-decodificação e verificador de dimensões reais. Os 169 PNGs V2 correspondem às dimensões esperadas.             |
+| 6   | Tabela de âncoras gerada por alfa. Os PNGs de acessório mantêm a mesma escala da célula.                                                                               |
+| 7   | Fundo contínuo, máscaras entre cenas, painéis legíveis e transição para o rodapé noturno.                                                                              |
+| 8   | Console maior, prévia com link, grupos em grade e encaixe de cartucho. O payload completo contém 18 itens.                                                             |
+| 9   | Ajustes de proporção detalhados na tabela anterior. A fonte embutida passou na inspeção de maiúsculas acentuadas.                                                      |
+| 10  | Arena com três níveis de HP, redução em passos, fase 2, ataque, projétil, combo, dano, partículas, loot e reinício.                                                    |
+| 11  | Seção de sequência e referências de apresentação removidas. Quiz diário e desafio semanal permanecem no catálogo do app.                                               |
+| 12  | Alvo configurável no Vite, aviso de fallback em desenvolvimento, proxy nginx revisado, selos remotos com placeholder e teste do contrato.                              |
+| 13  | Depoimentos reais em duas faixas, estrelas, datas locais, destaque, CTA externo e baú no estado vazio.                                                                 |
+| 14  | PT-BR, EN e ES com persistência, metadados, formatação de números e datas e testes das chaves e dos parâmetros.                                                        |
+| 15  | Nimbo da ilha em 2×.                                                                                                                                                   |
+| 16  | Cursor e modo reduzido preservados. O build divide os módulos de seções em chunks. O tamanho inicial foi medido.                                                       |
 
 ## Arquivos
 

@@ -17,7 +17,17 @@ function landingHeaders() {
 }
 
 async function loadLandingData() {
-  const [presets, questions, simulados, users, achievements, releases, reviews, library, flashcards] = await Promise.all([
+  const [
+    presets,
+    questions,
+    simulados,
+    users,
+    achievements,
+    releases,
+    reviews,
+    library,
+    flashcards,
+  ] = await Promise.all([
     listActiveCertificationPresets(),
     prisma.studyQuestion.count({ where: { active: true } }),
     prisma.simuladoPack.count({ where: { active: true } }),
@@ -46,7 +56,15 @@ async function loadLandingData() {
       where: { published: true },
       orderBy: [{ accessCount: "desc" }, { createdAt: "desc" }],
       take: 8,
-      select: { id: true, type: true, title: true, description: true, category: true, authorName: true, accessCount: true },
+      select: {
+        id: true,
+        type: true,
+        title: true,
+        description: true,
+        category: true,
+        authorName: true,
+        accessCount: true,
+      },
     }),
     // Deck padrão global (não há cards de usuários aqui): só frente, verso e serviço.
     prisma.flashcardTemplate.findMany({
@@ -76,7 +94,12 @@ async function loadLandingData() {
     })),
     achievements,
     library,
-    flashcards: flashcards.map(({ id, front, back, awsService }) => ({ id, front, back, service: awsService.name })),
+    flashcards: flashcards.map(({ id, front, back, awsService }) => ({
+      id,
+      front,
+      back,
+      service: awsService.name,
+    })),
     ...reviews,
     changelog: releases.flatMap(({ tagName, releasedAt, entries }) =>
       releasedAt ? [{ version: tagName, releasedAt: releasedAt.toISOString(), entries }] : [],
@@ -96,11 +119,14 @@ export async function GET() {
   const headers = landingHeaders();
   // A remoção invalida o Redis. Evita cópias adicionais em caches HTTP.
   headers.set("Cache-Control", "no-store");
-  return Response.json({
-    version: APP_VERSION,
-    features: LANDING_FEATURES,
-    ...data,
-  }, { headers });
+  return Response.json(
+    {
+      version: APP_VERSION,
+      features: LANDING_FEATURES,
+      ...data,
+    },
+    { headers },
+  );
 }
 
 export function OPTIONS() {

@@ -38,7 +38,9 @@ export function ReviewForm({ review, busy, onSave, onCancel }: ReviewFormProps) 
                   onChange={() => setRating(value)}
                   required
                 />
-                <span className="sr-only">{value} {value === 1 ? "estrela" : "estrelas"}</span>
+                <span className="sr-only">
+                  {value} {value === 1 ? "estrela" : "estrelas"}
+                </span>
                 <span
                   aria-hidden="true"
                   className="grid size-11 place-items-center text-3xl text-pixel-text peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--pixel-primary)]"
@@ -51,9 +53,12 @@ export function ReviewForm({ review, busy, onSave, onCancel }: ReviewFormProps) 
         </fieldset>
 
         <div className="space-y-2">
-          <label htmlFor="review-text" className="block font-mono text-xs uppercase">Sua avaliação</label>
+          <label htmlFor="review-text" className="block font-mono text-xs uppercase">
+            Sua avaliação
+          </label>
           <p id="review-help" className="text-sm text-pixel-subtext">
-            Escreva pelo menos {REVIEW_MIN_LENGTH} caracteres. Evite incluir dados pessoais no texto.
+            Escreva pelo menos {REVIEW_MIN_LENGTH} caracteres. Evite incluir dados pessoais no
+            texto.
           </p>
           <textarea
             id="review-text"
@@ -79,14 +84,22 @@ export function ReviewForm({ review, busy, onSave, onCancel }: ReviewFormProps) 
             onChange={(event) => setPublicConsent(event.target.checked)}
             required
           />
-          Autorizo exibir meu nome de usuário e esta avaliação publicamente na página inicial do AWS Lab Quest
+          Autorizo exibir meu nome de usuário e esta avaliação publicamente na página inicial do AWS
+          Lab Quest
         </label>
 
         <div className="flex flex-wrap gap-3">
-          <PixelButton type="submit" disabled={!rating || !publicConsent || text.trim().length < REVIEW_MIN_LENGTH}>
+          <PixelButton
+            type="submit"
+            disabled={!rating || !publicConsent || text.trim().length < REVIEW_MIN_LENGTH}
+          >
             {busy ? "Salvando..." : "Enviar para moderação"}
           </PixelButton>
-          {review && <PixelButton type="button" variant="ghost" onClick={onCancel}>Cancelar</PixelButton>}
+          {review && (
+            <PixelButton type="button" variant="ghost" onClick={onCancel}>
+              Cancelar
+            </PixelButton>
+          )}
         </div>
       </fieldset>
     </form>

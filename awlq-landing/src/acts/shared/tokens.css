@@ -12,7 +12,7 @@
   --t-h2: clamp(32px, 4.6vw, 64px);
   --t-h3: clamp(22px, 2.2vw, 30px);
   --t-label: 12px;
-  --ease: cubic-bezier(.2,.7,.2,1);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --d-1: 220ms;
   --d-2: 520ms;
   --d-3: 900ms;

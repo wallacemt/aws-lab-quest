@@ -14,8 +14,12 @@ export function useMyReview() {
   useEffect(() => {
     const controller = new AbortController();
     void getMyReview(controller.signal).then(
-      ({ review }) => { if (!controller.signal.aborted) setReview(review); },
-      (error: Error) => { if (!controller.signal.aborted) setLoadError(error.message); },
+      ({ review }) => {
+        if (!controller.signal.aborted) setReview(review);
+      },
+      (error: Error) => {
+        if (!controller.signal.aborted) setLoadError(error.message);
+      },
     );
     return () => controller.abort();
   }, [attempt]);
@@ -33,7 +37,9 @@ export function useMyReview() {
       toast.success("Avaliação enviada para moderação.");
       return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Não foi possível salvar sua avaliação.");
+      toast.error(
+        error instanceof Error ? error.message : "Não foi possível salvar sua avaliação.",
+      );
       return false;
     } finally {
       setBusy(false);
@@ -47,7 +53,9 @@ export function useMyReview() {
       setReview(null);
       toast.success("Avaliação excluída.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Não foi possível excluir sua avaliação.");
+      toast.error(
+        error instanceof Error ? error.message : "Não foi possível excluir sua avaliação.",
+      );
     } finally {
       setBusy(false);
     }

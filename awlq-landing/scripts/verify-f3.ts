@@ -20,9 +20,18 @@ await mkdir(output, { recursive: true });
 
 type Page = Awaited<ReturnType<typeof browser.newPage>>;
 
-async function open(width: number, height: number, mode: "mock" | "404" | "fallback", reduce = false) {
+async function open(
+  width: number,
+  height: number,
+  mode: "mock" | "404" | "fallback",
+  reduce = false,
+) {
   console.log("Abrindo", width, mode);
-  const page = await browser.newPage({ locale: "pt-BR", viewport: { width, height }, reducedMotion: reduce ? "reduce" : "no-preference" });
+  const page = await browser.newPage({
+    locale: "pt-BR",
+    viewport: { width, height },
+    reducedMotion: reduce ? "reduce" : "no-preference",
+  });
   const warnings: string[] = [];
   page.on("console", (message) => {
     if (message.type() === "warning") warnings.push(message.text());
@@ -38,7 +47,8 @@ async function open(width: number, height: number, mode: "mock" | "404" | "fallb
     const { pathname } = new URL(route.request().url());
     if (process.env.F3_TRACE && pathname.startsWith("/art/v4/")) console.log(pathname);
     requests.push(pathname);
-    if (mode === "fallback" && pathname === "/art/v4/manifest.json") return route.fulfill({ status: 404 });
+    if (mode === "fallback" && pathname === "/art/v4/manifest.json")
+      return route.fulfill({ status: 404 });
     if (pathname === "/api/public/landing") {
       await new Promise((resolve) => setTimeout(resolve, mode === "404" ? 1650 : 200));
       if (mode === "404") return route.fulfill({ status: 404, body: "" });
@@ -97,40 +107,64 @@ async function shot(page: Page, name: string) {
 
 const failures: string[] = [];
 const scenes = [
-  ["cap2", "#certificacoes"], ["cap4", "#revisao"],
-  ["cap5", "#mentor"], ["cap6", "#arena"], ["cap8", "#partida"],
-  ["console", ".feature-layout"], ["cta", ".final-content"], ["footer", "#rodape"],
+  ["cap2", "#certificacoes"],
+  ["cap4", "#revisao"],
+  ["cap5", "#mentor"],
+  ["cap6", "#arena"],
+  ["cap8", "#partida"],
+  ["console", ".feature-layout"],
+  ["cta", ".final-content"],
+  ["footer", "#rodape"],
 ] as const;
 
 async function checkArt(page: Page, selector: string, fitViewport = false) {
-  const issues = await page.locator(selector).first().evaluate((scope, fitViewport) => {
-    const problems: string[] = [];
-    const stage = scope.getBoundingClientRect();
-    const viewport = {
-      left: 0, top: 0, right: document.documentElement.clientWidth, bottom: innerHeight,
-    };
-    const outside = (box: DOMRect, bounds: Pick<DOMRect, "left" | "right" | "top" | "bottom">, axis: "x" | "y") =>
-      axis === "x" ? box.left < bounds.left - 2 || box.right > bounds.right + 2
-        : box.top < bounds.top - 2 || box.bottom > bounds.bottom + 2;
-    for (const art of scope.querySelectorAll<HTMLElement>('[data-art], img[src^="/art/"]')) {
-      const box = art.getBoundingClientRect();
-      const name = art.dataset.art ?? art.getAttribute("src");
-      if (!box.width || !box.height || getComputedStyle(art).visibility === "hidden") continue;
-      const rail = art.closest(".cert-marquee, .landing-reviews-window");
-      const shared = scope.classList.contains("footer-shared") && art.closest(".night-scene");
-      if ((!shared && outside(box, stage, "y")) || (!rail && outside(box, stage, "x"))) problems.push(`${name} excede ${scope.className || scope.id}`);
-      if ((!rail && outside(box, viewport, "x")) || (fitViewport && outside(box, viewport, "y"))) problems.push(`${name} excede a viewport`);
-      for (let parent = art.parentElement; parent && scope.contains(parent); parent = parent.parentElement) {
-        const { overflowX, overflowY } = getComputedStyle(parent);
-        const bounds = parent.getBoundingClientRect();
-        if ((parent !== rail && overflowX !== "visible" && outside(box, bounds, "x")) ||
-            (overflowY !== "visible" && outside(box, bounds, "y"))) {
-          problems.push(`${name} cortado por ${parent.className || parent.id}`);
+  const issues = await page
+    .locator(selector)
+    .first()
+    .evaluate((scope, fitViewport) => {
+      const problems: string[] = [];
+      const stage = scope.getBoundingClientRect();
+      const viewport = {
+        left: 0,
+        top: 0,
+        right: document.documentElement.clientWidth,
+        bottom: innerHeight,
+      };
+      const outside = (
+        box: DOMRect,
+        bounds: Pick<DOMRect, "left" | "right" | "top" | "bottom">,
+        axis: "x" | "y",
+      ) =>
+        axis === "x"
+          ? box.left < bounds.left - 2 || box.right > bounds.right + 2
+          : box.top < bounds.top - 2 || box.bottom > bounds.bottom + 2;
+      for (const art of scope.querySelectorAll<HTMLElement>('[data-art], img[src^="/art/"]')) {
+        const box = art.getBoundingClientRect();
+        const name = art.dataset.art ?? art.getAttribute("src");
+        if (!box.width || !box.height || getComputedStyle(art).visibility === "hidden") continue;
+        const rail = art.closest(".cert-marquee, .landing-reviews-window");
+        const shared = scope.classList.contains("footer-shared") && art.closest(".night-scene");
+        if ((!shared && outside(box, stage, "y")) || (!rail && outside(box, stage, "x")))
+          problems.push(`${name} excede ${scope.className || scope.id}`);
+        if ((!rail && outside(box, viewport, "x")) || (fitViewport && outside(box, viewport, "y")))
+          problems.push(`${name} excede a viewport`);
+        for (
+          let parent = art.parentElement;
+          parent && scope.contains(parent);
+          parent = parent.parentElement
+        ) {
+          const { overflowX, overflowY } = getComputedStyle(parent);
+          const bounds = parent.getBoundingClientRect();
+          if (
+            (parent !== rail && overflowX !== "visible" && outside(box, bounds, "x")) ||
+            (overflowY !== "visible" && outside(box, bounds, "y"))
+          ) {
+            problems.push(`${name} cortado por ${parent.className || parent.id}`);
+          }
         }
       }
-    }
-    return problems;
-  }, fitViewport);
+      return problems;
+    }, fitViewport);
   failures.push(...issues.map((issue) => `${page.viewportSize()?.width}px ${selector}: ${issue}`));
 }
 
@@ -141,18 +175,31 @@ async function checkConsole(page: Page) {
     const screen = node.querySelector("#console-preview")!.getBoundingClientRect();
     const scanlines = node.querySelector(".console-bezel")!;
     return [
-      screen.x - frame.x - frame.width / 4, screen.y - frame.y - frame.height / 4,
-      screen.width - frame.width / 2, screen.height - frame.height / 2,
+      screen.x - frame.x - frame.width / 4,
+      screen.y - frame.y - frame.height / 4,
+      screen.width - frame.width / 2,
+      screen.height - frame.height / 2,
       1 - Number(getComputedStyle(scanlines).opacity),
     ];
   });
-  assert.ok(delta.every((value) => Math.abs(value) < 1), JSON.stringify(delta));
-  assert.match(await machine.locator(".console-machine > img").getAttribute("src") ?? "", /console-xl-screen-frame/);
+  assert.ok(
+    delta.every((value) => Math.abs(value) < 1),
+    JSON.stringify(delta),
+  );
+  assert.match(
+    (await machine.locator(".console-machine > img").getAttribute("src")) ?? "",
+    /console-xl-screen-frame/,
+  );
   await page.locator(".cartridge").nth(1).press("Enter");
   assert.equal(await page.locator(".cartridge").nth(1).getAttribute("aria-pressed"), "true");
-  assert.match(await page.locator(".console-open").getAttribute("href") ?? "", /\/lab$/);
-  const overflow = await page.locator("#console-preview").evaluate((node) => node.scrollHeight - node.clientHeight);
-  if (overflow > 2) failures.push(`${page.viewportSize()?.width}px: o conteúdo do console excede a tela em ${overflow}px`);
+  assert.match((await page.locator(".console-open").getAttribute("href")) ?? "", /\/lab$/);
+  const overflow = await page
+    .locator("#console-preview")
+    .evaluate((node) => node.scrollHeight - node.clientHeight);
+  if (overflow > 2)
+    failures.push(
+      `${page.viewportSize()?.width}px: o conteúdo do console excede a tela em ${overflow}px`,
+    );
 }
 
 async function imageReady(page: Page, selector: string) {
@@ -165,25 +212,38 @@ async function verify(width: number, height: number) {
   await loader.waitFor();
   await imageReady(missing.page, ".loading-v4 img");
   const landscape = width > height;
-  assert.match(await loader.evaluate((img: HTMLImageElement) => img.currentSrc),
-    landscape ? /loading-sky-16x9/ : /loading-sky-portrait/);
+  assert.match(
+    await loader.evaluate((img: HTMLImageElement) => img.currentSrc),
+    landscape ? /loading-sky-16x9/ : /loading-sky-portrait/,
+  );
   await checkArt(missing.page, ".loading-screen", true);
   await shot(missing.page, width + "-loading");
   await ready(missing.page);
-  assert.doesNotMatch(await missing.page.locator("body").innerText(), /404|api (?:do app )?(?:unavailable|indisponível|no disponible)/i);
+  assert.doesNotMatch(
+    await missing.page.locator("body").innerText(),
+    /404|api (?:do app )?(?:unavailable|indisponível|no disponible)/i,
+  );
   assert.equal(await missing.page.locator(".final-proof").count(), 0);
   assert.deepEqual(missing.errors, []);
   await checkArt(missing.page, ".hero", true);
   await shot(missing.page, width + "-hero");
-  const early = missing.requests.filter((file) => file.startsWith("/art/v4/") && !file.includes("/loading/") && !file.endsWith(".json"));
-  if (early.length) failures.push(`${width}px: artes V4 requisitadas antes da rolagem: ${early.join(", ")}`);
+  const early = missing.requests.filter(
+    (file) => file.startsWith("/art/v4/") && !file.includes("/loading/") && !file.endsWith(".json"),
+  );
+  if (early.length)
+    failures.push(`${width}px: artes V4 requisitadas antes da rolagem: ${early.join(", ")}`);
   await missing.page.close();
 
   const { page, errors } = await open(width, height, "mock");
   await ready(page);
   assert.equal(await page.locator("html").getAttribute("lang"), "pt-BR");
   assert.equal(await page.locator(".final-proof li").count(), 2);
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+    0,
+  );
   for (const [name, selector] of scenes) {
     const offset = name === "console" ? (width >= 900 ? 116 : 100) : 0;
     await go(page, selector, offset);
@@ -192,7 +252,8 @@ async function verify(width: number, height: number) {
       await page.locator(".cartridge").nth(1).blur();
       await go(page, selector, offset);
     }
-    if (["cap2", "cap4", "cap5"].includes(name)) await checkArt(page, `${selector} .chapter-stage`, true);
+    if (["cap2", "cap4", "cap5"].includes(name))
+      await checkArt(page, `${selector} .chapter-stage`, true);
     if (name === "cap6") {
       await imageReady(page, ".arena-v4-scene img");
       await page.locator(".boss-body[data-sheet]").waitFor();
@@ -206,20 +267,31 @@ async function verify(width: number, height: number) {
     if (name === "footer") {
       await imageReady(page, ".night-scene img");
       await checkArt(page, "#rodape");
-      assert.equal(await page.locator(".footer-portals .sprite[data-art*='footer-portal-set']").count(), 5);
+      assert.equal(
+        await page.locator(".footer-portals .sprite[data-art*='footer-portal-set']").count(),
+        5,
+      );
       await page.locator(".night-nimbo[data-sheet*='sleeping']").waitFor();
     }
     await shot(page, width + "-" + name);
   }
 
-  await go(page, "#rodape", height * .47);
+  await go(page, "#rodape", height * 0.47);
   const seam = await page.evaluate(() => {
     const cta = document.querySelector(".victory-scene img")!.getBoundingClientRect();
     const footer = document.querySelector(".night-scene img")!.getBoundingClientRect();
     const width = document.querySelector(".night-scene img")!.clientWidth;
-    return { overlap: cta.bottom - footer.top, width, portrait: innerWidth <= 790, edge: footer.top };
+    return {
+      overlap: cta.bottom - footer.top,
+      width,
+      portrait: innerWidth <= 790,
+      edge: footer.top,
+    };
   });
-  assert.ok(Math.abs(seam.overlap - seam.width * (seam.portrait ? .125 : .05)) < 1, JSON.stringify(seam));
+  assert.ok(
+    Math.abs(seam.overlap - seam.width * (seam.portrait ? 0.125 : 0.05)) < 1,
+    JSON.stringify(seam),
+  );
   await shot(page, width + "-emenda-cta-footer");
 
   await go(page, "#revisao", 0);
@@ -234,7 +306,12 @@ async function verify(width: number, height: number) {
   });
   await page.locator(".flashcard").press("Enter");
   assert.equal(await page.locator(".flashcard").getAttribute("aria-pressed"), "true");
-  await page.waitForFunction(() => document.querySelector(".flashcard .sprite")?.getAttribute("data-observed-frames")?.includes("3"));
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".flashcard .sprite")
+      ?.getAttribute("data-observed-frames")
+      ?.includes("3"),
+  );
   await page.locator(".flashcard .sprite[data-frame='2']").waitFor();
   await page.locator(".flashcard").blur();
   await shot(page, width + "-flashcard-verso");
@@ -245,7 +322,7 @@ async function verify(width: number, height: number) {
   await page.locator('.hud-tab[href="#arena"]').click();
   await page.waitForFunction(() => location.hash === "#arena");
   await go(page, "#arena", 0);
-  await page.evaluate(() => scrollBy(0, innerHeight * .18));
+  await page.evaluate(() => scrollBy(0, innerHeight * 0.18));
   await page.waitForTimeout(240);
   const stage = (await page.locator(".arena-game").boundingBox())!;
   assert.ok(Math.abs(stage.y) < 2 && Math.abs(stage.height - height) < 2, JSON.stringify(stage));
@@ -266,7 +343,9 @@ async function verify(width: number, height: number) {
   }
   assert.deepEqual(errors, []);
   await page.close();
-  console.log(`Firefox ${width} × ${height}: cenas, API 404, carregamento sob demanda e HP 3 → 2 → 1 → 0 verificados.`);
+  console.log(
+    `Firefox ${width} × ${height}: cenas, API 404, carregamento sob demanda e HP 3 → 2 → 1 → 0 verificados.`,
+  );
 }
 
 async function verifyFallbacks() {
@@ -274,32 +353,46 @@ async function verifyFallbacks() {
   await page.locator(".loading-bg").waitFor();
   await ready(page);
   for (const [location, art] of [
-    ["#arena", ".arena-background"], ["#partida", ".final-podium"],
-    ["#rodape", ".footer-scene"], ["#revisao", ".flashcard-inner"],
+    ["#arena", ".arena-background"],
+    ["#partida", ".final-podium"],
+    ["#rodape", ".footer-scene"],
+    ["#revisao", ".flashcard-inner"],
   ]) {
     await go(page, location, 0);
     await page.locator(art).waitFor();
   }
   await checkConsoleFallback();
-  assert.equal(await page.locator(".arena-game").evaluate((node) => getComputedStyle(node).position), "relative");
+  assert.equal(
+    await page.locator(".arena-game").evaluate((node) => getComputedStyle(node).position),
+    "relative",
+  );
   assert.deepEqual(errors, []);
   await page.close();
 
   async function checkConsoleFallback() {
     await go(page, ".feature-layout", 100);
-    assert.match(await page.locator(".console-machine > img").getAttribute("src") ?? "", /v3\/console\/console-xl/);
+    assert.match(
+      (await page.locator(".console-machine > img").getAttribute("src")) ?? "",
+      /v3\/console\/console-xl/,
+    );
   }
 
   const ultra = await open(2560, 1080, "404", true);
   await imageReady(ultra.page, ".loading-v4 img");
-  assert.match(await ultra.page.locator(".loading-v4 img").evaluate((img: HTMLImageElement) => img.currentSrc), /ultrawide/);
+  assert.match(
+    await ultra.page.locator(".loading-v4 img").evaluate((img: HTMLImageElement) => img.currentSrc),
+    /ultrawide/,
+  );
   await shot(ultra.page, "2560-loading");
   await ultra.page.close();
 
   const motion = await open(375, 812, "mock", true);
   await ready(motion.page);
   await go(motion.page, "#arena", 0);
-  assert.equal(await motion.page.locator(".arena-game").evaluate((node) => getComputedStyle(node).position), "relative");
+  assert.equal(
+    await motion.page.locator(".arena-game").evaluate((node) => getComputedStyle(node).position),
+    "relative",
+  );
   await motion.page.waitForTimeout(8300);
   assert.equal(motion.requests.filter((file) => file.includes("arena-flash-")).length, 0);
   await go(motion.page, "#revisao", 0);
@@ -311,14 +404,25 @@ async function verifyFallbacks() {
 
 try {
   console.log(`Firefox ${browser.version()}`);
-  const widths = [[1920, 1080], [1280, 900], [768, 850], [375, 812]]
-    .filter(([width]) => !process.env.F3_WIDTH || width === Number(process.env.F3_WIDTH));
+  const widths = [
+    [1920, 1080],
+    [1280, 900],
+    [768, 850],
+    [375, 812],
+  ].filter(([width]) => !process.env.F3_WIDTH || width === Number(process.env.F3_WIDTH));
   for (const [width, height] of widths) {
-    try { await verify(width, height); }
-    catch (error) { failures.push(`${width}px: ${error instanceof Error ? error.stack : error}`); }
+    try {
+      await verify(width, height);
+    } catch (error) {
+      failures.push(`${width}px: ${error instanceof Error ? error.stack : error}`);
+    }
   }
   if (failures.length) console.error([...new Set(failures)].join("\n"));
-  assert.deepEqual([...new Set(failures)], [], "Foram encontrados recortes ou estouros no enquadramento.");
+  assert.deepEqual(
+    [...new Set(failures)],
+    [],
+    "Foram encontrados recortes ou estouros no enquadramento.",
+  );
   if (!process.env.F3_WIDTH) await verifyFallbacks();
   console.log("Verificação automática de cortes sem falhas.");
 } finally {

@@ -1,14 +1,8 @@
 [
   {
     "arte": "achievements/aws_legend",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/aws_legend.png",
     "exportacoes": [
       {
@@ -32,14 +26,8 @@
   },
   {
     "arte": "achievements/consistency_20_sessions",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/consistency_20_sessions.png",
     "exportacoes": [
       {
@@ -63,14 +51,8 @@
   },
   {
     "arte": "achievements/first_lab",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/first_lab.png",
     "exportacoes": [
       {
@@ -94,14 +76,8 @@
   },
   {
     "arte": "achievements/first_real_cert",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/first_real_cert.png",
     "exportacoes": [
       {
@@ -125,14 +101,8 @@
   },
   {
     "arte": "achievements/knowledge_hunter_10",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/knowledge_hunter_10.png",
     "exportacoes": [
       {
@@ -156,14 +126,8 @@
   },
   {
     "arte": "achievements/lab_master_10",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/lab_master_10.png",
     "exportacoes": [
       {
@@ -187,14 +151,8 @@
   },
   {
     "arte": "achievements/lab_master_25",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/lab_master_25.png",
     "exportacoes": [
       {
@@ -218,14 +176,8 @@
   },
   {
     "arte": "achievements/perfect_kc",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/perfect_kc.png",
     "exportacoes": [
       {
@@ -249,14 +201,8 @@
   },
   {
     "arte": "achievements/simulado_aprovado",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/simulado_aprovado.png",
     "exportacoes": [
       {
@@ -280,14 +226,8 @@
   },
   {
     "arte": "achievements/simulado_veterano_5",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/simulado_veterano_5.png",
     "exportacoes": [
       {
@@ -311,14 +251,8 @@
   },
   {
     "arte": "achievements/streak_3_days",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/streak_3_days.png",
     "exportacoes": [
       {
@@ -342,14 +276,8 @@
   },
   {
     "arte": "achievements/weekly_champion",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/weekly_champion.png",
     "exportacoes": [
       {
@@ -373,14 +301,8 @@
   },
   {
     "arte": "achievements/xp_2000",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/xp_2000.png",
     "exportacoes": [
       {
@@ -404,14 +326,8 @@
   },
   {
     "arte": "achievements/xp_500",
-    "solicitado_base": [
-      1024,
-      1024
-    ],
-    "original_nativo": [
-      1254,
-      1254
-    ],
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
     "original": "originais-nativos/achievements/xp_500.png",
     "exportacoes": [
       {
@@ -435,14 +351,8 @@
   },
   {
     "arte": "arena/arena-stage-16x9",
-    "solicitado_base": [
-      1920,
-      1080
-    ],
-    "original_nativo": [
-      1672,
-      941
-    ],
+    "solicitado_base": [1920, 1080],
+    "original_nativo": [1672, 941],
     "original": "originais-nativos/arena/arena-stage-16x9.png",
     "exportacoes": [
       {
@@ -466,14 +376,8 @@
   },
   {
     "arte": "cta/cta-button-large",
-    "solicitado_base": [
-      640,
-      160
-    ],
-    "original_nativo": [
-      2172,
-      724
-    ],
+    "solicitado_base": [640, 160],
+    "original_nativo": [2172, 724],
     "original": "originais-nativos/cta/cta-button-large.png",
     "exportacoes": [
       {
@@ -497,14 +401,8 @@
   },
   {
     "arte": "cta/cta-scene-16x9",
-    "solicitado_base": [
-      1920,
-      1080
-    ],
-    "original_nativo": [
-      1672,
-      941
-    ],
+    "solicitado_base": [1920, 1080],
+    "original_nativo": [1672, 941],
     "original": "originais-nativos/cta/cta-scene-16x9.png",
     "exportacoes": [
       {
@@ -528,14 +426,8 @@
   },
   {
     "arte": "cta/cta-title-plate",
-    "solicitado_base": [
-      1200,
-      360
-    ],
-    "original_nativo": [
-      2172,
-      724
-    ],
+    "solicitado_base": [1200, 360],
+    "original_nativo": [2172, 724],
     "original": "originais-nativos/cta/cta-title-plate.png",
     "exportacoes": [
       {
@@ -559,14 +451,8 @@
   },
   {
     "arte": "footer/dream-bubble",
-    "solicitado_base": [
-      480,
-      220
-    ],
-    "original_nativo": [
-      1853,
-      849
-    ],
+    "solicitado_base": [480, 220],
+    "original_nativo": [1853, 849],
     "original": "originais-nativos/footer/dream-bubble.png",
     "exportacoes": [
       {
@@ -590,14 +476,8 @@
   },
   {
     "arte": "footer/footer-copy-plate",
-    "solicitado_base": [
-      1400,
-      300
-    ],
-    "original_nativo": [
-      2172,
-      724
-    ],
+    "solicitado_base": [1400, 300],
+    "original_nativo": [2172, 724],
     "original": "originais-nativos/footer/footer-copy-plate.png",
     "exportacoes": [
       {
@@ -621,14 +501,8 @@
   },
   {
     "arte": "footer/footer-night-16x9",
-    "solicitado_base": [
-      1920,
-      540
-    ],
-    "original_nativo": [
-      2172,
-      724
-    ],
+    "solicitado_base": [1920, 540],
+    "original_nativo": [2172, 724],
     "original": "originais-nativos/footer/footer-night-16x9.png",
     "exportacoes": [
       {
@@ -652,14 +526,8 @@
   },
   {
     "arte": "footer/release-card",
-    "solicitado_base": [
-      720,
-      420
-    ],
-    "original_nativo": [
-      1642,
-      958
-    ],
+    "solicitado_base": [720, 420],
+    "original_nativo": [1642, 958],
     "original": "originais-nativos/footer/release-card.png",
     "exportacoes": [
       {
@@ -683,14 +551,8 @@
   },
   {
     "arte": "hero/hero-sky",
-    "solicitado_base": [
-      2560,
-      1440
-    ],
-    "original_nativo": [
-      1672,
-      941
-    ],
+    "solicitado_base": [2560, 1440],
+    "original_nativo": [1672, 941],
     "original": "originais-nativos/hero/hero-sky.png",
     "exportacoes": [
       {
@@ -714,14 +576,8 @@
   },
   {
     "arte": "reviews/review-card-empty",
-    "solicitado_base": [
-      560,
-      720
-    ],
-    "original_nativo": [
-      1106,
-      1422
-    ],
+    "solicitado_base": [560, 720],
+    "original_nativo": [1106, 1422],
     "original": "originais-nativos/reviews/review-card-empty.png",
     "exportacoes": [
       {
@@ -745,14 +601,8 @@
   },
   {
     "arte": "reviews/review-card-large",
-    "solicitado_base": [
-      560,
-      720
-    ],
-    "original_nativo": [
-      1182,
-      1330
-    ],
+    "solicitado_base": [560, 720],
+    "original_nativo": [1182, 1330],
     "original": "originais-nativos/reviews/review-card-large.png",
     "exportacoes": [
       {
@@ -776,14 +626,8 @@
   },
   {
     "arte": "transitions/cloud-bank-wide",
-    "solicitado_base": [
-      3840,
-      640
-    ],
-    "original_nativo": [
-      2172,
-      724
-    ],
+    "solicitado_base": [3840, 640],
+    "original_nativo": [2172, 724],
     "original": "originais-nativos/transitions/cloud-bank-wide.png",
     "exportacoes": [
       {
@@ -807,14 +651,8 @@
   },
   {
     "arte": "transitions/cloud-bank-wide-flip",
-    "solicitado_base": [
-      3840,
-      640
-    ],
-    "original_nativo": [
-      2172,
-      724
-    ],
+    "solicitado_base": [3840, 640],
+    "original_nativo": [2172, 724],
     "original": "originais-nativos/transitions/cloud-bank-wide-flip.png",
     "exportacoes": [
       {
@@ -838,14 +676,8 @@
   },
   {
     "arte": "transitions/cloud-small-set",
-    "solicitado_base": [
-      2048,
-      1024
-    ],
-    "original_nativo": [
-      1774,
-      887
-    ],
+    "solicitado_base": [2048, 1024],
+    "original_nativo": [1774, 887],
     "original": "originais-nativos/transitions/cloud-small-set.png",
     "exportacoes": [
       {
@@ -872,14 +704,8 @@
   },
   {
     "arte": "transitions/mist-fade",
-    "solicitado_base": [
-      3840,
-      480
-    ],
-    "original_nativo": [
-      2172,
-      724
-    ],
+    "solicitado_base": [3840, 480],
+    "original_nativo": [2172, 724],
     "original": "originais-nativos/transitions/mist-fade.png",
     "exportacoes": [
       {
@@ -903,14 +729,8 @@
   },
   {
     "arte": "transitions/night-band",
-    "solicitado_base": [
-      3840,
-      720
-    ],
-    "original_nativo": [
-      2172,
-      724
-    ],
+    "solicitado_base": [3840, 720],
+    "original_nativo": [2172, 724],
     "original": "originais-nativos/transitions/night-band.png",
     "exportacoes": [
       {
@@ -934,14 +754,8 @@
   },
   {
     "arte": "transitions/sunset-band",
-    "solicitado_base": [
-      3840,
-      720
-    ],
-    "original_nativo": [
-      2172,
-      724
-    ],
+    "solicitado_base": [3840, 720],
+    "original_nativo": [2172, 724],
     "original": "originais-nativos/transitions/sunset-band.png",
     "exportacoes": [
       {
@@ -965,14 +779,8 @@
   },
   {
     "arte": "world/world-1",
-    "solicitado_base": [
-      1920,
-      1400
-    ],
-    "original_nativo": [
-      1469,
-      1071
-    ],
+    "solicitado_base": [1920, 1400],
+    "original_nativo": [1469, 1071],
     "original": "originais-nativos/world/world-1.png",
     "exportacoes": [
       {
@@ -996,14 +804,8 @@
   },
   {
     "arte": "world/world-2",
-    "solicitado_base": [
-      1920,
-      1400
-    ],
-    "original_nativo": [
-      1469,
-      1071
-    ],
+    "solicitado_base": [1920, 1400],
+    "original_nativo": [1469, 1071],
     "original": "originais-nativos/world/world-2.png",
     "exportacoes": [
       {
@@ -1027,14 +829,8 @@
   },
   {
     "arte": "world/world-3",
-    "solicitado_base": [
-      1920,
-      1400
-    ],
-    "original_nativo": [
-      1469,
-      1071
-    ],
+    "solicitado_base": [1920, 1400],
+    "original_nativo": [1469, 1071],
     "original": "originais-nativos/world/world-3.png",
     "exportacoes": [
       {
@@ -1058,14 +854,8 @@
   },
   {
     "arte": "world/world-4",
-    "solicitado_base": [
-      1920,
-      1400
-    ],
-    "original_nativo": [
-      1469,
-      1071
-    ],
+    "solicitado_base": [1920, 1400],
+    "original_nativo": [1469, 1071],
     "original": "originais-nativos/world/world-4.png",
     "exportacoes": [
       {
@@ -1089,14 +879,8 @@
   },
   {
     "arte": "world/world-5",
-    "solicitado_base": [
-      1920,
-      1400
-    ],
-    "original_nativo": [
-      1469,
-      1071
-    ],
+    "solicitado_base": [1920, 1400],
+    "original_nativo": [1469, 1071],
     "original": "originais-nativos/world/world-5.png",
     "exportacoes": [
       {
@@ -1120,14 +904,8 @@
   },
   {
     "arte": "world/world-6",
-    "solicitado_base": [
-      1920,
-      1400
-    ],
-    "original_nativo": [
-      1469,
-      1071
-    ],
+    "solicitado_base": [1920, 1400],
+    "original_nativo": [1469, 1071],
     "original": "originais-nativos/world/world-6.png",
     "exportacoes": [
       {

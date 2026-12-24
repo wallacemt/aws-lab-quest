@@ -33,7 +33,11 @@ import { DELETE, GET, PUT } from "@/app/api/reviews/me/route";
 import { GET as adminGet } from "@/app/api/admin/reviews/route";
 import { PATCH } from "@/app/api/admin/reviews/[id]/route";
 
-const validReview = { rating: 5, text: "As questões ajudaram muito no meu estudo.", publicConsent: true };
+const validReview = {
+  rating: 5,
+  text: "As questões ajudaram muito no meu estudo.",
+  publicConsent: true,
+};
 const review = { id: "review-1", ...validReview, status: "pending" };
 const updatedAt = "2026-12-15T10:00:00.000Z";
 const routeContext = { params: Promise.resolve({ id: review.id }) };
@@ -47,14 +51,20 @@ function request(method: string, path = "/api/reviews/me", body?: unknown) {
 }
 
 function moderate(action: string) {
-  return PATCH(request("PATCH", "/api/admin/reviews/review-1", { action, updatedAt }), routeContext);
+  return PATCH(
+    request("PATCH", "/api/admin/reviews/review-1", { action, updatedAt }),
+    routeContext,
+  );
 }
 
 beforeEach(() => {
   vi.resetAllMocks();
   getSession.mockResolvedValue({ user: { id: "user-1" } });
   mockPrisma.user.findUnique.mockResolvedValue({
-    id: "user-1", role: "user", active: true, accessStatus: "approved",
+    id: "user-1",
+    role: "user",
+    active: true,
+    accessStatus: "approved",
   });
   mockPrisma.appReview.upsert.mockResolvedValue(review);
 });
@@ -88,13 +98,19 @@ describe("/api/reviews/me", () => {
   });
 
   it("creates one review per user and sends edits back to moderation", async () => {
-    const response = await PUT(request("PUT", undefined, { ...validReview, text: ` ${validReview.text} ` }));
+    const response = await PUT(
+      request("PUT", undefined, { ...validReview, text: ` ${validReview.text} ` }),
+    );
     expect(await response.json()).toEqual({ review });
     expect(mockPrisma.appReview.upsert).toHaveBeenCalledWith({
       where: { userId: "user-1" },
       create: { ...validReview, userId: "user-1" },
       update: {
-        ...validReview, status: "pending", featured: false, moderatedAt: null, moderatedById: null,
+        ...validReview,
+        status: "pending",
+        featured: false,
+        moderatedAt: null,
+        moderatedById: null,
       },
       select: { id: true, rating: true, text: true, status: true, publicConsent: true },
     });
@@ -112,7 +128,9 @@ describe("/api/reviews/me", () => {
     mockPrisma.appReview.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce(review);
     expect(await (await GET(request("GET"))).json()).toEqual({ review: null });
     expect(await (await GET(request("GET"))).json()).toEqual({ review });
-    expect(mockPrisma.appReview.findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: "user-1" } }));
+    expect(mockPrisma.appReview.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { userId: "user-1" } }),
+    );
   });
 
   it("deletes only the current user's review and invalidates public data", async () => {
@@ -140,9 +158,13 @@ describe("admin reviews", () => {
     mockPrisma.appReview.count.mockResolvedValue(50);
     const response = await adminGet(request("GET", `${path}?status=approved&page=2`));
     expect(await response.json()).toEqual({ reviews: [], total: 50, pageSize: 20 });
-    expect(mockPrisma.appReview.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { status: "approved" }, skip: 20, take: 20,
-    }));
+    expect(mockPrisma.appReview.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { status: "approved" },
+        skip: 20,
+        take: 20,
+      }),
+    );
     expect(mockPrisma.appReview.count).toHaveBeenCalledWith({ where: { status: "approved" } });
   });
 
@@ -160,9 +182,13 @@ describe("admin reviews", () => {
       where: { id: review.id, updatedAt: new Date(updatedAt), ...constraints },
       data: { ...changes, moderatedById: "admin-1", moderatedAt: expect.any(Date) },
     });
-    expect(recordEvent).toHaveBeenCalledWith(expect.objectContaining({
-      actorUserId: "admin-1", resourceId: review.id, argsRedacted: { action, updatedAt },
-    }));
+    expect(recordEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actorUserId: "admin-1",
+        resourceId: review.id,
+        argsRedacted: { action, updatedAt },
+      }),
+    );
     expect(cacheDel).toHaveBeenCalledWith("global:public-landing:v2");
   });
 

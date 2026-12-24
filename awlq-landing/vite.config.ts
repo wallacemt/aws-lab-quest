@@ -8,7 +8,14 @@ interface LandingProxyResponse {
 }
 
 interface LandingProxyEvents {
-  on(event: "error", listener: (error: Error & { code?: string }, request: unknown, response: LandingProxyResponse | object) => void): void;
+  on(
+    event: "error",
+    listener: (
+      error: Error & { code?: string },
+      request: unknown,
+      response: LandingProxyResponse | object,
+    ) => void,
+  ): void;
 }
 
 export default defineConfig(({ mode }) => {
@@ -25,7 +32,10 @@ export default defineConfig(({ mode }) => {
             events.on("error", (error, _request, response) => {
               if (!("writeHead" in response) || response.headersSent) return;
               // A falha de rede vira um estado de UI transportado pelo próprio servidor de dev.
-              response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+              response.writeHead(200, {
+                "Content-Type": "application/json",
+                "Cache-Control": "no-store",
+              });
               response.end(JSON.stringify({ upstreamError: error.code || error.message }));
             });
           },

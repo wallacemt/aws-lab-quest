@@ -178,11 +178,7 @@
       "alpha": true,
       "loop": false,
       "duration_ms": 0,
-      "states": [
-        "normal",
-        "hover",
-        "pressed"
-      ],
+      "states": ["normal", "hover", "pressed"],
       "bytes": 5871,
       "sha256": "f5b38b1d7f7278512d9c55d3cab77919c70f7d1075247c7194b7ae2b94848217"
     },
@@ -296,13 +292,7 @@
       "alpha": true,
       "loop": false,
       "duration_ms": 0,
-      "states": [
-        "account",
-        "login",
-        "changelog",
-        "github",
-        "privacy"
-      ],
+      "states": ["account", "login", "changelog", "github", "privacy"],
       "bytes": 14163,
       "sha256": "535b12a5b76d1494a724fafbf5233a855d8e48bcca397fe60c8cd139adccea2a"
     },
@@ -416,12 +406,7 @@
       "alpha": true,
       "loop": false,
       "duration_ms": 0,
-      "states": [
-        "front",
-        "turn",
-        "back",
-        "success"
-      ],
+      "states": ["front", "turn", "back", "success"],
       "bytes": 22062,
       "sha256": "5bc59b42508477a40d202782a5e6939dd9298718dcd838d1fd613a5900329c20"
     },
@@ -441,14 +426,7 @@
         "x": 96,
         "y": 180
       },
-      "states": [
-        "cartridge",
-        "books",
-        "flashcards",
-        "chest-closed",
-        "chest-open",
-        "flag"
-      ],
+      "states": ["cartridge", "books", "flashcards", "chest-closed", "chest-open", "flag"],
       "bytes": 35832,
       "sha256": "0a2371834807a8b4469ba90853eb41a88ee5c9d31cb1937327b96d4668a4d5fd"
     },

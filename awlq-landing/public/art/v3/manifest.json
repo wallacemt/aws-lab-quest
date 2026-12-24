@@ -390,11 +390,7 @@
       "frame_height": 112,
       "loop": false,
       "duration_ms": 0,
-      "states": [
-        "normal",
-        "hover",
-        "selected"
-      ],
+      "states": ["normal", "hover", "selected"],
       "bytes": 7344,
       "sha256": "9d6068b5cb3d787ab9e8cd19cfa0c391de28cfebf1059489865d56e3b67af3fa"
     },
@@ -441,10 +437,7 @@
       "frame_height": 48,
       "loop": false,
       "duration_ms": 0,
-      "states": [
-        "idle",
-        "hover"
-      ],
+      "states": ["idle", "hover"],
       "bytes": 18041,
       "sha256": "fd309d101f836f0b8e5af015c8548ffd275017cdfea8c32ab6c95a483cc7538d",
       "usage": "columns select navigation item; row 0 idle, row 1 hover"
@@ -491,11 +484,7 @@
       "frame_height": 24,
       "loop": false,
       "duration_ms": 0,
-      "states": [
-        "pt-BR",
-        "en",
-        "es"
-      ],
+      "states": ["pt-BR", "en", "es"],
       "bytes": 2028,
       "sha256": "c3da9f6c121cc387a644dc5d7ac60dc4f93464d2d8a32ad9eefaf4fd10bc20bf"
     },
@@ -793,11 +782,7 @@
       "frame_height": 24,
       "loop": false,
       "duration_ms": 0,
-      "states": [
-        "full",
-        "half",
-        "empty"
-      ],
+      "states": ["full", "half", "empty"],
       "bytes": 1157,
       "sha256": "a5e7425c535310dd6d0810e97c20ef42feee185d06e97580082a0d92bd327afa"
     },
@@ -971,9 +956,5 @@
   "production_png": 58,
   "total_png": 59,
   "pending_png": 0,
-  "reference_packages": [
-    "V1",
-    "V2 lote 01",
-    "V2 lote 02"
-  ]
+  "reference_packages": ["V1", "V2 lote 01", "V2 lote 02"]
 }

@@ -14,7 +14,12 @@ export async function GET(request: NextRequest) {
   const statusParam = params.get("status");
   const status = REVIEW_STATUSES.find((value) => value === statusParam);
   const page = Number(params.get("page") ?? "1");
-  if ((statusParam !== null && !status) || !Number.isSafeInteger(page) || page < 1 || page > 1_000_000) {
+  if (
+    (statusParam !== null && !status) ||
+    !Number.isSafeInteger(page) ||
+    page < 1 ||
+    page > 1_000_000
+  ) {
     return Response.json({ error: "Filtro ou página inválida." }, { status: 400 });
   }
 

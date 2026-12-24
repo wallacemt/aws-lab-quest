@@ -3,10 +3,16 @@ import { ScrollTrigger } from "../../smooth-scroll";
 
 export type ActProgress = (progress: number) => void;
 
-export function useActProgress(track: RefObject<HTMLElement | null>, onProgress: ActProgress, enabled = true) {
+export function useActProgress(
+  track: RefObject<HTMLElement | null>,
+  onProgress: ActProgress,
+  enabled = true,
+) {
   const callback = useRef(onProgress);
 
-  useEffect(() => { callback.current = onProgress; }, [onProgress]);
+  useEffect(() => {
+    callback.current = onProgress;
+  }, [onProgress]);
 
   useEffect(() => {
     const node = track.current;
@@ -23,8 +29,12 @@ export function useActProgress(track: RefObject<HTMLElement | null>, onProgress:
         return;
       }
       trigger = ScrollTrigger.create({
-        trigger: node, start: "top top", end: "bottom bottom", scrub: true,
-        onUpdate: update, onRefresh: update,
+        trigger: node,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: true,
+        onUpdate: update,
+        onRefresh: update,
       });
       update(trigger);
     }

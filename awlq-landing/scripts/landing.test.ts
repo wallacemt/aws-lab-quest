@@ -18,26 +18,43 @@ describe("contrato público da landing", () => {
 
   test("normaliza campos ausentes e descarta avaliações inválidas", () => {
     const data = normalizeLandingData({
-      certifications: [{ code: "CLF-C02" }], reviews: [
-        null, { id: "invalid", name: "demo", rating: 6, text: "demo" },
+      certifications: [{ code: "CLF-C02" }],
+      reviews: [
+        null,
+        { id: "invalid", name: "demo", rating: 6, text: "demo" },
         { id: "ok", name: "demo", rating: 4, text: "demo", locale: "??" },
       ],
     });
-    expect(data.certifications).toEqual([{ code: "CLF-C02", name: "CLF-C02", examLevel: "", badgeImageUrl: null }]);
+    expect(data.certifications).toEqual([
+      { code: "CLF-C02", name: "CLF-C02", examLevel: "", badgeImageUrl: null },
+    ]);
     expect(data.features).toEqual([]);
     expect(data.levels).toEqual([]);
     expect(data.changelog).toEqual([]);
     expect(data.achievements).toEqual([]);
     expect(data.library).toEqual([]);
     expect(data.stats).toBeUndefined();
-    expect(data.reviews).toEqual([{ id: "ok", name: "demo", rating: 4, text: "demo", locale: "pt-BR", featured: false, createdAt: "", avatarUrl: null }]);
+    expect(data.reviews).toEqual([
+      {
+        id: "ok",
+        name: "demo",
+        rating: 4,
+        text: "demo",
+        locale: "pt-BR",
+        featured: false,
+        createdAt: "",
+        avatarUrl: null,
+      },
+    ]);
     expect(data.reviewsSummary).toBeUndefined();
     expect(normalizeLandingData({ features: [] }).reviews).toEqual([]);
   });
 
   test("mantém média nula e rejeita uma resposta que não é da landing", () => {
-    expect(normalizeLandingData({ features: [], reviewsSummary: { count: 0, average: null } }).reviewsSummary)
-      .toEqual({ count: 0, average: null });
+    expect(
+      normalizeLandingData({ features: [], reviewsSummary: { count: 0, average: null } })
+        .reviewsSummary,
+    ).toEqual({ count: 0, average: null });
     expect(() => normalizeLandingData("<html>")).toThrow();
   });
 });
@@ -50,10 +67,13 @@ test("locais têm as mesmas chaves e os mesmos parâmetros", () => {
     }
   }
   for (const lang of ["en", "es"] as const) {
-    for (const item of fallback.features) expect(localizeFeature(item, lang).description).not.toBe(item.description);
+    for (const item of fallback.features)
+      expect(localizeFeature(item, lang).description).not.toBe(item.description);
     const [achievement] = fixture().achievements;
     expect(localizeAchievement(achievement, lang).name).not.toBe(achievement.name);
-    expect(localizeAchievement({ ...achievement, code: "custom" }, lang).name).toBe(achievement.name);
+    expect(localizeAchievement({ ...achievement, code: "custom" }, lang).name).toBe(
+      achievement.name,
+    );
   }
 });
 
@@ -62,16 +82,29 @@ test("preserva a geometria do manifesto e seleciona WebP e PNG por densidade", (
   const sources = artSources(sky + ".png", sky + "@2x.png");
   expect(sources.webpSrcSet).toBe(`${sky}.webp 1x, ${sky}@2x.webp 2x`);
   expect(sources.srcSet).toBe(`${sky}.png 1x, ${sky}@2x.png 2x`);
-  expect(sources.imageSet).toBe(`image-set(url("${sky}.webp") type("image/webp") 1x, url("${sky}@2x.webp") type("image/webp") 2x, url("${sky}.png") 1x, url("${sky}@2x.png") 2x)`);
+  expect(sources.imageSet).toBe(
+    `image-set(url("${sky}.webp") type("image/webp") 1x, url("${sky}@2x.webp") type("image/webp") 2x, url("${sky}.png") 1x, url("${sky}@2x.png") 2x)`,
+  );
   expect(artSources(sky + ".png").webpSrcSet).toBe(`${sky}.webp 1x`);
   expect(artSources("https://example.org/avatar.png").webpSrcSet).toBeUndefined();
   expect([...parseArtManifest(null)]).toEqual([]);
-  const nav = { arquivo: "header/nav-icons.png", largura: 288, altura: 96,
-    frame_width: 48, frame_height: 48, columns: 6, rows: 2, duration_ms: 0, loop: false };
-  const assets = [nav,
+  const nav = {
+    arquivo: "header/nav-icons.png",
+    largura: 288,
+    altura: 96,
+    frame_width: 48,
+    frame_height: 48,
+    columns: 6,
+    rows: 2,
+    duration_ms: 0,
+    loop: false,
+  };
+  const assets = [
+    nav,
     { ...nav, arquivo: "oculto.png", exists: false },
     { ...nav, arquivo: "fracionado.png", frame_width: 47.5 },
-    { ...nav, arquivo: "inset-invalido.png", nine_slice: 48 }];
+    { ...nav, arquivo: "inset-invalido.png", nine_slice: 48 },
+  ];
   expect([...parseArtManifest({ assets }).values()]).toEqual([nav]);
 });
 

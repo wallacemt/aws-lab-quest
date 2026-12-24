@@ -17,7 +17,15 @@ export function BackToTop() {
   }, []);
 
   if (!visible) return null;
-  return <a href="#inicio" className="pixel-button back-to-top" aria-label={t("backToTop")} title={t("backToTop")} data-cursor="pointer">
-    <span aria-hidden="true" className="top-arrow" />
-  </a>;
+  return (
+    <a
+      href="#inicio"
+      className="pixel-button back-to-top"
+      aria-label={t("backToTop")}
+      title={t("backToTop")}
+      data-cursor="pointer"
+    >
+      <span aria-hidden="true" className="top-arrow" />
+    </a>
+  );
 }

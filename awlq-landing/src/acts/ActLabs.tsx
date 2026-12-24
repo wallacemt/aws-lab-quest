@@ -27,50 +27,113 @@ export function ActLabs() {
     const node = track.current;
     if (!node) return;
     const p = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : progress;
-    node.style.setProperty("--feed", clamp((p - .05) / .3).toFixed(3));
-    node.style.setProperty("--forge", clamp((p - .3) / .3).toFixed(3));
-    node.style.setProperty("--out", clamp((p - .58) / .25).toFixed(3));
-    node.dataset.step = p < .3 ? "feed" : p < .58 ? "forge" : "out";
-    const done = Math.floor(clamp((p - .62) / .3) * (TASKS.length + .5));
-    node.querySelectorAll<HTMLElement>(".labs-task").forEach((task, index) => { task.dataset.done = String(index < done); });
+    node.style.setProperty("--feed", clamp((p - 0.05) / 0.3).toFixed(3));
+    node.style.setProperty("--forge", clamp((p - 0.3) / 0.3).toFixed(3));
+    node.style.setProperty("--out", clamp((p - 0.58) / 0.25).toFixed(3));
+    node.dataset.step = p < 0.3 ? "feed" : p < 0.58 ? "forge" : "out";
+    const done = Math.floor(clamp((p - 0.62) / 0.3) * (TASKS.length + 0.5));
+    node.querySelectorAll<HTMLElement>(".labs-task").forEach((task, index) => {
+      task.dataset.done = String(index < done);
+    });
   }, []);
   useActProgress(track, onProgress);
 
   return (
-    <section ref={track} id="labs" className="act labs" data-act="labs" data-nav="light" aria-labelledby="labs-title">
+    <section
+      ref={track}
+      id="labs"
+      className="act labs"
+      data-act="labs"
+      data-nav="light"
+      aria-labelledby="labs-title"
+    >
       <div className="act-stage labs-stage">
         <div className="v10-scene" aria-hidden="true">
           <picture>
-            <source media="(max-width: 760px)" srcSet="/art/v9/scenes/labs-workshop-mobile.webp" width={1536} height={2752} />
-            <img src="/art/v9/scenes/labs-workshop.webp" width={2752} height={1536} alt="" loading="lazy" decoding="async" />
+            <source
+              media="(max-width: 760px)"
+              srcSet="/art/v9/scenes/labs-workshop-mobile.webp"
+              width={1536}
+              height={2752}
+            />
+            <img
+              src="/art/v9/scenes/labs-workshop.webp"
+              width={2752}
+              height={1536}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
           </picture>
           {Object.entries(SPOTS).map(([key, { d, m, size }]) => (
-            <i key={key} className={`labs-glow labs-glow-${key}`}
-              style={{ "--x": `${d[0]}%`, "--y": `${d[1]}%`, "--mx": `${m[0]}%`, "--my": `${m[1]}%`, "--size": size } as CSSProperties} />
+            <i
+              key={key}
+              className={`labs-glow labs-glow-${key}`}
+              style={
+                {
+                  "--x": `${d[0]}%`,
+                  "--y": `${d[1]}%`,
+                  "--mx": `${m[0]}%`,
+                  "--my": `${m[1]}%`,
+                  "--size": size,
+                } as CSSProperties
+              }
+            />
           ))}
-          <img className="labs-nimbo" src="/art/v9/scenes/nimbo-tinker.webp" width={256} height={256} alt="" loading="lazy" />
+          <img
+            className="labs-nimbo"
+            src="/art/v9/scenes/nimbo-tinker.webp"
+            width={256}
+            height={256}
+            alt=""
+            loading="lazy"
+          />
         </div>
         <header className="labs-head">
           <p className="act-tag act-pixel">{t("v9LabsTag")}</p>
-          <h2 id="labs-title" className="labs-title">{t("v9LabsTitle")}</h2>
+          <h2 id="labs-title" className="labs-title">
+            {t("v9LabsTitle")}
+          </h2>
           <p className="labs-lede">{t("v9LabsLede")}</p>
         </header>
         <div className="labs-flow" aria-hidden="true">
           <article className="labs-paper">
-            <p className="labs-label act-pixel">{t("v9LabsInput")}<span>{t("v9AppSample")}</span></p>
-            {LAB_LINES.map((line) => <p key={line} className="labs-line">{t(line)}</p>)}
+            <p className="labs-label act-pixel">
+              {t("v9LabsInput")}
+              <span>{t("v9AppSample")}</span>
+            </p>
+            {LAB_LINES.map((line) => (
+              <p key={line} className="labs-line">
+                {t(line)}
+              </p>
+            ))}
             <span className="labs-theme act-pixel">{t("v9LabsTheme")}</span>
           </article>
           <article className="labs-quest">
-            <img className="labs-scroll" src="/art/v9/scenes/nimbo-scroll.webp" width={256} height={256} alt="" loading="lazy" />
+            <img
+              className="labs-scroll"
+              src="/art/v9/scenes/nimbo-scroll.webp"
+              width={256}
+              height={256}
+              alt=""
+              loading="lazy"
+            />
             <p className="labs-label act-pixel">{t("v9LabsQuest")}</p>
             <h3 className="labs-quest-title">{t("v9LabsQuestTitle")}</h3>
             <ol className="labs-tasks">
-              {TASKS.map((task) => <li key={task} className="labs-task"><span>{t(task)}</span><b className="act-pixel">+XP</b></li>)}
+              {TASKS.map((task) => (
+                <li key={task} className="labs-task">
+                  <span>{t(task)}</span>
+                  <b className="act-pixel">+XP</b>
+                </li>
+              ))}
             </ol>
           </article>
         </div>
-        <a className="act-secondary labs-cta" href={appLink("/lab")} data-cursor="pointer"><span>{t("v9LabsCta")}</span><PixelArrow /></a>
+        <a className="act-secondary labs-cta" href={appLink("/lab")} data-cursor="pointer">
+          <span>{t("v9LabsCta")}</span>
+          <PixelArrow />
+        </a>
       </div>
     </section>
   );

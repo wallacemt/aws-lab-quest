@@ -11,7 +11,7 @@ const { mockPrisma, mockRedis } = vi.hoisted(() => ({
     changelogRelease: { findMany: vi.fn() },
     appReview: { findMany: vi.fn(), aggregate: vi.fn() },
     libraryContent: { findMany: vi.fn() },
-  flashcardTemplate: { findMany: vi.fn() },
+    flashcardTemplate: { findMany: vi.fn() },
   },
   mockRedis: { get: vi.fn(), setex: vi.fn() },
 }));
@@ -40,8 +40,13 @@ const publicAchievement = {
 };
 
 const publicLibraryItem = {
-  id: "library-1", type: "PDF", title: "Guia AWS", description: "Material público.",
-  category: "SAA", authorName: "Equipe AWS Quest", accessCount: 12,
+  id: "library-1",
+  type: "PDF",
+  title: "Guia AWS",
+  description: "Material público.",
+  category: "SAA",
+  authorName: "Equipe AWS Quest",
+  accessCount: 12,
 };
 
 const publicRelease = {
@@ -58,7 +63,14 @@ beforeEach(() => {
   mockPrisma.appReview.findMany.mockResolvedValue([]);
   mockPrisma.appReview.aggregate.mockResolvedValue({ _count: 0, _avg: { rating: null } });
   mockPrisma.libraryContent.findMany.mockResolvedValue([publicLibraryItem]);
-    mockPrisma.flashcardTemplate.findMany.mockResolvedValue([{ id: "fc1", front: "O que é S3?", back: "Armazenamento de objetos.", awsService: { name: "Amazon S3" } }]);
+  mockPrisma.flashcardTemplate.findMany.mockResolvedValue([
+    {
+      id: "fc1",
+      front: "O que é S3?",
+      back: "Armazenamento de objetos.",
+      awsService: { name: "Amazon S3" },
+    },
+  ]);
   mockPrisma.certificationPreset.findMany.mockResolvedValue([
     { ...publicCertification, id: "internal-cert-id", examGuide: "internal guide" },
   ]);
@@ -93,7 +105,11 @@ describe("GET /api/public/landing", () => {
       stats: { questions: 120, simulados: 3, users: 42, certifications: 1 },
       levels: [
         ...LEVELS.slice(0, -1).map(({ number, name, min, max, tone }) => ({
-          number, name, min, max, tone,
+          number,
+          name,
+          min,
+          max,
+          tone,
         })),
         {
           number: lastLevel.number,
@@ -105,7 +121,14 @@ describe("GET /api/public/landing", () => {
       ],
       achievements: [publicAchievement],
       library: [publicLibraryItem],
-      flashcards: [{ id: "fc1", front: "O que é S3?", back: "Armazenamento de objetos.", service: "Amazon S3" }],
+      flashcards: [
+        {
+          id: "fc1",
+          front: "O que é S3?",
+          back: "Armazenamento de objetos.",
+          service: "Amazon S3",
+        },
+      ],
       changelog: [publicRelease],
       reviews: [],
       reviewsSummary: { count: 0, average: null },
@@ -116,9 +139,9 @@ describe("GET /api/public/landing", () => {
     );
     expect(mockPrisma.studyQuestion.count).toHaveBeenCalledWith({ where: { active: true } });
     expect(mockPrisma.simuladoPack.count).toHaveBeenCalledWith({ where: { active: true } });
-    expect(mockPrisma.user.count).toHaveBeenCalledWith(
-      { where: { accessStatus: "approved", active: true } },
-    );
+    expect(mockPrisma.user.count).toHaveBeenCalledWith({
+      where: { accessStatus: "approved", active: true },
+    });
     expect(mockPrisma.achievement.findMany).toHaveBeenCalledWith({
       where: { active: true },
       orderBy: [{ displayOrder: "asc" }, { code: "asc" }],
@@ -128,7 +151,15 @@ describe("GET /api/public/landing", () => {
       where: { published: true },
       orderBy: [{ accessCount: "desc" }, { createdAt: "desc" }],
       take: 8,
-      select: { id: true, type: true, title: true, description: true, category: true, authorName: true, accessCount: true },
+      select: {
+        id: true,
+        type: true,
+        title: true,
+        description: true,
+        category: true,
+        authorName: true,
+        accessCount: true,
+      },
     });
     expect(mockPrisma.changelogRelease.findMany).toHaveBeenCalledWith({
       where: { published: true, releasedAt: { not: null } },
@@ -145,10 +176,15 @@ describe("GET /api/public/landing", () => {
       },
     });
     expect(mockRedis.get).toHaveBeenCalledWith("global:public-landing:v2");
-    expect(mockRedis.setex).toHaveBeenCalledWith("global:public-landing:v2", 300, expect.any(String));
+    expect(mockRedis.setex).toHaveBeenCalledWith(
+      "global:public-landing:v2",
+      300,
+      expect.any(String),
+    );
 
-    mockRedis.get.mockImplementation(async (key: string) =>
-      mockRedis.setex.mock.calls.find(([storedKey]) => storedKey === key)?.[2] ?? null,
+    mockRedis.get.mockImplementation(
+      async (key: string) =>
+        mockRedis.setex.mock.calls.find(([storedKey]) => storedKey === key)?.[2] ?? null,
     );
     expect(await (await GET()).json()).toEqual(payload);
     expect(mockPrisma.achievement.findMany).toHaveBeenCalledTimes(1);
@@ -158,29 +194,60 @@ describe("GET /api/public/landing", () => {
   it("lists approved and consented reviews in featured order and aggregates beyond the list limit", async () => {
     const base = { rating: 5, text: "O app ajudou nos meus estudos.", locale: "pt-BR" };
     const records = [
-      { id: "featured", featured: true, createdAt: new Date("2026-12-12"), user: { username: "pixel_builder", email: "private@example.com", name: "Nome Privado" } },
-      { id: "recent", featured: false, createdAt: new Date("2026-12-14"), user: { username: "cloud_runner" } },
-      { id: "invalid-username", featured: false, createdAt: new Date("2026-12-13"), user: { username: "invalid@example.com" } },
+      {
+        id: "featured",
+        featured: true,
+        createdAt: new Date("2026-12-12"),
+        user: { username: "pixel_builder", email: "private@example.com", name: "Nome Privado" },
+      },
+      {
+        id: "recent",
+        featured: false,
+        createdAt: new Date("2026-12-14"),
+        user: { username: "cloud_runner" },
+      },
+      {
+        id: "invalid-username",
+        featured: false,
+        createdAt: new Date("2026-12-13"),
+        user: { username: "invalid@example.com" },
+      },
     ];
-    mockPrisma.appReview.findMany.mockResolvedValue(records.map((row) => ({ ...base, ...row, userId: "private-id" })));
+    mockPrisma.appReview.findMany.mockResolvedValue(
+      records.map((row) => ({ ...base, ...row, userId: "private-id" })),
+    );
     mockPrisma.appReview.aggregate.mockResolvedValue({ _count: 25, _avg: { rating: 4.56 } });
 
     const payload = await (await GET()).json();
-    expect(payload.reviews).toEqual(records.slice(0, 2).map(({ id, featured, createdAt, user }) => ({
-      ...base, id, featured, createdAt: createdAt.toISOString(), name: user.username, avatarUrl: null,
-    })));
+    expect(payload.reviews).toEqual(
+      records.slice(0, 2).map(({ id, featured, createdAt, user }) => ({
+        ...base,
+        id,
+        featured,
+        createdAt: createdAt.toISOString(),
+        name: user.username,
+        avatarUrl: null,
+      })),
+    );
     expect(payload.reviewsSummary).toEqual({ count: 25, average: 4.6 });
     expect(mockPrisma.appReview.findMany).toHaveBeenCalledWith({
       where: { status: "approved", publicConsent: true, user: { username: { not: null } } },
       orderBy: [{ featured: "desc" }, { createdAt: "desc" }, { id: "desc" }],
       take: 12,
       select: {
-        id: true, rating: true, text: true, locale: true, featured: true, createdAt: true,
+        id: true,
+        rating: true,
+        text: true,
+        locale: true,
+        featured: true,
+        createdAt: true,
         user: { select: { username: true, profile: { select: { avatarUrl: true } }, image: true } },
       },
     });
     expect(mockPrisma.appReview.aggregate).toHaveBeenCalledWith({
-      where: { status: "approved", publicConsent: true }, _count: true, _avg: { rating: true },
+      where: { status: "approved", publicConsent: true },
+      _count: true,
+      _avg: { rating: true },
     });
   });
 
@@ -188,14 +255,33 @@ describe("GET /api/public/landing", () => {
     mockRedis.get.mockResolvedValueOnce(JSON.stringify({ stats: {} }));
     const payload = await (await GET()).json();
     expect(payload.reviewsSummary).toEqual({ count: 0, average: null });
-    expect(mockRedis.setex).toHaveBeenCalledWith("global:public-landing:v2", 300, expect.any(String));
+    expect(mockRedis.setex).toHaveBeenCalledWith(
+      "global:public-landing:v2",
+      300,
+      expect.any(String),
+    );
   });
 
   it("includes all feature keys with nonempty titles and usable relative links", () => {
     expect(LANDING_FEATURES.map(({ key }) => key).sort()).toEqual([
-      "achievements", "arena", "biblioteca", "changelog", "desafio-semanal", "flashcards",
-      "jornada", "kc", "lab", "leaderboard", "mentor", "noticias", "players", "quiz-diario",
-      "revisao", "simulado", "sprint", "trilhas",
+      "achievements",
+      "arena",
+      "biblioteca",
+      "changelog",
+      "desafio-semanal",
+      "flashcards",
+      "jornada",
+      "kc",
+      "lab",
+      "leaderboard",
+      "mentor",
+      "noticias",
+      "players",
+      "quiz-diario",
+      "revisao",
+      "simulado",
+      "sprint",
+      "trilhas",
     ]);
     for (const { title, href } of LANDING_FEATURES) {
       expect(title.trim()).not.toBe("");

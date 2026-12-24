@@ -5,7 +5,12 @@ import type { ActProgress } from "./useActProgress";
 
 const COUNT_DURATION = 1600;
 
-export function QuestionsRibbon({ value, entered, introStart, delay }: {
+export function QuestionsRibbon({
+  value,
+  entered,
+  introStart,
+  delay,
+}: {
   value: number;
   entered: boolean;
   introStart: RefObject<number>;
@@ -29,7 +34,12 @@ export function QuestionsRibbon({ value, entered, introStart, delay }: {
       if (phase < 1) frame = requestAnimationFrame(draw);
       else if (node) node.dataset.counted = "";
     }
-    const timer = window.setTimeout(() => { frame = requestAnimationFrame(draw); }, Math.max(0, start - performance.now()));
+    const timer = window.setTimeout(
+      () => {
+        frame = requestAnimationFrame(draw);
+      },
+      Math.max(0, start - performance.now()),
+    );
     function settle() {
       if (motion.matches) return;
       cancelAnimationFrame(frame);
@@ -45,9 +55,17 @@ export function QuestionsRibbon({ value, entered, introStart, delay }: {
     };
   }, [delay, entered, introStart]);
 
-  return <><span ref={ribbon} className="act-questions-ribbon act-pixel"
-    style={{ "--count-width": `${number.format(value).length}ch` } as CSSProperties}>
-    <span className="act-ribbon-shine" aria-hidden="true" />
-    <CountUp value={value} locale={lang} progressRef={progress} />
-  </span>{" "}{t("v9Stats")}</>;
+  return (
+    <>
+      <span
+        ref={ribbon}
+        className="act-questions-ribbon act-pixel"
+        style={{ "--count-width": `${number.format(value).length}ch` } as CSSProperties}
+      >
+        <span className="act-ribbon-shine" aria-hidden="true" />
+        <CountUp value={value} locale={lang} progressRef={progress} />
+      </span>{" "}
+      {t("v9Stats")}
+    </>
+  );
 }

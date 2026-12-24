@@ -2,11 +2,11 @@
 
 ## Arquivos
 
-| Ação | Arquivos |
-| --- | --- |
-| Criados | `src/components/LangMenu.tsx`; `src/acts/shared/{AwsMark,CtaButton,QuestionsRibbon,ShopTooltip,TimeBridge}.tsx`; `src/acts/shared/actEase.ts`; este relatório |
-| Alterados | `src/{App.tsx,components/Nav.tsx,story/Journey.tsx}`; `src/acts/{Act1Street.tsx,acts.css,shared/CountUp.tsx,shared/tokens.css}`; `src/i18n/{pt-BR,en,es}.ts` |
-| Removidos no código | Seletor nativo, tooltips individuais, estilos do cartão móvel anterior, CTA primário duplicado e a antiga faixa `.act-bridge-art` |
+| Ação                | Arquivos                                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Criados             | `src/components/LangMenu.tsx`; `src/acts/shared/{AwsMark,CtaButton,QuestionsRibbon,ShopTooltip,TimeBridge}.tsx`; `src/acts/shared/actEase.ts`; este relatório |
+| Alterados           | `src/{App.tsx,components/Nav.tsx,story/Journey.tsx}`; `src/acts/{Act1Street.tsx,acts.css,shared/CountUp.tsx,shared/tokens.css}`; `src/i18n/{pt-BR,en,es}.ts`  |
+| Removidos no código | Seletor nativo, tooltips individuais, estilos do cartão móvel anterior, CTA primário duplicado e a antiga faixa `.act-bridge-art`                             |
 
 ## Decisões
 
@@ -22,24 +22,24 @@
 
 A medição usou a luminância relativa sRGB e a fórmula `(Lclaro + 0,05) / (Lescuro + 0,05)`. Os painéis escuros foram compostos sobre branco e os claros sobre preto. Os fundos com hover incluem a camada do controle. Cores exibidas arredondadas para RGB de 8 bits. As razões foram calculadas antes do arredondamento.
 
-| Uso | Frente | Fundo | Razão |
-| --- | --- | --- | ---: |
-| Tooltip, título | `#fff6e6` | `#2d1d4d`, topo do vidro | 14,00:1 |
-| Tooltip, descrição a 88% | `#e6dcd4` | `#2d1d4d` | 11,11:1 |
-| Tooltip, link Abrir | `#ff9900` | `#2d1d4d` | 7,01:1 |
-| CTA, extremo inferior da face | `#1d1233` | `#ff9900` | 8,27:1 |
-| CTA, extremo superior da face | `#1d1233` | `#ff9f0f` | 8,62:1 |
-| CTA, anel externo sobre interno | `#ff9900` | `#120a2a` | 8,90:1 |
-| Fita | `#1d1233` | `#ff9900` | 8,27:1 |
-| Nav escuro, rótulos | `#fff6e6` | `#3d3650` | 10,62:1 |
-| Botão de idioma escuro em hover | `#fff6e6` | `#5c5568` | 6,64:1 |
-| Nav claro, rótulos | `#1d1233` | `#e0d8ca` | 12,57:1 |
-| Botão de idioma claro em hover | `#1d1233` | `#c9c1b8` | 9,92:1 |
-| Popover, nome da opção pressionada | `#fff6e6` | `#484056` | 9,11:1 |
-| Popover, indicador da opção selecionada em foco | `#ff9900` | `#3b334c` | 5,55:1 |
-| Nav escuro, rótulo desabilitado a 45% | `#948c94` | `#3d3650` | 3,51:1 |
-| Nav claro, rótulo desabilitado a 45% | `#887f86` | `#e0d8ca` | 2,74:1 |
-| Letras da marca AWS na faixa de 96% do scrim | `#232f3e` | `#f5ecdd` | 11,59:1 |
+| Uso                                             | Frente    | Fundo                    |   Razão |
+| ----------------------------------------------- | --------- | ------------------------ | ------: |
+| Tooltip, título                                 | `#fff6e6` | `#2d1d4d`, topo do vidro | 14,00:1 |
+| Tooltip, descrição a 88%                        | `#e6dcd4` | `#2d1d4d`                | 11,11:1 |
+| Tooltip, link Abrir                             | `#ff9900` | `#2d1d4d`                |  7,01:1 |
+| CTA, extremo inferior da face                   | `#1d1233` | `#ff9900`                |  8,27:1 |
+| CTA, extremo superior da face                   | `#1d1233` | `#ff9f0f`                |  8,62:1 |
+| CTA, anel externo sobre interno                 | `#ff9900` | `#120a2a`                |  8,90:1 |
+| Fita                                            | `#1d1233` | `#ff9900`                |  8,27:1 |
+| Nav escuro, rótulos                             | `#fff6e6` | `#3d3650`                | 10,62:1 |
+| Botão de idioma escuro em hover                 | `#fff6e6` | `#5c5568`                |  6,64:1 |
+| Nav claro, rótulos                              | `#1d1233` | `#e0d8ca`                | 12,57:1 |
+| Botão de idioma claro em hover                  | `#1d1233` | `#c9c1b8`                |  9,92:1 |
+| Popover, nome da opção pressionada              | `#fff6e6` | `#484056`                |  9,11:1 |
+| Popover, indicador da opção selecionada em foco | `#ff9900` | `#3b334c`                |  5,55:1 |
+| Nav escuro, rótulo desabilitado a 45%           | `#948c94` | `#3d3650`                |  3,51:1 |
+| Nav claro, rótulo desabilitado a 45%            | `#887f86` | `#e0d8ca`                |  2,74:1 |
+| Letras da marca AWS na faixa de 96% do scrim    | `#232f3e` | `#f5ecdd`                | 11,59:1 |
 
 ## O que o dono deve conferir no navegador
 

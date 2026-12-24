@@ -6,7 +6,15 @@ type HotspotProps = Omit<ComponentPropsWithoutRef<"a">, "children" | "className"
 };
 
 export function Hotspot({ label, active, ...props }: HotspotProps) {
-  return <a {...props} className="act-hotspot" aria-label={label} data-active={active} data-cursor="pointer">
-    <span className="act-shop-glow" aria-hidden="true" />
-  </a>;
+  return (
+    <a
+      {...props}
+      className="act-hotspot"
+      aria-label={label}
+      data-active={active}
+      data-cursor="pointer"
+    >
+      <span className="act-shop-glow" aria-hidden="true" />
+    </a>
+  );
 }
