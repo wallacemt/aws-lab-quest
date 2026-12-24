@@ -1,0 +1,36 @@
+version: 2
+updates:
+  # A raiz mantém o lockfile dos workspaces app, worker e packages/db.
+  # A landing mantém seu próprio lockfile.
+  - package-ecosystem: bun
+    directories: ["/", "/awlq-landing"]
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      bun-dependencies:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directories: ["/awlq-app", "/awlq-worker", "/awlq-landing"]
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      docker-images:
+        patterns: ["*"]

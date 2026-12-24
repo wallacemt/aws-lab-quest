@@ -1,0 +1,40 @@
+{
+  "png_assets": 59,
+  "production_png": 58,
+  "pending_files": [],
+  "empty_frames": 0,
+  "dimension_errors": 0,
+  "seams": [
+    {
+      "world": 1,
+      "vertical_repeat": "exact",
+      "next_edge_match": "exact"
+    },
+    {
+      "world": 2,
+      "vertical_repeat": "exact",
+      "next_edge_match": "exact"
+    },
+    {
+      "world": 3,
+      "vertical_repeat": "exact",
+      "next_edge_match": "exact"
+    },
+    {
+      "world": 4,
+      "vertical_repeat": "exact",
+      "next_edge_match": "exact"
+    },
+    {
+      "world": 5,
+      "vertical_repeat": "exact",
+      "next_edge_match": "exact"
+    },
+    {
+      "world": 6,
+      "vertical_repeat": "exact",
+      "next_edge_match": "footer overlay preview supplied"
+    }
+  ],
+  "native_console_screen": "640x360 at320,180"
+}

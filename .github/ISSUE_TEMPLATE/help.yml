@@ -1,0 +1,21 @@
+name: Pergunta ou pedido de ajuda
+description: Peça ajuda com o uso ou com o desenvolvimento local.
+title: "[Ajuda] "
+body:
+  - type: markdown
+    attributes:
+      value: A meta de primeira resposta é de até 1 semana, sem garantia de prazo. Para vulnerabilidades, use o [canal privado](https://github.com/wallacemt/aws-lab-quest/security/advisories/new).
+  - type: textarea
+    id: duvida
+    attributes:
+      label: Pergunta
+      description: O que você está tentando fazer e onde precisa de ajuda?
+    validations:
+      required: true
+  - type: textarea
+    id: tentativas
+    attributes:
+      label: O que você já tentou
+      description: Inclua a versão, o ambiente e os passos relevantes.
+    validations:
+      required: true

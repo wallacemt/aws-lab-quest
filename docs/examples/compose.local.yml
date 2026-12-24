@@ -1,0 +1,51 @@
+# Override de desenvolvimento. Use junto com o docker-compose.yml da raiz.
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: awlq
+      POSTGRES_USER: awlq_user
+      POSTGRES_PASSWORD: awlq_pass
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - awlq-local-postgres:/var/lib/postgresql/data
+    networks: [rt-network]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U awlq_user -d awlq"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    networks: [rt-network]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rt-awslq-app:
+    environment:
+      DATABASE_URL: postgresql://awlq_user:awlq_pass@postgres:5432/awlq
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  rt-awslq-worker:
+    environment:
+      DATABASE_URL: postgresql://awlq_user:awlq_pass@postgres:5432/awlq
+      REDIS_URL: redis://redis:6379
+
+  rt-awslq-landing:
+    build:
+      args:
+        VITE_APP_URL: http://localhost:3000
+    ports:
+      - "127.0.0.1:5173:80"
+
+volumes:
+  awlq-local-postgres:

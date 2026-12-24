@@ -15,19 +15,20 @@ export const CACHE_TTL = {
 } as const;
 
 export const CACHE_KEYS = {
-  certifications:    (): string => "global:certifications",
-  servicesList:      (): string => "global:services",
+  publicLanding: (): string => "global:public-landing:v2",
+  certifications: (): string => "global:certifications",
+  servicesList: (): string => "global:services",
   servicesWithCount: (certId: string, diff: string | null): string =>
     `services:count:${certId}:${diff ?? "all"}`,
-  leaderboard:       (): string => "global:leaderboard",
-  badgesList:        (): string => "global:badges",
+  leaderboard: (): string => "global:leaderboard",
+  badgesList: (): string => "global:badges",
   userPublicProfile: (userId: string): string => `user:public:${userId}`,
-  userProfile:       (userId: string): string => `user:profile:${userId}`,
-  userQuestHistory:  (userId: string): string => `user:quest-history:${userId}`,
-  userStudyHistory:  (userId: string): string => `user:study-history:${userId}`,
-  userAchievements:  (userId: string): string => `user:achievements:${userId}`,
-  trailQuestions:    (stageId: string): string => `trail:questions:${stageId}`,
-  communityThemes:   (): string => "global:community-themes",
+  userProfile: (userId: string): string => `user:profile:${userId}`,
+  userQuestHistory: (userId: string): string => `user:quest-history:${userId}`,
+  userStudyHistory: (userId: string): string => `user:study-history:${userId}`,
+  userAchievements: (userId: string): string => `user:achievements:${userId}`,
+  trailQuestions: (stageId: string): string => `trail:questions:${stageId}`,
+  communityThemes: (): string => "global:community-themes",
 };
 
 export async function cacheGet<T>(key: string): Promise<T | null> {

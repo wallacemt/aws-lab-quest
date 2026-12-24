@@ -1,0 +1,773 @@
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/fonts/press-start-2p-latin-400.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range:
+    U+0020-00FF, U+0131, U+0152-0153, U+02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+2013-2026,
+    U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2215;
+}
+
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("/fonts/nunito-sans-latin-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --pixel-bg: #efe8d6;
+  --pixel-card: #fff8ea;
+  --pixel-border: #2f2a23;
+  --pixel-shadow: #2f2a23;
+  --pixel-text: #14141f;
+  --pixel-subtext: #514a42;
+  --pixel-primary: #ffae42;
+  --pixel-accent: #008f52;
+  --pixel-muted: #e0d7c6;
+  --pixel-sky: #8fd3f4;
+  --pixel-sky-soft: #def4ff;
+  --pixel-ocean: #00506c;
+  --pixel-purple: #683e95;
+  --pixel-lavender: #eee5ff;
+  --pixel-mint: #ddf4e7;
+  --pixel-peach: #ffe6c4;
+  --pixel-gold: #ffd078;
+  --pixel-night: #231735;
+  --pixel-night-muted: #f3e9ff;
+  --pixel-paper: #fffdf6;
+  --pixel-ink-alpha: #14141f40;
+  --pixel-focus: #00516a;
+  --pixel-display: "Press Start 2P", monospace;
+  --pixel-reading: "Nunito Sans", system-ui, sans-serif;
+  --gutter: clamp(16px, 5vw, 64px);
+  --hud-offset: 88px;
+  --type-display: clamp(3.5rem, 8vw, 7.5rem);
+  --type-h2: clamp(2.25rem, 5vw, 4rem);
+  --type-body: clamp(1rem, 1.125vw, 1.125rem);
+  --section-space: clamp(64px, 10vw, 140px);
+  --content-width: min(1200px, calc(100% - 32px));
+  --panel-border: 3px solid #1b1033;
+  --panel-shadow: 6px 6px 0 #1b1033;
+  --ink: #1b1033;
+  --paper: #f4ecff;
+  --link-night: #ffd75e;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+html {
+  scroll-padding-top: var(--hud-offset);
+}
+html:has(.loader),
+body:has(.loader) {
+  overflow: hidden;
+}
+body {
+  background: var(--pixel-card);
+  color: var(--pixel-text);
+  font: 400 1rem/1.52 var(--pixel-reading);
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+h1,
+h2,
+h3,
+p,
+figure,
+ul,
+ol {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.08;
+  overflow-wrap: break-word;
+  font-weight: 900;
+}
+h2 {
+  font-size: clamp(2.1rem, 5.2vw, 4.7rem);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+h3 {
+  font-size: clamp(1.25rem, 2.3vw, 2rem);
+  letter-spacing: -0.025em;
+}
+a,
+button {
+  color: inherit;
+}
+button {
+  font: inherit;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.art-picture {
+  display: contents;
+}
+.art-image:not(.is-loaded) {
+  /* Oculta faixas decodificadas antes de onLoad sem remover o fundo. */
+  object-position: -10000px -10000px !important;
+  background: linear-gradient(120deg, #ede2fa, #fff4dc);
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.art-image) {
+    transition: opacity 200ms ease;
+  }
+}
+.dream-bubble {
+  isolation: isolate;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+:focus-visible {
+  outline: 3px solid var(--pixel-focus);
+  outline-offset: 4px;
+}
+main:focus {
+  outline: none;
+}
+.section {
+  padding-block: clamp(48px, 7vw, 92px);
+}
+.pixel-button {
+  font: 400 0.66rem/1.65 var(--pixel-display);
+
+  font-synthesis: none;
+}
+.pixel-button {
+  border: 2px solid var(--pixel-border);
+  background: var(--pixel-card);
+  box-shadow: 4px 4px 0 var(--pixel-shadow);
+}
+.pixel-button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 9px 13px;
+  text-align: center;
+  text-decoration: none;
+  background: var(--pixel-primary);
+}
+.pixel-button:hover {
+  background: var(--pixel-gold);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: 12px;
+  z-index: 60;
+  transform: translateY(-160%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+.sprite {
+  display: grid;
+  place-items: center;
+  width: var(--sprite-width);
+  max-width: 100%;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+}
+.sprite-cell,
+.sprite-overlay {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  contain: paint;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+}
+.sprite-overlay {
+  position: absolute;
+  pointer-events: none;
+}
+.sprite-overlay[hidden] {
+  display: none;
+}
+.nimbo-sprite {
+  width: 128px;
+  display: block;
+  position: relative;
+}
+.nimbo-sprite .sprite {
+  width: 100%;
+}
+@keyframes start-ripple {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(4);
+  }
+}
+
+.chapter {
+  position: relative;
+}
+.cartridge {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  justify-items: center;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  min-height: 112px;
+  padding: 4px 0;
+  font-weight: 850;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.cartridge[aria-pressed="true"] {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+@keyframes badge-turn {
+  from {
+    transform: perspective(280px) rotateY(-32deg);
+  }
+  to {
+    transform: perspective(280px) rotateY(0);
+  }
+}
+.flashcard {
+  position: relative;
+  background: var(--pixel-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 132px;
+  margin: 24px auto;
+  padding: 8px;
+  width: min(100% - 8px, 325px);
+}
+.unlock-burst {
+  position: absolute;
+  width: 100%;
+  inset: 0;
+}
+.unlock-burst {
+  scale: 1.3;
+  pointer-events: none;
+}
+.rarity {
+  font-weight: 850;
+  color: var(--pixel-purple);
+}
+.rarity[data-rarity="rare"] {
+  color: var(--pixel-ocean);
+}
+.rarity[data-rarity="legendary"] {
+  color: var(--pixel-border);
+  background: var(--pixel-gold);
+  justify-self: start;
+  padding: 1px 4px;
+}
+.release {
+  background: var(--pixel-card);
+  padding: 8px;
+}
+.version-tag {
+  min-width: 112px;
+  min-height: 38px;
+  display: inline-grid;
+  place-content: center;
+  padding: 0 12px;
+  color: var(--pixel-text);
+  background: url("/art/v2/misc/version-tag.png") center / 100% 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.release time {
+  display: block;
+  margin-block: 6px;
+}
+.release li {
+  margin-top: 8px;
+  border-top: 1px solid var(--pixel-muted);
+  padding-top: 8px;
+}
+.portal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 3px;
+  min-height: 111px;
+  font-weight: 850;
+  line-height: 1.15;
+  background: var(--pixel-card);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transform: perspective(600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translateY(var(--lift, 0));
+  transition: transform 160ms ease-out;
+}
+.portal:is(:hover, :focus-visible) {
+  --lift: -5px;
+}
+.portal .sprite {
+  width: 66px;
+  grid-column: 1 / -1;
+}
+.footer {
+  position: relative;
+  isolation: isolate;
+  background: var(--pixel-night);
+  color: var(--pixel-night-muted);
+  padding: 28px 0 21px;
+}
+
+@media (max-width: 980px) {
+  :root {
+    --hud-offset: 115px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+}
+button,
+a {
+  touch-action: manipulation;
+}
+
+:root {
+  --hud-offset: 80px;
+}
+
+.page {
+  background: linear-gradient(
+    #9fd7ef 0%,
+    #c0dfed 17%,
+    #cbbde9 40%,
+    #a998d5 56%,
+    #dec4dc 68%,
+    #f4d7b6 83%,
+    #94658a 96%,
+    #231735 100%
+  );
+}
+.chapter,
+.section,
+.footer {
+  background: transparent;
+}
+.footer {
+  padding-top: clamp(100px, 13vw, 190px);
+  background: linear-gradient(transparent, #231735 36%);
+}
+.console-led {
+  position: absolute;
+  inset: 23% 15% auto auto;
+  width: 16px;
+}
+.cartridge {
+  background: #fffaf0;
+  border: 2px solid #c3afd9;
+  padding: 5px;
+  min-height: 100%;
+  font-size: 0.85rem;
+}
+.cartridge[aria-pressed="true"] {
+  background: #ffdea2;
+  border-color: #7751a3;
+}
+.cartridge:is(:hover, :focus-visible) {
+  background: #f0e6fc;
+}
+.arena-platform {
+  position: absolute;
+  width: min(43%, 350px);
+  left: 0;
+  bottom: 4%;
+  image-rendering: pixelated;
+}
+@keyframes rise-damage {
+  from {
+    transform: translateY(16px);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-56px);
+    opacity: 0;
+  }
+}
+@keyframes bolt-flight {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.5;
+  }
+  to {
+    transform: translate3d(clamp(60px, 32vw, 385px), -130px, 0);
+    opacity: 1;
+  }
+}
+@keyframes review-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+img[src^="/art/"] {
+  image-rendering: pixelated;
+}
+
+/* Os seis PNGs formam uma camada contínua atrás do conteúdo. */
+.world {
+  position: relative;
+  isolation: isolate;
+  display: flow-root;
+}
+.nimbo-shadow {
+  position: absolute;
+  width: 94px;
+  height: auto;
+  bottom: 0;
+  left: 17px;
+  image-rendering: pixelated;
+} /* O tamanho do boss passa por células inteiras em cada degrau de HP. */
+
+/* Molduras da jornada e controles persistentes */
+html {
+  scrollbar-color: #754ba1 #fdf3e3;
+  scrollbar-width: auto;
+}
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+::-webkit-scrollbar-track {
+  background: #fdf3e3;
+}
+::-webkit-scrollbar-thumb {
+  background: #754ba1;
+  border: 3px solid #fdf3e3;
+  box-shadow: inset 2px 0 #a887cd;
+}
+@media (forced-colors: active) {
+  html {
+    scrollbar-color: auto;
+  }
+}
+.back-to-top {
+  position: fixed;
+  z-index: 42;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: #fdf3e3;
+  color: #573285;
+}
+.top-arrow {
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  clip-path: polygon(
+    42% 8%,
+    58% 8%,
+    58% 24%,
+    74% 24%,
+    74% 40%,
+    90% 40%,
+    90% 56%,
+    58% 56%,
+    58% 92%,
+    42% 92%,
+    42% 56%,
+    10% 56%,
+    10% 40%,
+    26% 40%,
+    26% 24%,
+    42% 24%
+  );
+}
+:root {
+  --hud-offset: 100px;
+}
+@media (max-width: 900px) {
+  :root {
+    --hud-offset: 88px;
+  }
+}
+
+/* Uma trilha percorre os mundos intermediários atrás da composição dos capítulos. */
+#jornada {
+  isolation: isolate;
+  position: relative;
+}
+#jornada > .world {
+  isolation: auto;
+}
+#jornada::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 max(0px, calc((100% - 980px) / 2)) 0 auto;
+  width: min(65vw, 520px);
+  pointer-events: none;
+  opacity: 0.33;
+  background: url("/art/v2/story/trail-tile.png") right top / 100% auto repeat-y;
+  mask-image: linear-gradient(transparent, #000 2% 98%, transparent);
+}
+.chapter {
+  scroll-margin-top: calc(-1 * var(--hud-offset));
+} /* Os pixels do primeiro desenho terminam antes da bandeira, no mesmo PNG. */
+@media (max-width: 690px) {
+  #jornada::before {
+    right: 7%;
+  }
+} /* A face inteira é a área acionável do cartão. */
+.flashcard {
+  display: grid;
+  border: 0;
+  width: 100%;
+  max-width: 420px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+} /* A sobreposição ocupa o mesmo retângulo proporcional do manifesto. */
+@media (max-width: 900px) {
+  .cartridge {
+    scroll-margin-top: min(56vw, 350px);
+  }
+} /* O palco acompanha a rolagem por parte da passagem pelo mundo 4. */
+.arena-platform {
+  left: 4%;
+  bottom: 2%;
+  width: min(34%, 370px);
+} /* Pódio e créditos compartilham o mesmo mundo noturno. */
+.footer {
+  padding: clamp(25px, 5vw, 72px) 0 22px;
+  background: linear-gradient(transparent 5%, #20132dbf 56%, #170f27 100%);
+}
+
+#jornada::before {
+  width: min(65vw, var(--trail-width, 384px));
+  background-image: var(--trail-art, url("/art/v2/story/trail-tile.png"));
+  opacity: 0.57;
+}
+@keyframes arena-light {
+  from {
+    opacity: 0.76;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Acabamento do sprint: controles, estados vazios e cenas responsivas. */
+html,
+body {
+  scrollbar-width: none;
+}
+::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.release {
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.release:hover,
+.release:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 5px 7px #4b365c;
+}
+.dream-bubble {
+  position: relative;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  min-height: 64px;
+  padding: 12px 20px 18px;
+  color: #322146;
+  font-size: 0.72rem;
+  font-weight: 850;
+  line-height: 1.25;
+} /* Ajustes do bloco 1: conteúdo ocupa o visor real e as cenas respeitam o HUD. */
+.release {
+  display: block;
+  background: #fff8e9;
+  border: 2px solid #9b7bb3;
+  border-radius: 12px;
+  box-shadow: 3px 4px #4b385e;
+}
+.release ul {
+  padding-left: 1.1em;
+}
+.release li:nth-child(n + 4) {
+  display: none;
+}
+.release li {
+  border-color: #c9b6d5;
+}
+
+/* Artes V5: preservar a resolução nativa e deixar a cópia HTML acima das placas. */
+img[src^="/art/v5/"] {
+  image-rendering: auto;
+}
+@keyframes cloud-drift {
+  to {
+    translate: 16px -7px;
+  }
+}
+.footer::before {
+  background-image:
+    var(--night, none), var(--mist, none),
+    linear-gradient(transparent, var(--chapter-sky, #a6d7ee) 25% 75%, transparent);
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position:
+    center top,
+    center top,
+    center;
+  background-size:
+    min(100vw, 1086px) auto,
+    min(100vw, 1086px) auto,
+    auto;
+}
+.footer {
+  position: relative;
+  isolation: isolate;
+}
+.footer::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 203px;
+  pointer-events: none;
+} /* As faixas duplicadas de 96 px ficam com a cena V4 que as precede ou sucede. */ /* Corrige o enquadramento das artes V5 e mantém as transições sem bordas retangulares. */ /* A estante expõe os oito itens reais e conserva metadados legíveis em telas estreitas. */
+
+/* Limita o texto das notas sem esconder a tag, a data nem o destino clicável. */
+.release li p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+} /* Mural de depoimentos */
+@keyframes wall-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+} /* A placa ocupa o centro do céu. Nimbo tem espaço próprio entre a frase e as ações. */ /* A arte tem margens transparentes nos dois lados. */ /* Níveis, conquistas e certificações: refinamento da rodada C (landing). */
+@keyframes medal-breathe {
+  50% {
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 8px rgb(255 214 102 / 0.8));
+  }
+} /* ===== Ajustes de qualidade: níveis, conquistas, céus, flashcards ===== */ /* Níveis: cenário atrás do texto, portais em grade e interação */ /* Conquistas: imagens da API sem fundo preto e medalhas dentro dos encaixes */ /* Céus por capítulo: gradientes e nuvens lentas (só transform/opacity) */ /* Flashcards: carta grande que vira, pilha atrás e CTA dourado */ /* Os seis portais ocupam a faixa superior. Os nomes ficam abaixo da paisagem. */ /* medalhas sempre proporcionais à estante (não ao contêiner) */ /* rodada 10: CTA com a cena de volta (bordas suaves), footer sem texto de copy, balão alinhado ao Nimbo */ /* CTA final: a cena ocupa o componente inteiro, Nimbo e botões centralizados */
+
+/* O céu acompanha o capítulo. A máscara fica no contêiner para só
+   desaparecer nas extremidades, inclusive nos capítulos mais longos. */
+#jornada > .world {
+  isolation: isolate;
+}
+#jornada::before,
+.world .footer::before {
+  content: none;
+} /* Papel pontilhado com filete duplo e moldura de ouro. */ /* Fundos V6: cada mundo termina e começa com alfa, sem recortar o conteúdo. */ /* RODADA 11 — composição para a dobra curta e cenas contínuas. */ /* Introduções são cenas completas: o mascote tem escala própria por altura. */ /* A biblioteca mantém o papel e as estantes no mesmo cenário, sem faixa de corte. */ /* Certificações: selo no topo do fluxo e cartões uniformes em qualquer largura. */ /* A placa do CTA e a cena dividem a altura disponível em laptops. */ /* A arte noturna cobre o footer inteiro; personagem e fala formam uma coluna. */ /* Rodada 11b: composição confirmada para biblioteca e footer. */
+@keyframes footer-nimbo-sleep {
+  to {
+    background-position: 100% 0;
+  }
+} /* Acabamentos V7 após as regras de compatibilidade das versões anteriores. */ /* Last-mile overrides: keep scene and chapter layouts above legacy rules. */ /* Ajustes finais de contraste e alinhamento sobre as artes V8. */
+
+/* V8 scenes and round-two layout corrections. */
+.world {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Rodada 1: escala e componentes unificados sobre o conjunto V7. */
+:root {
+  --pixel-primary: #ffd75e;
+  --pixel-accent: #1b1033;
+}
+html,
+body,
+#root,
+.landing {
+  background-color: #201132;
+}
+body {
+  font-size: var(--type-body);
+}
+.section {
+  padding-block: var(--section-space);
+}
+h2 {
+  font-size: var(--type-h2);
+} /* Composição da tela de título V7: moldura, diálogo e ação em zonas distintas. */ /* Quest log e HUD segmentado da Fase B2. */ /* Final overrides for the V8 wall scenes and corrected responsive layouts. */
+
+/* Mobile layout corrections: keep the public collections compact and readable. */
+@keyframes mobile-cert-forward {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes mobile-cert-backward {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+} /* Final readability and mobile layout fixes. */

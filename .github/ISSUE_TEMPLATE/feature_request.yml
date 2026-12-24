@@ -1,0 +1,30 @@
+name: Proposta de melhoria
+description: Proponha uma funcionalidade ou uma mudança de comportamento.
+title: "[Proposta] "
+labels:
+  - proposal
+body:
+  - type: markdown
+    attributes:
+      value: A meta de primeira resposta é de até 1 semana, sem garantia de prazo. Para vulnerabilidades, use o [canal privado](https://github.com/wallacemt/aws-lab-quest/security/advisories/new).
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema
+      description: Descreva a necessidade e quem ela afeta.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+      description: Descreva o comportamento que você espera.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas e contexto
+      description: Inclua opções consideradas, restrições e referências.
+    validations:
+      required: false

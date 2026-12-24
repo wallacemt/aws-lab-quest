@@ -1,0 +1,69 @@
+name: Lint
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-app:
+    name: lint-app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.0"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-1.4.0-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-1.4.0-
+      - name: Instalar dependências
+        run: bun install --frozen-lockfile
+      - name: Gerar client Prisma
+        working-directory: awlq-app
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost/ci
+        run: bun run db:generate
+      - name: app
+        working-directory: awlq-app
+        run: bun run lint
+
+  lint-landing:
+    name: lint-landing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.0"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-1.4.0-${{ hashFiles('awlq-landing/bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-1.4.0-
+      - name: Instalar dependências
+        working-directory: awlq-landing
+        run: bun install --frozen-lockfile
+      - name: landing
+        working-directory: awlq-landing
+        run: bun run lint

@@ -1,11 +1,6 @@
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
-import LandingPage from "@/features/landing/LandingPage";
+import { redirect } from "next/navigation";
 
-export default async function RootPage() {
-  const session = await auth.api
-    .getSession({ headers: await headers() })
-    .catch(() => null);
-
-  return <LandingPage session={session} />;
+// A landing pública agora é o awlq-landing, servido na raiz pelo proxy; o app só encaminha para o painel.
+export default function RootPage() {
+  redirect("/home");
 }

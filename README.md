@@ -7,7 +7,7 @@
 **Plataforma de preparação para certificações AWS com gamificação, modos de estudo adaptativos e pipeline de conteúdo com IA.**
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)](https://typescriptlang.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-blue?logo=typescript)](https://typescriptlang.org)
 [![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma)](https://prisma.io)
 [![BullMQ](https://img.shields.io/badge/BullMQ-5-red)](https://bullmq.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
@@ -34,7 +34,7 @@
 - [Estrutura do projeto](#estrutura-do-projeto)
 - [Fluxos principais](#fluxos-principais)
 - [Documentação técnica](#documentação-técnica)
-- [Contribuindo](#contribuindo)
+- [Primeiros passos para contribuir](#primeiros-passos-para-contribuir)
 - [Licença](#licença)
 
 ---
@@ -62,13 +62,13 @@ A plataforma atende diferentes ritmos de estudo, de revisões rápidas a simulad
 
 Os três modos-base seguem uma progressão de formalidade. Arena e Trilhas reaproveitam a mesma mecânica de pergunta/revelação do Simulado.
 
-| Modo | Descrição |
-|---|---|
-| **Lab** | Quests temáticas geradas por IA com contexto personalizado (ex.: música, games, esporte). |
-| **KC (Knowledge Check)** | Bateria de questões por serviço/tópico para revisão pontual. |
-| **Simulado** | Prova completa com timer, marcação de questões, revisão pré-envio e score final. |
-| **Arena** | Batalhas contra bosses temáticos: cada acerto causa dano no boss. |
-| **Trilhas** | Trilhas guiadas por tópico, com estágios e progressão por desbloqueio. |
+| Modo                     | Descrição                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| **Lab**                  | Quests temáticas geradas por IA com contexto personalizado (ex.: música, games, esporte). |
+| **KC (Knowledge Check)** | Bateria de questões por serviço/tópico para revisão pontual.                              |
+| **Simulado**             | Prova completa com timer, marcação de questões, revisão pré-envio e score final.          |
+| **Arena**                | Batalhas contra bosses temáticos: cada acerto causa dano no boss.                         |
+| **Trilhas**              | Trilhas guiadas por tópico, com estágios e progressão por desbloqueio.                    |
 
 ---
 
@@ -98,12 +98,15 @@ Os três modos-base seguem uma progressão de formalidade. Arena e Trilhas reapr
 
 - **`awlq-app`**: frontend, páginas, rotas de API e autenticação (operações síncronas).
 - **`awlq-worker`**: processamento em background (operações assíncronas e mais custosas).
+- **`awlq-landing`**: site público independente, com React, Vite e Nginx, que consome `/api/public/landing`.
 - **Banco compartilhado**: ambos usam o mesmo schema Prisma em `packages/db/prisma/schema.prisma`.
 - **Acionamento do worker**:
   - via tabela `WorkerTrigger` (poll a cada 30s por `trigger-poller.ts`);
   - via push direto em filas BullMQ.
 
 ---
+
+Veja o [mapa dos serviços e do fluxo de dados](docs/ARCHITECTURE.md).
 
 ## Ciclo de conteúdo autoalimentado
 
@@ -128,137 +131,73 @@ Cada worker possui concorrência limitada (`concurrency: 1` para jobs que usam I
 
 ### awlq-app (Frontend + API)
 
-| Camada | Tecnologia |
-|---|---|
-| Framework | Next.js 16 (App Router) + React 19 |
-| Linguagem | TypeScript 5 |
-| Estilo | Tailwind CSS 4 + Radix UI |
-| Auth | Better Auth 1.5 (email/senha, sessões) |
-| ORM | Prisma 7 + PostgreSQL |
-| Storage & Realtime | Supabase |
-| AI | OpenRouter API |
-| Estado | Zustand 5 |
-| Animações | Framer Motion 12 |
-| Email | Resend (HTTP API) |
+| Camada             | Tecnologia                             |
+| ------------------ | -------------------------------------- |
+| Framework          | Next.js 16 (App Router) + React 19     |
+| Linguagem          | TypeScript 5                           |
+| Estilo             | Tailwind CSS 4 + Radix UI              |
+| Auth               | Better Auth 1.7 (email/senha, sessões) |
+| ORM                | Prisma 7 + PostgreSQL                  |
+| Storage & Realtime | Supabase                               |
+| AI                 | OpenRouter API                         |
+| Estado             | Zustand 5                              |
+| Animações          | Framer Motion 12                       |
+| Email              | Resend (HTTP API)                      |
 
 ### awlq-worker (Background Jobs)
 
-| Camada | Tecnologia |
-|---|---|
-| Filas | BullMQ 5 + IORedis |
-| ORM | Prisma 7 (DB compartilhado) |
-| AI | OpenRouter API |
-| Logs | Pino 9 |
-| Runtime | Node.js 22 / Bun |
+| Camada  | Tecnologia                  |
+| ------- | --------------------------- |
+| Filas   | BullMQ 5 + IORedis          |
+| ORM     | Prisma 7 (DB compartilhado) |
+| AI      | OpenRouter API              |
+| Logs    | Pino 9                      |
+| Runtime | Node.js 22 / Bun            |
+
+---
+
+### awlq-landing (site público)
+
+React 19, Vite 8, TypeScript 7, GSAP e Nginx na imagem Docker.
 
 ---
 
 ## Pré-requisitos
 
-- Node.js 22+ (ou Bun)
-- Docker + Docker Compose
-- Chave OpenRouter (configurável no painel ou por `OPENROUTER_API_KEY`)
-- Projeto Supabase (Storage + Realtime)
-- Domínio de envio verificado no Resend
-
----
+- Bun 1.4.0 e uma versão atualizada do Node.js 22.
+- Docker com Compose v2 para executar Postgres com pgvector e Redis localmente ou testar a stack em containers.
+- Contas de integração conforme a funcionalidade que você pretende usar.
 
 ## Configuração local
 
-### 1) Clonar o repositório e instalar dependências
-
-```bash
-git clone https://github.com/wallacemt/aws-lab-quest.git
-cd aws-lab-quest
-
-# App
-cd awlq-app && npm install
-
-# Worker
-cd ../awlq-worker && npm install
-cd ..
-```
-
-### 2) Configurar variáveis de ambiente
-
-```bash
-cp .env.example awlq-app/.env
-cp .env.example awlq-worker/.env
-```
-
-Edite os arquivos `.env` com base na seção [Variáveis de ambiente](#variáveis-de-ambiente).
-
-### 3) Subir infraestrutura local
-
-```bash
-docker compose up -d postgres redis
-```
-
-> O `docker-compose.yml` da raiz orquestra todos os serviços. Para desenvolvimento local, suba apenas `postgres` e `redis` e execute app/worker fora do Docker.
-
-### 4) Preparar banco de dados
-
-```bash
-cd awlq-app
-npm run db:generate
-npm run db:migrate
-npm run db:seed
-```
-
-> Após qualquer alteração de schema, execute `npm run prisma:generate` também em `awlq-worker/`, que usa o mesmo `schema.prisma` com client gerado próprio.
-
-### 5) Iniciar aplicação
-
-Em terminais separados:
-
-```bash
-# Terminal 1 — App Next.js
-cd awlq-app && npm run dev
-
-# Terminal 2 — Worker BullMQ
-cd awlq-worker && npm run dev
-```
-
-Acesse: **http://localhost:3000**
-
----
+Clone o repositório e siga o [setup do guia de contribuição](CONTRIBUTING.md#ambiente-local) para instalar as dependências com `bun install --frozen-lockfile`, preparar o banco e iniciar os serviços. Os comandos de migrations e seed ficam em `awlq-app/`. A landing é instalada separadamente em `awlq-landing/`.
 
 ## Variáveis de ambiente
 
-Crie os arquivos `.env` a partir de [`.env.example`](.env.example).
+Use o [exemplo da raiz](.env.example) para o Compose e copie a configuração para `awlq-app/.env` e `awlq-worker/.env` quando executar os processos no host.
 
-### Obrigatórias
+| Variável                                                         | Uso                                                                                                                                         |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                   | PostgreSQL do app e do worker. No setup local, use o banco que o override cria.                                                             |
+| `REDIS_URL`                                                      | Redis do worker e das funções do app que usam Redis.                                                                                        |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `APP_URL`               | Segredo de autenticação com pelo menos 32 caracteres e URLs públicas do app.                                                                |
+| `ENCRYPTION_KEY`                                                 | Chave hexadecimal de 32 bytes para os segredos criptografados no banco.                                                                     |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`                    | Conta de admin local, criada pelo seed quando e-mail e senha estão definidos.                                                               |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY` | Storage e Realtime. A service role deve ficar no servidor. Use os valores fictícios do exemplo para desenvolvimento sem Storage e Realtime. |
+| `OPENROUTER_API_KEY`, `AI_MODEL`                                 | Geração por IA. O admin também pode configurar a chave pelo painel.                                                                         |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`                            | Envio de e-mails. Configure um remetente verificado no Resend.                                                                              |
+| `POLLINATIONS_API_KEY`                                           | Geração de imagens de badges e conquistas.                                                                                                  |
+| `LANDING_ORIGIN`                                                 | Origem autorizada pelo app para chamadas diretas da landing em outra origem.                                                                |
+| `NEXT_PUBLIC_UMAMI_*`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`          | Configuração pública incorporada no build. Configure `TURNSTILE_SECRET_KEY` no servidor para habilitar a verificação.                       |
+| `LANDING_APP_URL`                                                | Argumento de build do Compose para `VITE_APP_URL`, a origem pública dos links ao app.                                                       |
 
-| Variável | Descrição |
-|---|---|
-| `DATABASE_URL` | URL de conexão PostgreSQL |
-| `REDIS_URL` | URL do Redis (ex.: `redis://localhost:6379`) |
-| `BETTER_AUTH_SECRET` | String aleatória com pelo menos 32 caracteres |
-| `BETTER_AUTH_URL` | URL base da aplicação |
-| `OPENROUTER_API_KEY` | Chave da API OpenRouter (opcional se configurada no painel) |
-| `SUPABASE_URL` | URL do projeto Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role JWT do Supabase |
-| `SUPABASE_ANON_KEY` | Anon key do Supabase |
-| `RESEND_API_KEY` | Chave da API do Resend (somente servidor) |
-| `RESEND_FROM_EMAIL` | Endereço remetente verificado no Resend |
-
-### Opcionais
-
-| Variável | Padrão | Descrição |
-|---|---|---|
-| `AI_MODEL` | `openrouter/free` | Modelo OpenRouter padrão |
-| `POLLINATIONS_API_KEY` | — | Chave para geração de imagens de badges |
-| `ADMIN_EMAIL` | — | Email do admin inicial (seed) |
-| `ADMIN_PASSWORD` | — | Senha do admin inicial (seed) |
-| `WEAK_AREA_THRESHOLD` | `0.60` | Taxa mínima de acerto para área fraca |
-| `TRIGGER_POLL_INTERVAL_MS` | `30000` | Intervalo do poller de triggers (ms) |
-| `LOG_LEVEL` | `info` | Nível de log do worker |
+O [exemplo da landing](awlq-landing/.env.example) descreve as opções `VITE_*`, incluindo o alvo do proxy de dev. No navegador, as variáveis `VITE_*` usadas pela aplicação são públicas.
 
 ---
 
 ## Autenticação e controle de acesso
 
-A autenticação usa Better Auth 1.5 (email/senha), com configuração em `lib/auth.ts` e helpers de cliente em `lib/auth-client.ts`.
+A autenticação usa Better Auth 1.7 (email/senha), com configuração em `lib/auth.ts` e helpers de cliente em `lib/auth-client.ts`.
 
 - Novos usuários entram como `accessStatus: pending`.
 - A aprovação acontece em `/admin/users` (ou via `SystemConfig.auto_approve_users`).
@@ -280,57 +219,28 @@ A flag `mcp_enabled`, editável em `/admin/integracoes`, permite desabilitar glo
 
 ## Testes
 
-Vitest (`environment: "node"`, globals habilitado), com um `vitest.config.ts` por pacote.
+Depois de instalar as dependências e gerar o client Prisma, execute:
 
 ```bash
-# awlq-app
-cd awlq-app
-npm run test
-npx vitest run src/__tests__/arena.test.ts
-npx vitest run -t "nome do teste"
-
-# awlq-worker
-cd awlq-worker
-npm run test
+(cd awlq-app && bun run lint && bun run test && bun run --bun tsc --noEmit)
+(cd awlq-worker && bun run test && bun run --bun tsc --noEmit)
+(cd awlq-landing && bun run --bun tsc --noEmit && bun test scripts/landing.test.ts)
 ```
 
-Antes de abrir PR, o mínimo exigido em [CONTRIBUTING.md](CONTRIBUTING.md):
-
-```bash
-# awlq-app
-npm run lint
-npx tsc --noEmit
-npx next build
-
-# awlq-worker
-npx tsc --noEmit
-```
-
----
+O app também tem `bun run test:e2e` com Playwright. Consulte o [guia de contribuição](CONTRIBUTING.md#validações-antes-do-pr) para a lista de comandos dos checks e os builds.
 
 ## Deploy com Docker
 
-Para subir toda a stack em modo próximo de produção:
+O [Compose principal](docker-compose.yml) usa a rede externa `rt-network` e espera Postgres e Redis já disponíveis. Configure as URLs de conexão alcançáveis pelos containers, habilite `vector` (pgvector) e `pg_trgm` no PostgreSQL, aplique as migrations e disponibilize o app (porta 3000) e a landing (porta 80) pelo seu proxy. O worker executa em background. Os serviços são `rt-awslq-app`, `rt-awslq-worker` e `rt-awslq-landing`.
+
+Para testar todos os serviços na máquina local, prepare o banco e rode o seed conforme o [setup](CONTRIBUTING.md#ambiente-local). Depois, feche os servidores de dev do app e da landing para liberar as portas e execute:
 
 ```bash
-# Uma vez
-docker network create rt-network
-
-# Build + start
-docker compose up -d --build
+docker compose -f docker-compose.yml -f docs/examples/compose.local.yml up -d --build
+docker compose -f docker-compose.yml -f docs/examples/compose.local.yml logs -f
 ```
 
-Serviços principais:
-- `rt-awslq-app` (porta 3000)
-- `rt-awslq-worker` (rede `rt-network`)
-
-Comandos úteis:
-
-```bash
-docker compose logs -f
-docker compose down
-docker compose restart worker
-```
+O app fica em `http://localhost:3000` e a landing em `http://localhost:5173`. Use os mesmos dois arquivos com `docker compose … down` para parar o ambiente. O workflow [Deploy](.github/workflows/deploy.yml) publica as três imagens no Docker Hub.
 
 ---
 
@@ -355,7 +265,8 @@ aws-lab-quest/
 │       ├── cron/           # Jobs recorrentes (ScheduledJob)
 │       └── queues/         # Filas BullMQ + tipos de payload
 │
-├── packages/db/prisma/     # Schema Prisma, migrations e client compartilhado
+├── awlq-landing/           # React + Vite: site público independente
+├── packages/db/            # Schema Prisma, migrations e client compartilhado
 ├── docs/                   # Documentação técnica complementar
 ├── docker-compose.yml
 └── .env.example
@@ -393,20 +304,18 @@ A galeria em `/achievements` mostra progresso, status de unlock e link público 
 
 ## Documentação técnica
 
-| Documento | Descrição |
-|---|---|
-| [achievements-system.md](docs/achievements-system.md) | Sistema de conquistas e desbloqueio |
-| [simulado-pdf-pipeline.md](docs/tech/simulado-pdf-pipeline.md) | Pipeline PDF → Questão |
-| [platform-upgrade-2026-03.md](docs/platform-upgrade-2026-03.md) | Arquitetura e melhorias recentes |
-| [question-ingestion-refactor-2026-03.md](docs/tech/question-ingestion-refactor-2026-03.md) | Refactor do worker de ingestão |
-| [create-lab-quest-v1.md](docs/showcase/labs/create-lab-quest-v1.md) | Como criar um Lab Quest |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir com o projeto |
+- [Arquitetura](docs/ARCHITECTURE.md)
+- [Blueprint do projeto](docs/BLUEPRINT.md)
+- [Resend e importação de questões](docs/resend-and-question-import.md)
+- [Proteção da branch main](docs/BRANCH-PROTECTION.md)
 
----
+## Primeiros passos para contribuir
 
-## Contribuindo
+1. Leia o [guia de contribuição](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDUCT.md).
+2. Procure uma [good first issue](https://github.com/wallacemt/aws-lab-quest/labels/good%20first%20issue) ou abra um formulário de issue.
+3. Prepare o ambiente, rode os checks e envie um PR para `main`.
 
-Contribuições são bem-vindas. Consulte o [guia de contribuição](CONTRIBUTING.md) para reportar bugs, sugerir melhorias e enviar pull requests.
+Para reportar vulnerabilidades, siga a [política de segurança](SECURITY.md).
 
 ---
 

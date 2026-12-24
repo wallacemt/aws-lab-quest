@@ -24,7 +24,14 @@ type AppRouteShellProps = {
   children: ReactNode;
 };
 
-const AUTH_REQUIRED_PREFIXES = ["/profile", "/minha-conta", "/history", "/achievements", "/simulado"];
+const AUTH_REQUIRED_PREFIXES = [
+  "/profile",
+  "/minha-conta",
+  "/history",
+  "/achievements",
+  "/simulado",
+  "/avaliar",
+];
 
 export function AppRouteShell({ children }: AppRouteShellProps) {
   const pathname = usePathname();
@@ -34,7 +41,12 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
   // Guests have no UserProfile row, so isProfileComplete is permanently false for
   // them — the onboarding guard below only applies to logged-in users.
   const isGuest = !authPending && !isAuthenticated;
-  const { mode: adminMode, hydrated: adminModeHydrated, hydrate: hydrateAdminMode, setMode } = useAdminModeStore();
+  const {
+    mode: adminMode,
+    hydrated: adminModeHydrated,
+    hydrate: hydrateAdminMode,
+    setMode,
+  } = useAdminModeStore();
   const isAdmin = profile.role === "admin";
   const [disabledRoutes, setDisabledRoutes] = useState<Set<string>>(new Set());
 
@@ -64,7 +76,11 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
       (onboardingStep === "profile" && pathname === "/profile") ||
       (!onboardingStep && (pathname === "/profile" || pathname === "/help")));
   const guestOnProtectedRoute = Boolean(
-    isGuest && pathname && AUTH_REQUIRED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)),
+    isGuest &&
+    pathname &&
+    AUTH_REQUIRED_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    ),
   );
 
   useEffect(() => {
@@ -114,7 +130,15 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
     }
 
     router.replace("/simulado");
-  }, [authPending, isGuest, pathname, restoredFromStorage, router, simHydrated, simulatedExamActive]);
+  }, [
+    authPending,
+    isGuest,
+    pathname,
+    restoredFromStorage,
+    router,
+    simHydrated,
+    simulatedExamActive,
+  ]);
 
   useEffect(() => {
     if (!pathname || !arenaSession || pathname === arenaSession.path) return;
@@ -131,7 +155,11 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
 
   useEffect(() => {
     if (!pathname || authPending || !isGuest) return;
-    if (AUTH_REQUIRED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+    if (
+      AUTH_REQUIRED_PREFIXES.some(
+        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+      )
+    ) {
       router.replace(`/login?from=${encodeURIComponent(pathname)}`);
     }
   }, [authPending, isGuest, pathname, router]);
@@ -175,7 +203,17 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
     }
 
     router.replace("/profile");
-  }, [authPending, hydrated, isGuest, isProfileComplete, onboardingStep, pathname, router, simHydrated, simulatedExamActive]);
+  }, [
+    authPending,
+    hydrated,
+    isGuest,
+    isProfileComplete,
+    onboardingStep,
+    pathname,
+    router,
+    simHydrated,
+    simulatedExamActive,
+  ]);
 
   if (!guardReady) {
     return (
@@ -188,7 +226,13 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
   }
 
   if (guestOnProtectedRoute) {
-    return <div className="min-h-screen pb-12"><main className="flex min-h-[60vh] items-center justify-center px-4"><RetroLoading /></main></div>;
+    return (
+      <div className="min-h-screen pb-12">
+        <main className="flex min-h-[60vh] items-center justify-center px-4">
+          <RetroLoading />
+        </main>
+      </div>
+    );
   }
 
   // Admin chose "admin" mode — redirect is in flight, show loading
@@ -271,30 +315,36 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
         )}
         {children}
         {pathname !== "/simulado" && pathname !== arenaSession?.path && (
-        <>
-          <footer className="pb-2 pt-0 text-center">
-            <Link
-              href="/privacidade"
-              className="font-mono text-[9px] uppercase text-[var(--pixel-subtext)] opacity-60 hover:opacity-100"
-            >
-              Politica de Privacidade
-            </Link>
-            <p className="mt-1 font-mono text-[9px] uppercase text-[var(--pixel-subtext)] opacity-40">
-              v{APP_VERSION}
-            </p>
-          </footer>
-          <BottomNav />
-        </>
-      )}
+          <>
+            <footer className="pb-2 pt-0 text-center">
+              <Link
+                href="/privacidade"
+                className="font-mono text-[9px] uppercase text-[var(--pixel-subtext)] opacity-60 hover:opacity-100"
+              >
+                Politica de Privacidade
+              </Link>
+              <p className="mt-1 font-mono text-[9px] uppercase text-[var(--pixel-subtext)] opacity-40">
+                v{APP_VERSION}
+              </p>
+            </footer>
+            <BottomNav />
+          </>
+        )}
       </div>
 
       {recoveredExamDialogOpen && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4" role="dialog" aria-modal="true">
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
           <div className="w-full max-w-md space-y-4 border-2 border-[var(--pixel-border)] bg-[var(--pixel-card)] p-4 shadow-[6px_6px_0_0_var(--pixel-shadow)]">
-            <p className="font-mono text-xs uppercase text-[var(--pixel-primary)]">Simulado pendente detectado</p>
+            <p className="font-mono text-xs uppercase text-[var(--pixel-primary)]">
+              Simulado pendente detectado
+            </p>
             <p className="font-[var(--font-body)] text-sm text-[var(--pixel-text)]">
-              Encontramos uma sessao de simulado anterior. Voce pode retomar agora ou limpar a sessao para seguir
-              navegando no app.
+              Encontramos uma sessao de simulado anterior. Voce pode retomar agora ou limpar a
+              sessao para seguir navegando no app.
             </p>
             <div className="flex flex-wrap justify-end gap-2">
               <PixelButton variant="ghost" onClick={handleClearRecoveredExam}>
@@ -305,8 +355,6 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
           </div>
         </div>
       )}
-
-      
     </>
   );
 }

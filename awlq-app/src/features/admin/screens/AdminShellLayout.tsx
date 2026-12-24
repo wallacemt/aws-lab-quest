@@ -27,6 +27,7 @@ const ADMIN_MENU = [
   { href: "/admin/temas", label: "Temas da Comunidade" },
   { href: "/admin/noticias", label: "Noticias" },
   { href: "/admin/changelog", label: "Changelog" },
+  { href: "/admin/reviews", label: "Avaliações" },
   { href: "/admin/home-config", label: "Home Config" },
   { href: "/admin/integracoes", label: "Integrações" },
   { href: "/admin/logs", label: "Logs" },
@@ -124,10 +125,16 @@ export function AdminShellLayout({ children }: { children: React.ReactNode }) {
             Esta area e exclusiva para administradores. Entre com uma conta admin para continuar.
           </p>
           <div className="flex gap-3">
-            <Link href="/admin/login" className="border border-[#f97316] px-3 py-2 text-xs uppercase text-[#f97316]">
+            <Link
+              href="/admin/login"
+              className="border border-[#f97316] px-3 py-2 text-xs uppercase text-[#f97316]"
+            >
               Login admin
             </Link>
-            <Link href="/home" className="border border-[#334155] px-3 py-2 text-xs uppercase text-[#e2e8f0]">
+            <Link
+              href="/home"
+              className="border border-[#334155] px-3 py-2 text-xs uppercase text-[#e2e8f0]"
+            >
               Voltar
             </Link>
           </div>
@@ -189,9 +196,14 @@ export function AdminShellLayout({ children }: { children: React.ReactNode }) {
               </button>
             </div>
 
-            <nav className="mt-6 flex-1 space-y-2 overflow-y-auto pr-4" style={{ scrollbarWidth: "thin", scrollbarColor: "#334155 transparent" }}>
+            <nav
+              className="mt-6 flex-1 space-y-2 overflow-y-auto pr-4"
+              style={{ scrollbarWidth: "thin", scrollbarColor: "#334155 transparent" }}
+            >
               {ADMIN_MENU.map((item) => {
-                const active = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href));
+                const active =
+                  pathname === item.href ||
+                  (item.href !== "/admin" && pathname.startsWith(item.href));
 
                 return (
                   <Link

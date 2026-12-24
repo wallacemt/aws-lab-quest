@@ -1,0 +1,59 @@
+:root {
+  --ink: #1d1233;
+  --ink-2: #3b2a63;
+  --paper: #fff6e6;
+  --lilac: #c9a7f0;
+  --lilac-d: #7a4fc2;
+  --night: #120a2a;
+  --night-2: #241446;
+  --signal: #ff9900;
+  --signal-d: #b34a00;
+  --t-display: clamp(40px, 6.2vw, 92px);
+  --t-h2: clamp(32px, 4.6vw, 64px);
+  --t-h3: clamp(22px, 2.2vw, 30px);
+  --t-label: 12px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --d-1: 220ms;
+  --d-2: 520ms;
+  --d-3: 900ms;
+  --wrap: min(1120px, 100% - 2 * var(--gutter));
+  --gutter: clamp(20px, 5vw, 48px);
+  --z-nav: 50;
+  --z-hotspot: 20;
+  --z-content: 10;
+  --scene-hero-top: #ccaafc;
+  --scene-hero-mobile-top: #bf9ff5;
+  --scene-bridge-top: #fed1be;
+  --scene-bridge-bottom: #88d1fd;
+  --scene-golden: #f3c8bd;
+  --scene-dusk: #9a88cb;
+  --scene-street-bottom: #feebe2;
+  --scene-street-mobile-bottom: #e7abe6;
+  --bridge-1: #201132;
+  --nav-clearance: 88px;
+  --d-press: 120ms;
+  --d-tip-in: 180ms;
+  --d-tip-slide: 160ms;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Georgia";
+  src: local("Georgia");
+  size-adjust: 91%;
+}

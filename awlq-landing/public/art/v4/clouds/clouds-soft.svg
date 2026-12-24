@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 420" fill="none">
+  <defs>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".78"/>
+      <stop offset=".52" stop-color="#f5eaff" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#c8c5ef" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#b7b5e9" stop-opacity=".12"/>
+    </linearGradient>
+    <filter id="soft" x="-8%" y="-35%" width="116%" height="170%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+  <path d="M-80 252c64-55 112-26 151-69 38-42 84-73 141-61 37-77 154-108 230-53 53-22 126-8 154 35 79-8 133 37 147 83 66 5 109 42 123 84-50 53-112 44-169 52-94 13-167-2-248 10-106 16-206 4-294-8-81-12-164-8-235-36Z" fill="url(#cloud)" filter="url(#soft)"/>
+  <path d="M-60 183c67-33 105-19 152-47 37-22 59-58 108-59 37-1 62 16 82 43 46-59 119-81 181-45 39-24 96-21 124 11 67-9 122 18 140 60 68 0 105 27 133 65-58 42-114 28-171 37-74 13-148 0-212 12-94 18-174 4-259-2-99-7-192 9-278-25Z" fill="url(#shade)"/>
+  <path d="M670 290c47-45 97-23 139-55 34-27 46-66 96-73 47-7 79 18 94 50 42-51 104-61 150-30 52-27 117-3 133 39 64-4 110 27 126 70 72 9 111 32 140 75-61 37-132 25-194 35-99 16-170-1-263 14-103 16-193-1-281-1-75 0-133 6-195-19Z" fill="url(#cloud)" filter="url(#soft)"/>
+  <path d="M700 232c43-30 80-25 119-49 27-17 48-52 89-54 34-2 55 12 73 35 36-42 91-52 130-28 46-25 97-7 113 27 55-5 94 21 109 54 61 2 100 25 121 58-53 33-109 26-165 35-87 14-153-1-238 13-91 14-168 1-246 1-67 0-118 4-174-18Z" fill="url(#shade)"/>
+</svg>

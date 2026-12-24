@@ -1,0 +1,930 @@
+[
+  {
+    "arte": "achievements/aws_legend",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/aws_legend.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/aws_legend.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "f5ec726070f381cc2dc73fc00b6a10a205dfc060c4b80ec196ae6fcd4c06d041"
+      },
+      {
+        "arquivo": "achievements/512/aws_legend.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "68161aaf8ddac0d2a4fd28ac7e3e8597c9c0e6ef048cdcfa2a469a1666f37b58"
+      }
+    ],
+    "prompt": "Use case: stylized-concept. Isolated achievement emblem for AWS Quest, high resolution 1024x1024 OR LARGER. radiant golden cloud DRAGON emblem with elegant curved dragonbody and cloudwings, legendary highdetail gold. Match reference badge STYLE only: SAME DARK INK outline thickness #2f2a23, SAME light fromUPPERLEFT, SAME emblem scale centered within75percent ofsquarecanvas, detailed crisp clean pixel edges, retro16bit game badge. Change design andraritycolors asdescribed, do notcopybronzecloudmedalunlessrequested. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped background orpanel, no text, no letters, no logos. No characters or faces. Allpartsfullycontained with12percenttransparentmargin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "achievements/consistency_20_sessions",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/consistency_20_sessions.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/consistency_20_sessions.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "ee7642af9ff69b7677e58d369bddb54e64337cc5e8415b0def2e60afce20a169"
+      },
+      {
+        "arquivo": "achievements/512/consistency_20_sessions.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "0b96825e0177564f0e0ba11addcc36bedf036d0fabb36da7c6a579a08a10bfbc"
+      }
+    ],
+    "prompt": "Use case: stylized-concept. Isolated achievement emblem for AWS Quest, high resolution 1024x1024 OR LARGER. disciplined warrior helmet with cloud core, epic purplegold accents clean edges. Match reference badge STYLE only: SAME DARK INK outline thickness #2f2a23, SAME light fromUPPERLEFT, SAME emblem scale centered within75percent ofsquarecanvas, detailed crisp clean pixel edges, retro16bit game badge. Change design andraritycolors asdescribed, do notcopybronzecloudmedalunlessrequested. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped background orpanel, no text, no letters, no logos. No characters or faces. Allpartsfullycontained with12percenttransparentmargin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "achievements/first_lab",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/first_lab.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/first_lab.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "a9a9744b1c1483baf32603cb0ee7d5f04201eea75431173bcba31619fa163b31"
+      },
+      {
+        "arquivo": "achievements/512/first_lab.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "f6e1b908d65f9a481a7bde991a38b4467347a8de2b4bd1bc9b39e1431bf172dc"
+      }
+    ],
+    "prompt": "One isolated bronze rank emblem for FIRST LAB completed: bronze faceted circular medal cloud icon with a little pedestal ribbon detail, warmbronze highlights, lavender shadow, crispclean detailed 16bitpixelart dark ink outline#2f2a23, lit fromupperleft. Exactly ONE centered emblem, fullobject inside generous transparentmargin, consistent scale fills75percentcanvas. Nativehighresolution1024x1024 orlarger. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped panel, no text, no letters, no logos. Canvas square1024x1024 but no visiblebackgroundsquare. NOT a character, no face or eyes.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "achievements/first_real_cert",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/first_real_cert.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/first_real_cert.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "f9c131e5c6f03497b90ecbc2542796fef1a482ab5c43c90ec115cedc0ce0ad03"
+      },
+      {
+        "arquivo": "achievements/512/first_real_cert.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "7422b5747fc0ceffbe916e9af53c5b640f32c1f54330af74968399241e635e8c"
+      }
+    ],
+    "prompt": "Use case: stylized-concept. Isolated achievement emblem for AWS Quest, high resolution 1024x1024 OR LARGER. golden certification emblem, rolled diploma scroll and cloud wax seal, epic glow, NO AWS logo or letters. Match reference badge STYLE only: SAME DARK INK outline thickness #2f2a23, SAME light fromUPPERLEFT, SAME emblem scale centered within75percent ofsquarecanvas, detailed crisp clean pixel edges, retro16bit game badge. Change design andraritycolors asdescribed, do notcopybronzecloudmedalunlessrequested. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped background orpanel, no text, no letters, no logos. No characters or faces. Allpartsfullycontained with12percenttransparentmargin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "achievements/knowledge_hunter_10",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/knowledge_hunter_10.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/knowledge_hunter_10.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "b3fec0a5b7fff857d2111616d657be11197ee0d6193000d795e0e720e2f4a491"
+      },
+      {
+        "arquivo": "achievements/512/knowledge_hunter_10.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "3d4dd3e17ff93a4490d15acd5706e4d195b1d7dda850c100e1ffa8d8007ae914"
+      }
+    ],
+    "prompt": "Use case: stylized-concept. Isolated achievement emblem for AWS Quest, high resolution 1024x1024 OR LARGER. hunter compass with fourpoints and cloud center, vintage fantasy arcade style cool blue hues. Match reference badge STYLE only: SAME DARK INK outline thickness #2f2a23, SAME light fromUPPERLEFT, SAME emblem scale centered within75percent ofsquarecanvas, detailed crisp clean pixel edges, retro16bit game badge. Change design andraritycolors asdescribed, do notcopybronzecloudmedalunlessrequested. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped background orpanel, no text, no letters, no logos. No characters or faces. Allpartsfullycontained with12percenttransparentmargin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "achievements/lab_master_10",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/lab_master_10.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/lab_master_10.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "6510b0ecf90070a8d69721b12c7f312ba81058010b8ad68888ad93b80bc6c97e"
+      },
+      {
+        "arquivo": "achievements/512/lab_master_10.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "531c6492b9c9ca86895e4fba3131e0104b388bd80dca53cd840c3ffcd9f19080"
+      }
+    ],
+    "prompt": "Use case: stylized-concept. Isolated achievement emblem for AWS Quest, high resolution 1024x1024 OR LARGER. retro shield with EXACTLY TEN distinct stars arranged five left five right around a cloud and blank terminal motif, green teal palette. Match reference badge STYLE only: SAME DARK INK outline thickness #2f2a23, SAME light fromUPPERLEFT, SAME emblem scale centered within75percent ofsquarecanvas, detailed crisp clean pixel edges, retro16bit game badge. Change design andraritycolors asdescribed, do notcopybronzecloudmedalunlessrequested. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped background orpanel, no text, no letters, no logos. No characters or faces. Allpartsfullycontained with12percenttransparentmargin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "achievements/lab_master_25",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/lab_master_25.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/lab_master_25.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "a26f92e79009d640b0ac7278860a655394f0ee56f85b0ad8ab51c1f173b85118"
+      },
+      {
+        "arquivo": "achievements/512/lab_master_25.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "7514f19f4774baa4d60918a2df846ed77299f2f023d435354948fc6b0842b972"
+      }
+    ],
+    "prompt": "Use case: stylized-concept. Isolated achievement emblem for AWS Quest, high resolution 1024x1024 OR LARGER. rare sapphire medal with lightning cloud symbol, polished faceted edges, sapphire blue. Match reference badge STYLE only: SAME DARK INK outline thickness #2f2a23, SAME light fromUPPERLEFT, SAME emblem scale centered within75percent ofsquarecanvas, detailed crisp clean pixel edges, retro16bit game badge. Change design andraritycolors asdescribed, do notcopybronzecloudmedalunlessrequested. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped background orpanel, no text, no letters, no logos. No characters or faces. Allpartsfullycontained with12percenttransparentmargin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "achievements/perfect_kc",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/perfect_kc.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/perfect_kc.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "e9714e09d966c508eafd9e77a4201a2c0ff840c5bea54ba60174d89b6c3a6cac"
+      },
+      {
+        "arquivo": "achievements/512/perfect_kc.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "bb8f5aba3366ecee19d3b44a12eadd750cde546693a8ce029b90e11390822acc"
+      }
+    ],
+    "prompt": "Use case: stylized-concept. Isolated achievement emblem for AWS Quest, high resolution 1024x1024 OR LARGER. perfect score trophy with checkmark and cloud emblem, blue neon rimlight. Match reference badge STYLE only: SAME DARK INK outline thickness #2f2a23, SAME light fromUPPERLEFT, SAME emblem scale centered within75percent ofsquarecanvas, detailed crisp clean pixel edges, retro16bit game badge. Change design andraritycolors asdescribed, do notcopybronzecloudmedalunlessrequested. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped background orpanel, no text, no letters, no logos. No characters or faces. Allpartsfullycontained with12percenttransparentmargin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "achievements/simulado_aprovado",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/simulado_aprovado.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/simulado_aprovado.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "db43d823d3e2bd618e03a5cd9eccc9550db7fc7c6bfdbe67291fe8285b7451b0"
+      },
+      {
+        "arquivo": "achievements/512/simulado_aprovado.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "83ce2ab7283db7658ca864ec2ac958cdc6cdebdb45f69ac2c59e28d5ea2ba7ce"
+      }
+    ],
+    "prompt": "Use case: stylized-concept. Isolated achievement emblem for AWS Quest, high resolution 1024x1024 OR LARGER. exam pass stamp emblem, cloud and parchment with large emerald checkmark, oldschool retro style. Match reference badge STYLE only: SAME DARK INK outline thickness #2f2a23, SAME light fromUPPERLEFT, SAME emblem scale centered within75percent ofsquarecanvas, detailed crisp clean pixel edges, retro16bit game badge. Change design andraritycolors asdescribed, do notcopybronzecloudmedalunlessrequested. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped background orpanel, no text, no letters, no logos. No characters or faces. Allpartsfullycontained with12percenttransparentmargin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "achievements/simulado_veterano_5",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/simulado_veterano_5.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/simulado_veterano_5.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "82ea2381aed6050612bd85f24168d48e6b72b7b149af786fbfd18334a96e16d2"
+      },
+      {
+        "arquivo": "achievements/512/simulado_veterano_5.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "af6d71ffb6403c88f9272d08c15c736aa4ab2a34e6783b306da19be2119eaf3a"
+      }
+    ],
+    "prompt": "Use case: stylized-concept. Isolated achievement emblem for AWS Quest, high resolution 1024x1024 OR LARGER. five distinct tiny checkmark marks above exam parchment insignia, cyberretro blue orange contrast. Match reference badge STYLE only: SAME DARK INK outline thickness #2f2a23, SAME light fromUPPERLEFT, SAME emblem scale centered within75percent ofsquarecanvas, detailed crisp clean pixel edges, retro16bit game badge. Change design andraritycolors asdescribed, do notcopybronzecloudmedalunlessrequested. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped background orpanel, no text, no letters, no logos. No characters or faces. Allpartsfullycontained with12percenttransparentmargin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "achievements/streak_3_days",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/streak_3_days.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/streak_3_days.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "e35db1ca89e0dcc256dbff7dafe1f735187d26852082031e47d64494da561209"
+      },
+      {
+        "arquivo": "achievements/512/streak_3_days.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "0347af3f993dcc058fa5e274c25882bee291529ed5ee5c93c92d87f13a4cad28"
+      }
+    ],
+    "prompt": "Use case: stylized-concept. Isolated achievement emblem for AWS Quest, high resolution 1024x1024 OR LARGER. calendar with flame and continuous streak motif, bright green accent, blank calendar no numbers. Match reference badge STYLE only: SAME DARK INK outline thickness #2f2a23, SAME light fromUPPERLEFT, SAME emblem scale centered within75percent ofsquarecanvas, detailed crisp clean pixel edges, retro16bit game badge. Change design andraritycolors asdescribed, do notcopybronzecloudmedalunlessrequested. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped background orpanel, no text, no letters, no logos. No characters or faces. Allpartsfullycontained with12percenttransparentmargin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "achievements/weekly_champion",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/weekly_champion.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/weekly_champion.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "87f17ecb526b9b66b8afef633f35c39c739e50958c94f22f6786863b00e622bf"
+      },
+      {
+        "arquivo": "achievements/512/weekly_champion.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "48bacf9863cbcf0e79ed864c95e55fd64d0c9132f0f683606da0f9c3ba291213"
+      }
+    ],
+    "prompt": "Use case: stylized-concept. Isolated achievement emblem for AWS Quest, high resolution 1024x1024 OR LARGER. golden laurel crown over cloud icon with radiant podium foot, legendary highdetail. Match reference badge STYLE only: SAME DARK INK outline thickness #2f2a23, SAME light fromUPPERLEFT, SAME emblem scale centered within75percent ofsquarecanvas, detailed crisp clean pixel edges, retro16bit game badge. Change design andraritycolors asdescribed, do notcopybronzecloudmedalunlessrequested. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped background orpanel, no text, no letters, no logos. No characters or faces. Allpartsfullycontained with12percenttransparentmargin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "achievements/xp_2000",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/xp_2000.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/xp_2000.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "ee51652e4980cb4fe23890f1f25d230bfef948541a8354a57f5770735bb69d1d"
+      },
+      {
+        "arquivo": "achievements/512/xp_2000.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "11861fa7599080c100b30865b50daa0ca5d6de36b99bd1071a1464ebf69b1ecf"
+      }
+    ],
+    "prompt": "Use case: stylized-concept. Isolated achievement emblem for AWS Quest, high resolution 1024x1024 OR LARGER. epic crystal crown with magenta and cyan faceted gemstones, dramatic arcade emblem. Match reference badge STYLE only: SAME DARK INK outline thickness #2f2a23, SAME light fromUPPERLEFT, SAME emblem scale centered within75percent ofsquarecanvas, detailed crisp clean pixel edges, retro16bit game badge. Change design andraritycolors asdescribed, do notcopybronzecloudmedalunlessrequested. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped background orpanel, no text, no letters, no logos. No characters or faces. Allpartsfullycontained with12percenttransparentmargin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "achievements/xp_500",
+    "solicitado_base": [1024, 1024],
+    "original_nativo": [1254, 1254],
+    "original": "originais-nativos/achievements/xp_500.png",
+    "exportacoes": [
+      {
+        "arquivo": "achievements/xp_500.png",
+        "largura": 1024,
+        "altura": 1024,
+        "alpha": true,
+        "sha256": "c843ebee39a451baf84eb2607c3374331495c58eccb922a930b84d93452108c4"
+      },
+      {
+        "arquivo": "achievements/512/xp_500.png",
+        "largura": 512,
+        "altura": 512,
+        "alpha": true,
+        "sha256": "f83694cce64eb3da4df3849d45d7a280de9219b9b64db8f68055fc12194c4dea"
+      }
+    ],
+    "prompt": "Use case: stylized-concept. Isolated achievement emblem for AWS Quest, high resolution 1024x1024 OR LARGER. XP crystal shard cluster, orange and teal subtle glow, retro inventory symbol. Match reference badge STYLE only: SAME DARK INK outline thickness #2f2a23, SAME light fromUPPERLEFT, SAME emblem scale centered within75percent ofsquarecanvas, detailed crisp clean pixel edges, retro16bit game badge. Change design andraritycolors asdescribed, do notcopybronzecloudmedalunlessrequested. Isolated single emblem, fully transparent background, no backdrop, no frame, no square-shaped background orpanel, no text, no letters, no logos. No characters or faces. Allpartsfullycontained with12percenttransparentmargin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "arena/arena-stage-16x9",
+    "solicitado_base": [1920, 1080],
+    "original_nativo": [1672, 941],
+    "original": "originais-nativos/arena/arena-stage-16x9.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/arena/arena-stage-16x9@2x.png",
+        "largura": 1672,
+        "altura": 940,
+        "alpha": false,
+        "sha256": "2242f106dd8a94cc49a7fa7721a3e0b62be365593702a52e88351ec85bb2fcae"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/arena/arena-stage-16x9.png",
+        "largura": 836,
+        "altura": 470,
+        "alpha": false,
+        "sha256": "7ae146d53ef749d4ff91eaaea6fa1c02f2aa89c8f19516938c6de8308d63275e"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Re-render reference scene with SAMEdesign SAMEcomposition SAMEwholeobjects andempty HTMLareas, nativefinerresolution illustration. Preservetwilight/night/stormpalette, everyimportantarchitecturalobject whollyinsideframe. Recreate architecturewithfinecleanretrogameedgedetail; cloudssmoothsemirealistic3-4tonevolume weaklilacoutline NOchunkypixelblocks. Do NOTaddcharacters ortext. Fullbleed OPAQUE. Requested aspect ratio 1920:1080. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. Full bleed opaque scene, preserve reference composition and empty space.",
+    "referencia": "/workspace/scratch/709ae2f31a3c/references/awlq-landing-assets-v4/awlq-landing/public/art/v4/arena/arena-stage-16x9.png",
+    "grade": null
+  },
+  {
+    "arte": "cta/cta-button-large",
+    "solicitado_base": [640, 160],
+    "original_nativo": [2172, 724],
+    "original": "originais-nativos/cta/cta-button-large.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/cta/cta-button-large@2x.png",
+        "largura": 2172,
+        "altura": 542,
+        "alpha": true,
+        "sha256": "3636e4910bb71000b566f7695b5b2ca299b7ceb9dae5d692c249128bc22260bc"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/cta/cta-button-large.png",
+        "largura": 1086,
+        "altura": 271,
+        "alpha": true,
+        "sha256": "0f669c1ff71efaffad49f0bfad12e7f5fc0bc312bc3ae4e5067a7026dd4384ba"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: ONE large WIDE4:1 goldenretrobutton, beveledraisedface chamferedcorners topbrightglint darklilacinkoutline andhardshadows. Completelyblank OPAQUEgoldface, noornaments iconsletters. Transparentoutside only. Entirebuttoninside8percentmargin. Requested aspect ratio 640:160. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. True transparent background outside object. Preserve opaque blank center of UI panels. Whole object contained with small margin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "cta/cta-scene-16x9",
+    "solicitado_base": [1920, 1080],
+    "original_nativo": [1672, 941],
+    "original": "originais-nativos/cta/cta-scene-16x9.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/cta/cta-scene-16x9@2x.png",
+        "largura": 1672,
+        "altura": 940,
+        "alpha": false,
+        "sha256": "ba32335fc102de22cc5b48124b7807d5ff6b32eae0309210240e150bf994f252"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/cta/cta-scene-16x9.png",
+        "largura": 836,
+        "altura": 470,
+        "alpha": false,
+        "sha256": "eb090067f08183e675d38a37b21901056c3dd25dfa6d9298ca48fe54affd0acf"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Re-render reference scene with SAMEdesign SAMEcomposition SAMEwholeobjects andempty HTMLareas, nativefinerresolution illustration. Preservetwilight/night/stormpalette, everyimportantarchitecturalobject whollyinsideframe. Recreate architecturewithfinecleanretrogameedgedetail; cloudssmoothsemirealistic3-4tonevolume weaklilacoutline NOchunkypixelblocks. Do NOTaddcharacters ortext. Fullbleed OPAQUE. Requested aspect ratio 1920:1080. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. Full bleed opaque scene, preserve reference composition and empty space.",
+    "referencia": "/workspace/scratch/709ae2f31a3c/references/awlq-landing-assets-v4/awlq-landing/public/art/v4/cta/cta-scene-16x9.png",
+    "grade": null
+  },
+  {
+    "arte": "cta/cta-title-plate",
+    "solicitado_base": [1200, 360],
+    "original_nativo": [2172, 724],
+    "original": "originais-nativos/cta/cta-title-plate.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/cta/cta-title-plate@2x.png",
+        "largura": 2172,
+        "altura": 650,
+        "alpha": true,
+        "sha256": "a1ece4238aa47cc4f399ad066c963485a4017ee284c5ecac4012a4df4ecb9be5"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/cta/cta-title-plate.png",
+        "largura": 1086,
+        "altura": 325,
+        "alpha": true,
+        "sha256": "b71bfd7df330fb2b1a03a688ddbbd4fce690617d359299cf0f150e2b91207113"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: ONE wide10:3 horizontal lilacstoneandwoodplaque, ornatebalanced lavendercarvedcornerframe, CENTER FLATSMOOTHOPAQUEPALELILAC untouchedblankarea for HTMLtitle. Softgoldsubtleaccents, carvedretrogameprop. Nocharacters orletters. Transparentoutsideonly. Requested aspect ratio 1200:360. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. True transparent background outside object. Preserve opaque blank center of UI panels. Whole object contained with small margin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "footer/dream-bubble",
+    "solicitado_base": [480, 220],
+    "original_nativo": [1853, 849],
+    "original": "originais-nativos/footer/dream-bubble.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/footer/dream-bubble@2x.png",
+        "largura": 1852,
+        "altura": 848,
+        "alpha": true,
+        "sha256": "914f73ab71daad259dff8cf885f374522c43fee8b4a69668771b9818153ef43b"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/footer/dream-bubble.png",
+        "largura": 926,
+        "altura": 424,
+        "alpha": true,
+        "sha256": "21ce020ea807a52f98964a60b9b4626fc2c2279fdfccffaf63281e5aff18d247"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: ONE wide24:11 cloud-shaped THOUGHTBUBBLE, three progressivelysmallerroundbubbles trailingfrombottomlefttip. Maincenter FLATSMOOTHOPAQUECREAM blankfortext. Lilacskybluegentle3-4tonevolumeshading subtleoutline. No characters, no text, fullytransparentoutside. Requested aspect ratio 480:220. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. True transparent background outside object. Preserve opaque blank center of UI panels. Whole object contained with small margin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "footer/footer-copy-plate",
+    "solicitado_base": [1400, 300],
+    "original_nativo": [2172, 724],
+    "original": "originais-nativos/footer/footer-copy-plate.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/footer/footer-copy-plate@2x.png",
+        "largura": 2172,
+        "altura": 464,
+        "alpha": true,
+        "sha256": "0e10df396352e3f1a2a97a61037347798d00f54acb464d99a616824117749e54"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/footer/footer-copy-plate.png",
+        "largura": 1086,
+        "altura": 232,
+        "alpha": true,
+        "sha256": "9d64d0eed27c88d74ca0adc20b5a300072d19aa5b190c550bf5b8b8d85e9f2d9"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: ONE wide14:3 horizontal LILACSTONE plaque, neatcarvededges darklilacoutline, completely FLATSMOOTHOPAQUEPALERLILAC CENTER blankfor HTML. No iconscharactersletters. Transparentoutsideonly, wholeplaque. Requested aspect ratio 1400:300. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. True transparent background outside object. Preserve opaque blank center of UI panels. Whole object contained with small margin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "footer/footer-night-16x9",
+    "solicitado_base": [1920, 540],
+    "original_nativo": [2172, 724],
+    "original": "originais-nativos/footer/footer-night-16x9.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/footer/footer-night-16x9@2x.png",
+        "largura": 2172,
+        "altura": 610,
+        "alpha": false,
+        "sha256": "d7f602d05ba5701f98c0a0b5a9fefe93d8d38e153d4ff11ab4b89ed8ab508997"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/footer/footer-night-16x9.png",
+        "largura": 1086,
+        "altura": 305,
+        "alpha": false,
+        "sha256": "620a2be50da099258381f0a2588e72160a19794ce969b2c32322649aa7ef9af5"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Re-render reference scene with SAMEdesign SAMEcomposition SAMEwholeobjects andempty HTMLareas, nativefinerresolution illustration. Preservetwilight/night/stormpalette, everyimportantarchitecturalobject whollyinsideframe. Recreate architecturewithfinecleanretrogameedgedetail; cloudssmoothsemirealistic3-4tonevolume weaklilacoutline NOchunkypixelblocks. Do NOTaddcharacters ortext. Fullbleed OPAQUE. Requested aspect ratio 1920:540. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. Full bleed opaque scene, preserve reference composition and empty space.",
+    "referencia": "/workspace/scratch/709ae2f31a3c/references/awlq-landing-assets-v4/awlq-landing/public/art/v4/footer/footer-night-16x9.png",
+    "grade": null
+  },
+  {
+    "arte": "footer/release-card",
+    "solicitado_base": [720, 420],
+    "original_nativo": [1642, 958],
+    "original": "originais-nativos/footer/release-card.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/footer/release-card@2x.png",
+        "largura": 1642,
+        "altura": 956,
+        "alpha": true,
+        "sha256": "6caeb710ad53682e5cc15e93eb4a944b4d744f3e4c5cb374c5def4b39433cda4"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/footer/release-card.png",
+        "largura": 821,
+        "altura": 478,
+        "alpha": true,
+        "sha256": "afcf34e426348bdc96b281e8bba4f7ec8c785eadd46492f56e844a3fb5ebe810"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: ONE wide12:7 parchment RELEASENOTEcard withlilacborder, smooth OPAQUECREAMblankcenter, redlavendersealed WAXSTAMP atonecorner, nolettersnosymbolswithinseal, curledpapercorner. Nocharacterstext. Transparentoutsideonly. Requested aspect ratio 720:420. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. True transparent background outside object. Preserve opaque blank center of UI panels. Whole object contained with small margin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "hero/hero-sky",
+    "solicitado_base": [2560, 1440],
+    "original_nativo": [1672, 941],
+    "original": "originais-nativos/hero/hero-sky.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/hero/hero-sky@2x.png",
+        "largura": 1672,
+        "altura": 940,
+        "alpha": false,
+        "sha256": "3fbfef02e6fdc8790704ddaef4ec9633c7844e971989bb1a5f44bea00d9061f5"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/hero/hero-sky.png",
+        "largura": 836,
+        "altura": 470,
+        "alpha": false,
+        "sha256": "9c8e751271ee012f3d332b86cf9dc7f3b937ae4c45028de74a11318611821d19"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Re-render the reference whole hero sky, SAMEcomposition, layout, clouds, colors, blank HTMLareas. Recreate fromscratch withnativefineedgedetail, do NOTupscale existingpixels. Soft3-4tonecloudvolume subtledarklilacoutlines, gameillustration, no chunky pixelblocks. Requested aspect ratio 2560:1440. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. Full bleed opaque scene, preserve reference composition and empty space.",
+    "referencia": "/workspace/scratch/709ae2f31a3c/references/awlq-landing-assets/awlq-landing/public/art/hero-sky.png",
+    "grade": null
+  },
+  {
+    "arte": "reviews/review-card-empty",
+    "solicitado_base": [560, 720],
+    "original_nativo": [1106, 1422],
+    "original": "originais-nativos/reviews/review-card-empty.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/reviews/review-card-empty@2x.png",
+        "largura": 1106,
+        "altura": 1422,
+        "alpha": true,
+        "sha256": "e759401e7005e9e330578868768bce4a675166c7a61e0eeb675cb4875b9d15f1"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/reviews/review-card-empty.png",
+        "largura": 553,
+        "altura": 711,
+        "alpha": true,
+        "sha256": "329f04373311f06f20da962a95cf5583f345708cf644b98d23c711cad5ce5986"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: ONE SAME vertical7:9 paleparchmenttestimonialcard with DASHED lilacparchmentoutline, small EMPTYOPENpurplegoldchest atcenter. Pale FLATSMOOTHOPAQUEPARCHEMENTblankbody, nocharacterstext. Transparentoutsideonly. Requested aspect ratio 560:720. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. True transparent background outside object. Preserve opaque blank center of UI panels. Whole object contained with small margin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "reviews/review-card-large",
+    "solicitado_base": [560, 720],
+    "original_nativo": [1182, 1330],
+    "original": "originais-nativos/reviews/review-card-large.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/reviews/review-card-large@2x.png",
+        "largura": 1034,
+        "altura": 1330,
+        "alpha": true,
+        "sha256": "25722ccc7ef797629fabc6da26c40deb1dadff5cf73ffde0e45693e2182715ca"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/reviews/review-card-large.png",
+        "largura": 517,
+        "altura": 665,
+        "alpha": true,
+        "sha256": "cb9a86ba29910f3aeff31c1e0b438b8f13f18ab8abe20cfbb14da08d0c0837f8"
+      }
+    ],
+    "prompt": "Production videogame UI asset: ONE vertical 7:9 parchment testimonial card with ornate lilac and gold frame, blank circular avatar medallion centered at top, and a large completely blank unbroken solid opaque ivory paper writing area underneath. Smooth cream opaque paper throughout the entire interior, absolutely no hole, no dark area, no transparent area inside. Purple floral decorations confined to frame corners, coherent retro fantasy game illustration. No lettering, no watermark. The entire card floats fully contained with 5 percent margin ON A FLAT SOLID PURE GREEN #00FF00 CHROMA KEY BACKGROUND. Green appears ONLY outside the card. Opaque entire PNG, preserve solid cream inside. Largest native resolution.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "transitions/cloud-bank-wide",
+    "solicitado_base": [3840, 640],
+    "original_nativo": [2172, 724],
+    "original": "originais-nativos/transitions/cloud-bank-wide.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/transitions/cloud-bank-wide@2x.png",
+        "largura": 2172,
+        "altura": 362,
+        "alpha": true,
+        "sha256": "cdaf0cf351c9c6395cad532257649eefe81d63bf1beaeb0f22ff99777d061b6b"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/transitions/cloud-bank-wide.png",
+        "largura": 1086,
+        "altura": 181,
+        "alpha": true,
+        "sha256": "018f3c0ac56a95c0718e9bdc410eb5c68a4b10699f1ca9675c187ce3cdebaca1"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Horizontal bank of voluminoussoftclouds, scallopedtop in gentlewaves, bottom dissolvesinto transparentmist. Cream pale lilac skyblue. Wide6:1 cloudstrip, centralhorizontal thirdofcanvas, fullclouds insidecanvas. Airyfinelyshaded notchunkypixel. Requested aspect ratio 3840:640. Generate at the largest native resolution available, no enlargement. Soft stylized cloud illustration, gentle 3-4 tone shading, subtle dark lilac contour, clean smooth edges. No text, letters, logos, labels, watermark or mockup. True transparent background outside object. Preserve opaque blank center of UI panels. Whole object contained with small margin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "transitions/cloud-bank-wide-flip",
+    "solicitado_base": [3840, 640],
+    "original_nativo": [2172, 724],
+    "original": "originais-nativos/transitions/cloud-bank-wide-flip.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/transitions/cloud-bank-wide-flip@2x.png",
+        "largura": 2172,
+        "altura": 362,
+        "alpha": true,
+        "sha256": "8a65498c4f40f9c3c6a5bb293f228b10803cebe3469ade04dfd5248b620f0ddc"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/transitions/cloud-bank-wide-flip.png",
+        "largura": 1086,
+        "altura": 181,
+        "alpha": true,
+        "sha256": "35e6492d420a2ade583347a5e2dcefb765397f75a661142f807b44ca2de42941"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Distinct horizontalcloudbank, largercloudvolumes at CENTER and delicatewispyends, cream pale lilac skyblue, wavecuttop mistdissolvebase. Wide6:1cloudstrip, centralhorizontalthirdofcanvas. Requested aspect ratio 3840:640. Generate at the largest native resolution available, no enlargement. Soft stylized cloud illustration, gentle 3-4 tone shading, subtle dark lilac contour, clean smooth edges. No text, letters, logos, labels, watermark or mockup. True transparent background outside object. Preserve opaque blank center of UI panels. Whole object contained with small margin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "transitions/cloud-small-set",
+    "solicitado_base": [2048, 1024],
+    "original_nativo": [1774, 887],
+    "original": "originais-nativos/transitions/cloud-small-set.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/transitions/cloud-small-set@2x.png",
+        "largura": 1768,
+        "altura": 884,
+        "alpha": true,
+        "sha256": "ac91700be55a07ff83025534d73368ea11dd721cc458d2db641e43f3201e1eff"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/transitions/cloud-small-set.png",
+        "largura": 884,
+        "altura": 442,
+        "alpha": true,
+        "sha256": "e28bc2cad87265e647b4a51264b625bd8b1c032b2e28805c40fe01e63c1332e1"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: EXACT4columnsby2rows, EIGHT fullyisolated individualsoftclouds, eachdifferentnaturalshapeandsize, regularsquarecells generouspadding fullycontained. Samecream lilac skybluegentlevolume3-4tones. No connectedclouds, no labels, no backdrop. Requested aspect ratio 2048:1024. Generate at the largest native resolution available, no enlargement. Soft stylized cloud illustration, gentle 3-4 tone shading, subtle dark lilac contour, clean smooth edges. No text, letters, logos, labels, watermark or mockup. True transparent background outside object. Preserve opaque blank center of UI panels. Whole object contained with small margin.",
+    "referencia": null,
+    "grade": {
+      "columns": 4,
+      "rows": 2
+    }
+  },
+  {
+    "arte": "transitions/mist-fade",
+    "solicitado_base": [3840, 480],
+    "original_nativo": [2172, 724],
+    "original": "originais-nativos/transitions/mist-fade.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/transitions/mist-fade@2x.png",
+        "largura": 2172,
+        "altura": 270,
+        "alpha": true,
+        "sha256": "13b1e394d53f420b4cc46d47c94b490e5b335888beafb5d3246adca5fc6820dd"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/transitions/mist-fade.png",
+        "largura": 1086,
+        "altura": 135,
+        "alpha": true,
+        "sha256": "e93c6fccc2242d6998a73a89b6f7a98364565148c1fee5a090c80e8557886e79"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Nearlytransparenthorizontalmistveil withfewvery smallsoftroundedtufts, NOoutline, subtlecream lilac cyantranslucentshading. Verywide8:1 strip acrossmiddleofcanvas, no objects or scenery. Requested aspect ratio 3840:480. Generate at the largest native resolution available, no enlargement. Soft stylized cloud illustration, gentle 3-4 tone shading, subtle dark lilac contour, clean smooth edges. No text, letters, logos, labels, watermark or mockup. True transparent background outside object. Preserve opaque blank center of UI panels. Whole object contained with small margin.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "transitions/night-band",
+    "solicitado_base": [3840, 720],
+    "original_nativo": [2172, 724],
+    "original": "originais-nativos/transitions/night-band.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/transitions/night-band@2x.png",
+        "largura": 2172,
+        "altura": 406,
+        "alpha": false,
+        "sha256": "2d30e3b32a7fe209af08bae13d603309353b85e2882e9b4ff75e2621b84aa984"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/transitions/night-band.png",
+        "largura": 1086,
+        "altura": 203,
+        "alpha": false,
+        "sha256": "8bc38ef11b50eed6e455213dfb9f9a175b5dd6840344f32002720ec29326a4f7"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Verywidehorizontal SKYTRANSITION BAND, verticalgradient TOPpeachlilac to BOTTOMdeepindigo withtinystarsinlowerhalf, softdistantcloudwisps, noobjects. OPAQUEentirecanvas. Requested aspect ratio 3840:720. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. Full bleed opaque scene, preserve reference composition and empty space.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "transitions/sunset-band",
+    "solicitado_base": [3840, 720],
+    "original_nativo": [2172, 724],
+    "original": "originais-nativos/transitions/sunset-band.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/transitions/sunset-band@2x.png",
+        "largura": 2172,
+        "altura": 406,
+        "alpha": false,
+        "sha256": "83d259e55d8bc5683c6531ab248d5860e0ac156c2bd2b27a3a8e93fea0a55000"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/transitions/sunset-band.png",
+        "largura": 1086,
+        "altura": 203,
+        "alpha": false,
+        "sha256": "f20e3ddfab5343385da26952afd89bfc3405c7177538efbf83a055208084db2e"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Verywidehorizontal SKYTRANSITION BAND, verticalgradient TOPskyblue to BOTTOMpeachlilac, verythinfarawaycloudwisps, gentleemptycenter. Nohorizon orobjects. OPAQUEentirecanvas, gradientseamlessskyflow. Requested aspect ratio 3840:720. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. Full bleed opaque scene, preserve reference composition and empty space.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "world/world-1",
+    "solicitado_base": [1920, 1400],
+    "original_nativo": [1469, 1071],
+    "original": "originais-nativos/world/world-1.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/world/world-1@2x.png",
+        "largura": 1468,
+        "altura": 1070,
+        "alpha": false,
+        "sha256": "30b1434acf391fa18dd7da7d861cb35a3fd9fe9c7017fbf12132fbd4537d80c5"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/world/world-1.png",
+        "largura": 734,
+        "altura": 535,
+        "alpha": false,
+        "sha256": "18e3b3554f1363e8fcb75785a76909eba3770801818361dc2706fddaa6087929"
+      }
+    ],
+    "prompt": "Create a brand NEW high resolution game illustration, output native 3840x2800 pixels or larger, not an enlarged low resolution image. Re-render reference composition faithfully: clear blue open sky huge empty center, cream clouds framing top and bottom, a few tiny wisps at sides. SOFT STYLIZED CLOUD ART, gentle3-4tone volume shading, subtle lilac outlines, smooth clean edges NO chunky pixels, no pixelated steps, no blur. Same palette andcloudpositions as reference, no objectscharactersletterslogos. Opaque entirecanvas. Reference is composition guide not source to upscale.",
+    "referencia": null,
+    "grade": null
+  },
+  {
+    "arte": "world/world-2",
+    "solicitado_base": [1920, 1400],
+    "original_nativo": [1469, 1071],
+    "original": "originais-nativos/world/world-2.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/world/world-2@2x.png",
+        "largura": 1468,
+        "altura": 1070,
+        "alpha": false,
+        "sha256": "082809d43ec756109fb75ef093fe31d83a21dd524953e745f038a70733235851"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/world/world-2.png",
+        "largura": 734,
+        "altura": 535,
+        "alpha": false,
+        "sha256": "72b48676a7d2c3485647487304ed33657c940dff40ed26083ea41510749f92ba"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Re-render the reference skyworld maintaining EXACTcloudpositions, celestialfeatures, paletteandemptycentral HTMLareas. Samecomposition, newfine native detail. Softvolumetricclouds 3-4tones subtlelilacoutline, smoothcleanedges, no chunky pixelblocks. Fullbleed OPAQUE. Requested aspect ratio 1920:1400. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. Full bleed opaque scene, preserve reference composition and empty space.",
+    "referencia": "/workspace/scratch/709ae2f31a3c/references/awlq-landing-assets-v3/awlq-landing/public/art/v3/world/world-2.png",
+    "grade": null
+  },
+  {
+    "arte": "world/world-3",
+    "solicitado_base": [1920, 1400],
+    "original_nativo": [1469, 1071],
+    "original": "originais-nativos/world/world-3.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/world/world-3@2x.png",
+        "largura": 1468,
+        "altura": 1070,
+        "alpha": false,
+        "sha256": "70f145097bbd930de2af1384767c164b5b6053aef46084f5000a3b2e099383a3"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/world/world-3.png",
+        "largura": 734,
+        "altura": 535,
+        "alpha": false,
+        "sha256": "64504769a5fd356cf48a0969c5f96ed1cb19344cb622a898c99b25a6ecde4cfd"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Re-render the reference skyworld maintaining EXACTcloudpositions, celestialfeatures, paletteandemptycentral HTMLareas. Samecomposition, newfine native detail. Softvolumetricclouds 3-4tones subtlelilacoutline, smoothcleanedges, no chunky pixelblocks. Fullbleed OPAQUE. Requested aspect ratio 1920:1400. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. Full bleed opaque scene, preserve reference composition and empty space.",
+    "referencia": "/workspace/scratch/709ae2f31a3c/references/awlq-landing-assets-v3/awlq-landing/public/art/v3/world/world-3.png",
+    "grade": null
+  },
+  {
+    "arte": "world/world-4",
+    "solicitado_base": [1920, 1400],
+    "original_nativo": [1469, 1071],
+    "original": "originais-nativos/world/world-4.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/world/world-4@2x.png",
+        "largura": 1468,
+        "altura": 1070,
+        "alpha": false,
+        "sha256": "12e82182fbe5464c9c0a0bcc522422220117c60789f54b691f949e3eaf1cd67b"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/world/world-4.png",
+        "largura": 734,
+        "altura": 535,
+        "alpha": false,
+        "sha256": "ec3af016abbec12021fdd9b0e51ce8270c695e7f8dda95b93b368b2a5a903d50"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Re-render the reference skyworld maintaining EXACTcloudpositions, celestialfeatures, paletteandemptycentral HTMLareas. Samecomposition, newfine native detail. Softvolumetricclouds 3-4tones subtlelilacoutline, smoothcleanedges, no chunky pixelblocks. Fullbleed OPAQUE. Requested aspect ratio 1920:1400. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. Full bleed opaque scene, preserve reference composition and empty space.",
+    "referencia": "/workspace/scratch/709ae2f31a3c/references/awlq-landing-assets-v3/awlq-landing/public/art/v3/world/world-4.png",
+    "grade": null
+  },
+  {
+    "arte": "world/world-5",
+    "solicitado_base": [1920, 1400],
+    "original_nativo": [1469, 1071],
+    "original": "originais-nativos/world/world-5.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/world/world-5@2x.png",
+        "largura": 1468,
+        "altura": 1070,
+        "alpha": false,
+        "sha256": "823cfcc22675d13478549075ac1a5b177c7aec452c0ac14aa651d1963569cc46"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/world/world-5.png",
+        "largura": 734,
+        "altura": 535,
+        "alpha": false,
+        "sha256": "fd925db091f4aab9f7ac0f2b1ded2fa70d950e61e2f01852ede72eaec28cb79d"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Re-render the reference skyworld maintaining EXACTcloudpositions, celestialfeatures, paletteandemptycentral HTMLareas. Samecomposition, newfine native detail. Softvolumetricclouds 3-4tones subtlelilacoutline, smoothcleanedges, no chunky pixelblocks. Fullbleed OPAQUE. Requested aspect ratio 1920:1400. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. Full bleed opaque scene, preserve reference composition and empty space.",
+    "referencia": "/workspace/scratch/709ae2f31a3c/references/awlq-landing-assets-v3/awlq-landing/public/art/v3/world/world-5.png",
+    "grade": null
+  },
+  {
+    "arte": "world/world-6",
+    "solicitado_base": [1920, 1400],
+    "original_nativo": [1469, 1071],
+    "original": "originais-nativos/world/world-6.png",
+    "exportacoes": [
+      {
+        "arquivo": "awlq-landing/public/art/v5/world/world-6@2x.png",
+        "largura": 1468,
+        "altura": 1070,
+        "alpha": false,
+        "sha256": "2f75948e592418a6bfe7dc3eada43c565b592131f39cff5bbf830c694994c35a"
+      },
+      {
+        "arquivo": "awlq-landing/public/art/v5/world/world-6.png",
+        "largura": 734,
+        "altura": 535,
+        "alpha": false,
+        "sha256": "61cb0fc512af158ab166b3314908b3b8130539f80eb76b0dbfdeb09104d1bc00"
+      }
+    ],
+    "prompt": "Create ONE production-ready videogame artwork: Re-render the reference skyworld maintaining EXACTcloudpositions, celestialfeatures, paletteandemptycentral HTMLareas. Samecomposition, newfine native detail. Softvolumetricclouds 3-4tones subtlelilacoutline, smoothcleanedges, no chunky pixelblocks. Fullbleed OPAQUE. Requested aspect ratio 1920:1400. Generate at the largest native resolution available, no enlargement. Finely detailed coherent fantasy retro game illustration with purple lilac cream sky blue and gold palette. No text, letters, logos, labels, watermark or mockup. Full bleed opaque scene, preserve reference composition and empty space.",
+    "referencia": "/workspace/scratch/709ae2f31a3c/references/awlq-landing-assets-v3/awlq-landing/public/art/v3/world/world-6.png",
+    "grade": null
+  }
+]

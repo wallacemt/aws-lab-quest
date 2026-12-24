@@ -13,12 +13,18 @@ const PUBLIC_PREFIXES = [
   "/apple-icon",
   "/twitter-image",
   "/og-image",
-  "/privacidade"
+  "/privacidade",
 ];
-const PUBLIC_EXACT_PATHS = ["/", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/changelog"];
+const PUBLIC_EXACT_PATHS = [
+  "/",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/manifest.webmanifest",
+  "/changelog",
+];
 
 // /api/changelog is public (RF-16) — served without session
-const PUBLIC_API_EXACT = ["/api/changelog", "/api/certifications"];
+const PUBLIC_API_EXACT = ["/api/changelog", "/api/certifications", "/api/public/landing"];
 
 // Better Auth may prefix secure cookies in production environments.
 const SESSION_COOKIE_NAMES = [
@@ -33,7 +39,9 @@ function hasSessionCookie(request: NextRequest) {
   }
 
   // Fallback for deployments that may rename/prefix cookies.
-  return request.cookies.getAll().some((cookie) => cookie.name.endsWith("better-auth.session_token"));
+  return request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.endsWith("better-auth.session_token"));
 }
 
 export function proxy(request: NextRequest) {
@@ -71,5 +79,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon\\.ico|.*\\.png|.*\\.jpg|.*\\.jpeg|.*\\.svg|.*\\.ico|.*\\.webp).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.png|.*\\.jpg|.*\\.jpeg|.*\\.svg|.*\\.ico|.*\\.webp).*)",
+  ],
 };

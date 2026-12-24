@@ -17,6 +17,12 @@ enum UserAccessStatus {
   rejected
 }
 
+enum AppReviewStatus {
+  pending
+  approved
+  rejected
+}
+
 enum ExamLevel {
   FOUNDATIONAL
   ASSOCIATE
@@ -81,6 +87,7 @@ model User {
   lastMentorAnswer        String?
   libraryAccessLogs       LibraryAccessLog[]
   mcpTokens               McpToken[]
+  appReview               AppReview?
 
   @@index([accessStatus, active])
   @@map("user")
@@ -135,6 +142,25 @@ model Verification {
 }
 
 // ─── App custom tables ─────────────────────────────────────────────────────────
+
+model AppReview {
+  id            String          @id @default(cuid())
+  userId        String          @unique
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating        Int
+  text          String
+  locale        String          @default("pt-BR")
+  publicConsent Boolean
+  status        AppReviewStatus @default(pending)
+  featured      Boolean         @default(false)
+  moderatedAt   DateTime?
+  moderatedById String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
 
 model UserProfile {
   id                    String               @id @default(cuid())
@@ -364,6 +390,7 @@ model StudyQuestion {
   sourceUploadedFile    AdminUploadedFile?      @relation(fields: [sourceUploadedFileId], references: [id], onDelete: SetNull)
   flaggedAt             DateTime?
   flaggedReason         String?
+  embedding             Unsupported("vector(384)")?
   questionOptions       QuestionOption[]
   questionAwsServices   QuestionAwsService[]
   questionTopics        QuestionTopic[]

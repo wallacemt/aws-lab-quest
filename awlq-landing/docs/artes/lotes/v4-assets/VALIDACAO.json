@@ -1,0 +1,21 @@
+{
+  "production_png": 27,
+  "dimensions": "passed",
+  "empty_frames": 0,
+  "alpha": "passed",
+  "screen_aperture": "640x360 exact #16283a",
+  "trail_vertical_repeat": "exact",
+  "seams": [
+    {
+      "variant": "16x9",
+      "world4_to_arena": "96px exact",
+      "cta_to_footer": "96px exact"
+    },
+    {
+      "variant": "portrait",
+      "world4_to_arena": "96px exact",
+      "cta_to_footer": "96px exact"
+    }
+  ],
+  "crc": "passed"
+}

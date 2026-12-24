@@ -1,277 +1,66 @@
-# Guia de Contribuição
+# Contribuindo com o AWS Lab Quest
 
-Obrigado por considerar contribuir com o **AWS Lab Quest**! Este documento explica como participar do projeto, seja reportando bugs, sugerindo funcionalidades ou enviando código.
+Leia o [Código de Conduta](CODE_OF_CONDUCT.md) e procure uma [issue existente](https://github.com/wallacemt/aws-lab-quest/issues) antes de abrir outra. Para uma primeira contribuição, procure a label [`good first issue`](https://github.com/wallacemt/aws-lab-quest/labels/good%20first%20issue). Use o formulário de bug, proposta, documentação ou ajuda. O mantenedor usa `bug` e `proposal` para triagem e pode sinalizar tarefas de entrada com `good first issue`. Comente na issue antes de começar uma mudança que exija alinhamento de escopo.
 
----
+Para vulnerabilidades, use a [política de segurança](SECURITY.md). O canal principal é [GitHub Private Vulnerability Reporting](https://github.com/wallacemt/aws-lab-quest/security/advisories/new), com [wallacesantanak0@gmail.com](mailto:wallacesantanak0@gmail.com) como alternativa.
 
-## Índice
+## Ambiente local
 
-- [Código de Conduta](#código-de-conduta)
-- [Como posso contribuir?](#como-posso-contribuir)
-- [Configuração do ambiente](#configuração-do-ambiente)
-- [Fluxo de desenvolvimento](#fluxo-de-desenvolvimento)
-- [Padrões de código](#padrões-de-código)
-- [Pull Requests](#pull-requests)
-- [Reportando Bugs](#reportando-bugs)
-- [Sugerindo Funcionalidades](#sugerindo-funcionalidades)
+Use **Bun 1.4.0**, **Node.js 22 atualizado** para as ferramentas que executam em Node e Docker com Compose v2 para a infraestrutura de desenvolvimento. O app e o worker compartilham o workspace e o lockfile da raiz. A landing tem um lockfile próprio.
 
----
-
-## Código de Conduta
-
-Ao participar deste projeto, você concorda em seguir nosso [Código de Conduta](CODE_OF_CONDUCT.md). Trate todos com respeito e crie um ambiente acolhedor.
-
----
-
-## Como posso contribuir?
-
-### Contribuições que aceitamos
-
-- **Correção de bugs** — Qualquer issue marcado com `bug`
-- **Melhorias de UX/UI** — Acessibilidade, responsividade, fluidez
-- **Novas questões/certificações** — Adicionar suporte a outras certs AWS
-- **Performance** — Otimizações de query, cache, bundle
-- **Documentação** — Melhorar docs existentes ou adicionar novos exemplos
-- **Testes** — Adicionar cobertura de testes unitários/integração
-- **Internacionalização** — Suporte a outros idiomas (base já é PT-BR)
-
-### O que requer discussão prévia
-
-- Novas funcionalidades grandes (abrir uma issue `proposal` primeiro)
-- Mudanças no schema do banco de dados
-- Alterações na arquitetura do worker
-- Mudanças de dependências principais
-
----
-
-## Configuração do Ambiente
-
-### Pré-requisitos
-
-- Node.js 22+
-- Docker + Docker Compose
-- Chave da API OpenRouter (ou configure-a no painel admin)
-- Projeto Supabase
-
-### Passos
+Faça um fork de [wallacemt/aws-lab-quest](https://github.com/wallacemt/aws-lab-quest), clone seu fork e execute a partir da raiz:
 
 ```bash
-# 1. Fork o repositório e clone localmente
-git clone https://github.com/SEU_USUARIO/aws-lab-quest.git
-cd aws-lab-quest
-
-# 2. Adicione o remote upstream
-git remote add upstream https://github.com/REPOSITORIO_ORIGINAL/aws-lab-quest.git
-
-# 3. Instale dependências em ambos os projetos
-cd awlq-app && npm install
-cd ../awlq-worker && npm install
-cd ..
-
-# 4. Configure as variáveis de ambiente
-cp .env.example awlq-app/.env
-cp .env.example awlq-worker/.env
-# Edite os arquivos .env com suas credenciais
-
-# 5. Suba a infraestrutura local
-docker compose up -d postgres redis
-
-# 6. Prepare o banco
-cd awlq-app
-npm run db:generate
-npm run db:migrate
-npm run db:seed
-cd ..
-
-# 7. Inicie os serviços em terminais separados
-cd awlq-app && npm run dev        # http://localhost:3000
-cd awlq-worker && npm run dev     # worker em background
+git remote add upstream https://github.com/wallacemt/aws-lab-quest.git
+git fetch upstream main
+git switch -c feat/minha-contribuicao upstream/main
+bun install --frozen-lockfile
+(cd awlq-landing && bun install --frozen-lockfile)
+cp .env.example .env
 ```
 
----
-
-## Fluxo de Desenvolvimento
-
-### 1. Sincronize com o upstream
+Edite o `.env` conforme a [tabela de variáveis do README](README.md#variáveis-de-ambiente). Gere valores locais para `BETTER_AUTH_SECRET` com `openssl rand -base64 32` e para `ENCRYPTION_KEY` com `openssl rand -hex 32`. Troque a senha de exemplo do admin. Para explorar a aplicação sem as integrações de Storage e Realtime, mantenha os valores fictícios de Supabase do exemplo. O comando de seed abaixo desativa o upload de imagens apenas durante a execução.
 
 ```bash
-git fetch upstream
-git checkout main
-git merge upstream/main
+docker network inspect rt-network >/dev/null 2>&1 || docker network create rt-network
+docker compose -f docker-compose.yml -f docs/examples/compose.local.yml up -d --wait postgres redis
+cp .env awlq-app/.env
+cp .env awlq-worker/.env
+(cd awlq-app && bun run db:generate && bun run db:migrate:deploy)
+(cd awlq-app && SUPABASE_URL= SUPABASE_SERVICE_ROLE_KEY= bun run db:seed)
 ```
 
-### 2. Crie uma branch descritiva
+O override cria Postgres com pgvector e Redis locais com os endereços de `.env.example`. Em terminais separados, execute `bun run dev` nas pastas `awlq-app` (porta 3000), `awlq-worker` e `awlq-landing` (porta 5173). No modo dev, o Vite encaminha `/api/public/landing` ao app e usa `http://localhost:3000` para os links do produto. Para executar os três serviços em containers, siga o [guia de Compose do README](README.md#deploy-com-docker).
 
-```bash
-# Padrão: tipo/descricao-curta
-git checkout -b fix/simulado-timer-overflow
-git checkout -b feat/certificacao-cloud-practitioner
-git checkout -b docs/atualizar-readme-worker
-```
+## Prisma e migrations
 
-| Prefixo | Quando usar |
-|---|---|
-| `feat/` | Nova funcionalidade |
-| `fix/` | Correção de bug |
-| `docs/` | Apenas documentação |
-| `refactor/` | Refatoração sem mudança de comportamento |
-| `style/` | Formatação, lint, sem mudança de lógica |
-| `test/` | Adição ou correção de testes |
+O [schema compartilhado](packages/db/prisma/schema.prisma) fica em `packages/db/prisma/`, junto das migrations. Execute `bun run db:migrate --name nome_da_mudanca` em `awlq-app/` contra **um banco local de desenvolvimento** para criar e aplicar uma nova migration. Revise o SQL e inclua a migration junto do schema no PR. Preserve migrations já publicadas. Para aplicar migrations existentes sem gerar uma nova, use `bun run db:migrate:deploy`.
 
-### 3. Desenvolva e commit
+`bun run db:generate` no app e `bun run prisma:generate` no worker usam o mesmo schema e escrevem no mesmo diretório gerado, `packages/db/generated/client/`. Gere novamente após alterar o schema. Leve ao PR o schema e os arquivos da migration.
 
-```bash
-git add -p                      # adicione com atenção, evite commits de arquivos sensíveis
-git commit -m "fix: corrige overflow do timer no modo simulado"
-```
+## Idioma e uso de IA
 
-Mensagens de commit seguem [Conventional Commits](https://www.conventionalcommits.org/):
+Escreva textos de interface, mensagens para usuários, documentação e exemplos em **pt-BR**. Mantenha identificadores, nomes de arquivos e termos técnicos em inglês. Para novos textos, siga a organização da feature e reaproveite os padrões da interface para manter o idioma consistente. Na landing, atualize as traduções dos idiomas já atendidos em `src/i18n/`.
 
-```
-tipo(escopo?): descrição curta em minúsculas
+Contribuições assistidas por IA são bem-vindas. Revise o diff, confirme que você consegue explicar a mudança e execute as validações aplicáveis. Preserve a confidencialidade de credenciais e dados de usuários ao usar ferramentas de IA. O [AGENTS.md](AGENTS.md) é o ponto de entrada para agentes.
 
-Corpo opcional explicando o "porquê" da mudança.
+## Validações antes do PR
 
-Refs: #123
-```
+Instale as dependências e gere o client Prisma antes de rodar os checks do app ou do worker. Execute os comandos na pasta indicada.
 
-Exemplos:
-```
-feat(simulado): adiciona modo foco com sidebar colapsável
-fix(worker): corrige atualização do contador para trigger manual
-docs: adiciona guia de setup no CONTRIBUTING
-```
+| Pasta           | Checks                                                               | Comandos                                                                                                                   |
+| --------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `awlq-app/`     | `lint-app`, `typecheck-app`, `test-app`, `build-app`                 | `bun run lint`, `bun run --bun tsc --noEmit`, `bun run test`, `bun run build`                                              |
+| `awlq-worker/`  | `typecheck-worker`, `test-worker`, `build-worker`                    | `bun run --bun tsc --noEmit`, `bun run test`, `bun run build`                                                              |
+| `awlq-landing/` | `lint-landing`, `typecheck-landing`, `test-landing`, `build-landing` | `bun run lint`, `bun run --bun tsc --noEmit`, `bun test scripts/landing.test.ts`, `bun run build`                          |
+| Raiz            | `format-check`, `docker-build`                                       | `bun run format:check caminho/do/arquivo`, `docker compose -f docker-compose.yml -f docs/examples/compose.local.yml build` |
+| Cada serviço    | `audit`                                                              | `bun audit --audit-level=high --ignore GHSA-vfj7-8cjw-p6xm`                                                                |
 
-### 4. Antes de abrir o PR
+Use `bun run format caminho/do/arquivo` para formatar os arquivos do seu PR. A lista completa de checks, incluindo os executados pelo GitHub (`secret-scan`, `dependency-review`, `pr-title` e `codeql`), está no [guia de proteção da main](docs/BRANCH-PROTECTION.md).
 
-```bash
-# Checklist mínimo:
-cd awlq-app
+## Branch, commits e revisão
 
-npm run lint               # zero erros de lint
-npx tsc --noEmit           # zero erros TypeScript
-npx next build             # build de produção sem erros
-```
-
-```bash
-# No worker:
-cd awlq-worker
-npx tsc --noEmit           # zero erros TypeScript
-```
-
-### 5. Sincronize novamente antes de abrir o PR
-
-```bash
-git fetch upstream
-git rebase upstream/main   # prefira rebase para histórico limpo
-```
-
----
-
-## Padrões de Código
-
-### TypeScript
-
-- **Sem `any` implícito** — Use tipos explícitos ou `unknown` + type guard
-- **Nomes em inglês** — Variáveis, funções, tipos, arquivos
-- **Conteúdo em PT-BR** — Strings visíveis ao usuário, mensagens de erro, labels
-- **Funções pequenas** — Prefira composição a funções longas
-- **Sem comentários óbvios** — Comente apenas o "porquê" não-óbvio
-
-### React / Next.js
-
-- Componentes de apresentação em `src/components/ui/`
-- Lógica de domínio em `src/features/[dominio]/`
-- Sem `useEffect` para dados que podem ser `useMemo`
-- Sem chamadas de API diretas em componentes — use serviços em `src/features/*/services/`
-
-### Banco de dados (Prisma)
-
-- Toda migration deve ser acompanhada de um comentário no arquivo gerado
-- Não altere migrations já aplicadas em produção — crie novas
-- Novos campos opcionais devem ter `@default` definido
-
-### Worker (BullMQ)
-
-- Cada worker tem concorrência limitada (`concurrency: 1` para jobs que chamam AI)
-- Jobs devem ser idempotentes quando possível
-- Falhas silenciosas aceitáveis apenas para deduplicação (usageHash collision)
-- Logar progresso em jobs longos com `logger.info`
-
-### Rotas administrativas e MCP
-
-- Toda nova rota mutante em `/api/admin/*` deve usar `withAdminAudit` para registrar a ação na auditoria administrativa.
-- Toda tool nova em `src/features/mcp/server/catalog/*.ts` que retorna dados de usuário passa automaticamente por `maskPersonalData()` no `executor.ts`. Revise se os novos campos precisam ser adicionados a `ALWAYS_REDACTED_KEYS` em `pii-mask.ts`.
-- Tools com potencial de ação irreversível (como exclusões ou envio de email em massa) devem usar `tier: "danger"` no catálogo, nunca `write`.
-
----
-
-## Pull Requests
-
-### Template de PR
-
-Ao abrir um PR, descreva:
-
-```markdown
-## O que foi feito
-- Bullet points do que mudou
-
-## Por que foi feito
-- Motivação / issue relacionada
-
-## Como testar
-- Passo a passo para validar a mudança
-
-## Checklist
-- [ ] lint e TypeScript sem erros
-- [ ] build de produção passou
-- [ ] testei manualmente o fluxo afetado
-- [ ] documentação atualizada (se aplicável)
-```
-
-### Critérios de aceite
-
-- PR foca em **uma** mudança coesa (sem commits não relacionados)
-- Sem arquivos de ambiente (`.env`, `.env.local`) commitados
-- Sem `console.log` de debug esquecidos
-- Sem dependências novas sem justificativa clara
-- Screenshots ou vídeo para mudanças visuais
-
----
-
-## Reportando Bugs
-
-Abra uma [issue](../../issues/new?template=bug_report.md) com:
-
-- **Versão** do Node.js e sistema operacional
-- **Passos para reproduzir** (numerados)
-- **Comportamento esperado** vs **comportamento atual**
-- **Logs de erro** (console do browser ou terminal)
-- **Screenshot** se o bug for visual
-
-### Bugs de Segurança
-
-**Não abra uma issue pública para vulnerabilidades de segurança.** Envie um email diretamente para o mantenedor ou use a aba "Security" do GitHub (Advisories).
-
----
-
-## Sugerindo Funcionalidades
-
-Abra uma [issue](../../issues/new?template=feature_request.md) com o template `proposal`:
-
-- **Problema que resolve** — Qual dor ou oportunidade motiva a funcionalidade?
-- **Solução proposta** — Como você imagina a implementação?
-- **Alternativas consideradas** — O que mais você avaliou?
-- **Escopo estimado** — É uma mudança pequena, média ou grande?
-
-Funcionalidades grandes passam por discussão antes de serem aceitas para desenvolvimento.
-
----
-
-## Dúvidas?
-
-Abra uma [Discussion](../../discussions) no GitHub ou entre em contato pelos canais do projeto.
-
----
-
-Agradecemos cada contribuição, seja uma linha de código, um bug reportado ou uma sugestão de melhoria. **Bora construir juntos!**
+- Use uma branch a partir de `upstream/main` e abra o PR contra `main`. Exemplos de nomes são `feat/filtro-de-questoes`, `fix/timer-simulado` e `docs/setup-local`.
+- Use [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/) nos commits e no título do PR, por exemplo `fix(simulado): corrige o timer`. A descrição pode ser em pt-BR e o escopo é opcional.
+- Preencha o template, vincule a issue quando houver, descreva o comportamento alterado e registre os testes. Se a interface mudou, inclua uma captura que ajude na revisão.
+- O mantenedor faz a triagem e a revisão, com solicitação aos responsáveis do [CODEOWNERS](.github/CODEOWNERS). A meta de primeira resposta a issues e PRs é de **até 1 semana**, sem garantia de prazo. Resolva as conversas de revisão e mantenha a branch atualizada antes do squash merge.

@@ -1,6 +1,11 @@
 {
   "name": "aws-lab-quest-monorepo",
   "private": true,
+  "packageManager": "bun@1.4.0",
+  "scripts": {
+    "format:check": "bunx --package prettier@3.8.4 prettier --check --ignore-unknown",
+    "format": "bunx --package prettier@3.8.4 prettier --write --ignore-unknown"
+  },
   "workspaces": [
     "awlq-app",
     "awlq-worker",
@@ -19,7 +24,7 @@
     "cross-spawn": "^7.1.2",
     "ws": "^8.23.1",
     "ip-address": "^10.7.1",
-    "mysql2": "^3.23.1",
+    "mysql2": "^3.25.0",
     "brace-expansion": "^1.1.21",
     "postcss": "^8.5.25",
     "undici": "^7.30.1",

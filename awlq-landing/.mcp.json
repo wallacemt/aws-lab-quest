@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "magicui": {
+      "command": "bunx",
+      "args": ["--bun", "@magicuidesign/mcp@latest"]
+    }
+  }
+}
