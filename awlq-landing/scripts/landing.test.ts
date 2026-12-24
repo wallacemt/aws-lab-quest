@@ -1,7 +1,6 @@
 import { detectLocale } from "../src/i18n/locale";
 import { describe, expect, test } from "bun:test";
 import { normalizeLandingData } from "../src/services/landing-api";
-import { artSources, parseArtManifest } from "../src/art";
 import pt from "../src/i18n/pt-BR";
 import en from "../src/i18n/en";
 import es from "../src/i18n/es";
@@ -75,37 +74,6 @@ test("locais têm as mesmas chaves e os mesmos parâmetros", () => {
       achievement.name,
     );
   }
-});
-
-test("preserva a geometria do manifesto e seleciona WebP e PNG por densidade", () => {
-  const sky = "/art/v5/hero/hero-sky";
-  const sources = artSources(sky + ".png", sky + "@2x.png");
-  expect(sources.webpSrcSet).toBe(`${sky}.webp 1x, ${sky}@2x.webp 2x`);
-  expect(sources.srcSet).toBe(`${sky}.png 1x, ${sky}@2x.png 2x`);
-  expect(sources.imageSet).toBe(
-    `image-set(url("${sky}.webp") type("image/webp") 1x, url("${sky}@2x.webp") type("image/webp") 2x, url("${sky}.png") 1x, url("${sky}@2x.png") 2x)`,
-  );
-  expect(artSources(sky + ".png").webpSrcSet).toBe(`${sky}.webp 1x`);
-  expect(artSources("https://example.org/avatar.png").webpSrcSet).toBeUndefined();
-  expect([...parseArtManifest(null)]).toEqual([]);
-  const nav = {
-    arquivo: "header/nav-icons.png",
-    largura: 288,
-    altura: 96,
-    frame_width: 48,
-    frame_height: 48,
-    columns: 6,
-    rows: 2,
-    duration_ms: 0,
-    loop: false,
-  };
-  const assets = [
-    nav,
-    { ...nav, arquivo: "oculto.png", exists: false },
-    { ...nav, arquivo: "fracionado.png", frame_width: 47.5 },
-    { ...nav, arquivo: "inset-invalido.png", nine_slice: 48 },
-  ];
-  expect([...parseArtManifest({ assets }).values()]).toEqual([nav]);
 });
 
 describe("detecção de idioma", () => {

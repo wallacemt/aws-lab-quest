@@ -12,8 +12,11 @@ import {
   completeStage,
   type TrailQuestion,
 } from "@/features/trails/services/trails-api";
-import { RetroIcon } from "@/components/ui/retro-loading";
-import { QuestionOptionsCard, type QuestionCardQuestion } from "@/features/study/components/QuestionOptionsCard";
+import { TownLoadingIcon } from "@/components/town/TownLoading";
+import {
+  QuestionOptionsCard,
+  type QuestionCardQuestion,
+} from "@/features/study/components/QuestionOptionsCard";
 import type { QuestionOption } from "@/lib/types";
 import { X, Minus, Plus } from "lucide-react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -26,7 +29,13 @@ type Phase =
   | { tag: "loading_explain" }
   | { tag: "explain" }
   | { tag: "loading_questions" }
-  | { tag: "quiz"; questions: TrailQuestion[]; idx: number; selected: string | null; revealed: boolean }
+  | {
+      tag: "quiz";
+      questions: TrailQuestion[];
+      idx: number;
+      selected: string | null;
+      revealed: boolean;
+    }
   | { tag: "quiz_failed" }
   | { tag: "review" }
   | { tag: "victory" };
@@ -137,7 +146,13 @@ type VictoryScreenProps = {
   onGoToNext: () => void;
 };
 
-function VictoryScreen({ chainName, chainCompleted, nextStageTitle, onClose, onGoToNext }: VictoryScreenProps) {
+function VictoryScreen({
+  chainName,
+  chainCompleted,
+  nextStageTitle,
+  onClose,
+  onGoToNext,
+}: VictoryScreenProps) {
   return (
     <div className="flex flex-col items-center gap-6 py-8 text-center relative overflow-hidden">
       {/* Confetti */}
@@ -191,7 +206,9 @@ function VictoryScreen({ chainName, chainCompleted, nextStageTitle, onClose, onG
             </PixelButton>
           </>
         ) : (
-          <PixelButton onClick={onClose}>{chainCompleted ? "Fechar" : "Continuar trilha"}</PixelButton>
+          <PixelButton onClick={onClose}>
+            {chainCompleted ? "Fechar" : "Continuar trilha"}
+          </PixelButton>
         )}
       </div>
     </div>
@@ -228,7 +245,15 @@ type QuizCardProps = {
   onConfirm: () => void;
 };
 
-function QuizCard({ question, idx, total, selected, revealed, onSelect, onConfirm }: QuizCardProps) {
+function QuizCard({
+  question,
+  idx,
+  total,
+  selected,
+  revealed,
+  onSelect,
+  onConfirm,
+}: QuizCardProps) {
   const isCorrect = selected === question.correctKey;
 
   return (
@@ -262,11 +287,17 @@ function QuizCard({ question, idx, total, selected, revealed, onSelect, onConfir
         disabled={revealed}
         footer={
           revealed ? (
-            <div className={`border-t pt-3 ${isCorrect ? "border-green-500/60" : "border-red-500/40"}`}>
-              <p className={`font-mono text-[10px] uppercase ${isCorrect ? "text-accent" : "text-red-500"} mb-1`}>
+            <div
+              className={`border-t pt-3 ${isCorrect ? "border-green-500/60" : "border-red-500/40"}`}
+            >
+              <p
+                className={`font-mono text-[10px] uppercase ${isCorrect ? "text-accent" : "text-red-500"} mb-1`}
+              >
                 {isCorrect ? "✓ Correto!" : `✗ Incorreto — Resposta: ${question.correctKey}`}
               </p>
-              <p className="font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">{question.explanation}</p>
+              <p className="font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">
+                {question.explanation}
+              </p>
             </div>
           ) : undefined
         }
@@ -294,14 +325,25 @@ type Props = {
   onGoToNext: (nextStage: { id: string; title: string }) => void;
 };
 
-export function TrailStudyFlow({ chainId, chainName, stage, nextStage, onClose, onCompleted, onGoToNext }: Props) {
+export function TrailStudyFlow({
+  chainId,
+  chainName,
+  stage,
+  nextStage,
+  onClose,
+  onCompleted,
+  onGoToNext,
+}: Props) {
   const [phase, setPhase] = useState<Phase>({ tag: "loading_explain" });
   const [markdown, setMarkdown] = useState("");
   const [topicIdx, setTopicIdx] = useState(0);
   const [answers, setAnswers] = useState<AnsweredQuestion[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [unlockedNextId, setUnlockedNextId] = useState<string | undefined>(undefined);
-  const { value: fontScale, setValue: setFontScale } = useLocalStorage("trail-font-scale", FONT_SCALE_DEFAULT);
+  const { value: fontScale, setValue: setFontScale } = useLocalStorage(
+    "trail-font-scale",
+    FONT_SCALE_DEFAULT,
+  );
 
   const sections = useMemo(() => splitMarkdownSections(markdown), [markdown]);
   const isLastTopic = topicIdx >= sections.length - 1;
@@ -355,7 +397,10 @@ export function TrailStudyFlow({ chainId, chainName, stage, nextStage, onClose, 
 
   async function handleNext() {
     if (phase.tag !== "quiz" || !phase.revealed) return;
-    const answered: AnsweredQuestion = { question: phase.questions[phase.idx]!, selected: phase.selected };
+    const answered: AnsweredQuestion = {
+      question: phase.questions[phase.idx]!,
+      selected: phase.selected,
+    };
     const updatedAnswers = [...answers, answered];
     const isLast = phase.idx >= phase.questions.length - 1;
 
@@ -407,8 +452,12 @@ export function TrailStudyFlow({ chainId, chainName, stage, nextStage, onClose, 
           {/* Header */}
           <div className="flex items-start border-accent border-b-2 pb-2 justify-between gap-4">
             <div>
-              <p className="font-mono text-[10px] uppercase text-accent tracking-widest">{getPhaseTitle()}</p>
-              <h2 className="font-mono text-base font-bold uppercase text-primary mt-0.5">{stage.title}</h2>
+              <p className="font-mono text-[10px] uppercase text-accent tracking-widest">
+                {getPhaseTitle()}
+              </p>
+              <h2 className="font-mono text-base font-bold uppercase text-primary mt-0.5">
+                {stage.title}
+              </h2>
             </div>
             <div className="flex shrink-0 items-center gap-3">
               <FontSizeControl scale={fontScale} onChange={setFontScale} />
@@ -428,189 +477,212 @@ export function TrailStudyFlow({ chainId, chainName, stage, nextStage, onClose, 
           {/* ponytail: `zoom` scales layout+text together without breaking Tailwind's
               rem-based sizing; swap for a full em-based rework if Firefox <126 support matters. */}
           <div className="space-y-4" style={{ zoom: fontScale }}>
-          {error && (
-            <PixelCard className="border-red-500/40">
-              <p className="font-mono text-xs text-red-400">{error}</p>
-            </PixelCard>
-          )}
+            {error && (
+              <PixelCard className="border-red-500/40">
+                <p className="font-mono text-xs text-red-400">{error}</p>
+              </PixelCard>
+            )}
 
-          {/* Loading explain */}
-          {phase.tag === "loading_explain" && (
-            <div className="flex flex-col items-center gap-2 py-4">
-              <RetroIcon />
-              <RotatingMessage messages={EXPLAIN_LOADING_MESSAGES} />
-            </div>
-          )}
+            {/* Loading explain */}
+            {phase.tag === "loading_explain" && (
+              <div className="flex flex-col items-center gap-2 py-4">
+                <TownLoadingIcon />
+                <RotatingMessage messages={EXPLAIN_LOADING_MESSAGES} />
+              </div>
+            )}
 
-          {/* Explanation — Skill Builder-style: topics on the side, content next to it */}
-          {phase.tag === "explain" && markdown && (
-            <div className="flex flex-col gap-4 md:flex-row md:h-[65vh]">
-              {/* Topic sidebar */}
-              <nav className="shrink-0 overflow-y-auto border border-pixel-border bg-pixel-card md:w-56 md:max-h-full">
-                <ul className="divide-y divide-pixel-border">
-                  {sections.map((section, i) => (
-                    <li key={section.title}>
-                      <button
-                        type="button"
-                        onClick={() => setTopicIdx(i)}
-                        className={`flex w-full items-center gap-2 px-3 py-2.5 text-left font-mono text-[11px] uppercase transition-colors ${
-                          i === topicIdx
-                            ? "bg-accent font-bold text-[var(--pixel-bg)]"
-                            : i < topicIdx
-                              ? "text-[var(--pixel-accent)] hover:bg-[var(--pixel-muted)]/30"
-                              : "text-pixel-subtext hover:bg-[var(--pixel-muted)]/30"
-                        }`}
-                      >
-                        <span className="shrink-0 opacity-70">{i < topicIdx ? "✓" : i + 1}</span>
-                        <span className="truncate">{section.title}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
+            {/* Explanation — Skill Builder-style: topics on the side, content next to it */}
+            {phase.tag === "explain" && markdown && (
+              <div className="flex flex-col gap-4 md:flex-row md:h-[65vh]">
+                {/* Topic sidebar */}
+                <nav className="shrink-0 overflow-y-auto border border-pixel-border bg-pixel-card md:w-56 md:max-h-full">
+                  <ul className="divide-y divide-pixel-border">
+                    {sections.map((section, i) => (
+                      <li key={section.title}>
+                        <button
+                          type="button"
+                          onClick={() => setTopicIdx(i)}
+                          className={`flex w-full items-center gap-2 px-3 py-2.5 text-left font-mono text-[11px] uppercase transition-colors ${
+                            i === topicIdx
+                              ? "bg-accent font-bold text-[var(--pixel-bg)]"
+                              : i < topicIdx
+                                ? "text-[var(--pixel-accent)] hover:bg-[var(--pixel-muted)]/30"
+                                : "text-pixel-subtext hover:bg-[var(--pixel-muted)]/30"
+                          }`}
+                        >
+                          <span className="shrink-0 opacity-70">{i < topicIdx ? "✓" : i + 1}</span>
+                          <span className="truncate">{section.title}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
 
-              {/* Selected topic content */}
-              <div className="flex min-w-0 flex-1 flex-col gap-4">
-                <div className="flex-1 overflow-y-auto border border-pixel-border bg-pixel-card p-4 sm:p-6">
-                  <ReactMarkdown
-                    remarkPlugins={[remarkGfm]}
-                    components={{
-                      h1: ({ children }) => (
-                        <h1 className="mb-3 font-mono text-base uppercase text-primary">{children}</h1>
-                      ),
-                      h2: ({ children }) => (
-                        <h2 className="mb-3 mt-5 font-mono text-sm uppercase text-accent">{children}</h2>
-                      ),
-                      h3: ({ children }) => (
-                        <h3 className="mb-2 mt-4 font-mono text-xs uppercase text-accent">{children}</h3>
-                      ),
-                      p: ({ children }) => (
-                        <p className="mb-3 font-sans text-base leading-7 text-pixel-subtext">{children}</p>
-                      ),
-                      li: ({ children }) => (
-                        <li className="mb-1.5 ml-4 list-disc font-sans text-base leading-7 text-pixel-subtext">
-                          {children}
-                        </li>
-                      ),
-                      ul: ({ children }) => <ul className="mb-3 space-y-1">{children}</ul>,
-                      ol: ({ children }) => <ol className="mb-3 list-decimal ml-4 space-y-1">{children}</ol>,
-                      strong: ({ children }) => <strong className="font-semibold text-pixel-text">{children}</strong>,
-                      code: ({ children }) => (
-                        <code className="bg-pixel-border/10 rounded-md px-1 py-0.5 font-mono text-sm text-accent">
-                          {children}
-                        </code>
-                      ),
-                      hr: () => <hr className="my-3 border-pixel-border" />,
-                    }}
-                  >
-                    {sections[topicIdx]?.body ?? ""}
-                  </ReactMarkdown>
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <PixelButton variant="ghost" onClick={onClose}>
-                    Voltar
-                  </PixelButton>
-                  {isLastTopic ? (
-                    <PixelButton onClick={() => void startQuiz()}>Estou pronto — Iniciar Quiz</PixelButton>
-                  ) : (
-                    <PixelButton onClick={() => setTopicIdx((i) => Math.min(i + 1, sections.length - 1))}>
-                      Próximo tópico →
+                {/* Selected topic content */}
+                <div className="flex min-w-0 flex-1 flex-col gap-4">
+                  <div className="flex-1 overflow-y-auto border border-pixel-border bg-pixel-card p-4 sm:p-6">
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        h1: ({ children }) => (
+                          <h1 className="mb-3 font-mono text-base uppercase text-primary">
+                            {children}
+                          </h1>
+                        ),
+                        h2: ({ children }) => (
+                          <h2 className="mb-3 mt-5 font-mono text-sm uppercase text-accent">
+                            {children}
+                          </h2>
+                        ),
+                        h3: ({ children }) => (
+                          <h3 className="mb-2 mt-4 font-mono text-xs uppercase text-accent">
+                            {children}
+                          </h3>
+                        ),
+                        p: ({ children }) => (
+                          <p className="mb-3 font-sans text-base leading-7 text-pixel-subtext">
+                            {children}
+                          </p>
+                        ),
+                        li: ({ children }) => (
+                          <li className="mb-1.5 ml-4 list-disc font-sans text-base leading-7 text-pixel-subtext">
+                            {children}
+                          </li>
+                        ),
+                        ul: ({ children }) => <ul className="mb-3 space-y-1">{children}</ul>,
+                        ol: ({ children }) => (
+                          <ol className="mb-3 list-decimal ml-4 space-y-1">{children}</ol>
+                        ),
+                        strong: ({ children }) => (
+                          <strong className="font-semibold text-pixel-text">{children}</strong>
+                        ),
+                        code: ({ children }) => (
+                          <code className="bg-pixel-border/10 rounded-md px-1 py-0.5 font-mono text-sm text-accent">
+                            {children}
+                          </code>
+                        ),
+                        hr: () => <hr className="my-3 border-pixel-border" />,
+                      }}
+                    >
+                      {sections[topicIdx]?.body ?? ""}
+                    </ReactMarkdown>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <PixelButton variant="ghost" onClick={onClose}>
+                      Voltar
                     </PixelButton>
-                  )}
+                    {isLastTopic ? (
+                      <PixelButton onClick={() => void startQuiz()}>
+                        Estou pronto — Iniciar Quiz
+                      </PixelButton>
+                    ) : (
+                      <PixelButton
+                        onClick={() => setTopicIdx((i) => Math.min(i + 1, sections.length - 1))}
+                      >
+                        Próximo tópico →
+                      </PixelButton>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Loading questions */}
-          {phase.tag === "loading_questions" && (
-            <div className="flex flex-col items-center gap-2 py-4">
-              <RetroIcon />
-              <RotatingMessage messages={questionsLoadingMessages(stage.title)} />
-            </div>
-          )}
-
-          {/* Quiz */}
-          {phase.tag === "quiz" && (
-            <div className="mx-auto max-w-2xl space-y-2">
-              <QuizCard
-                question={phase.questions[phase.idx]!}
-                idx={phase.idx}
-                total={phase.questions.length}
-                selected={phase.selected}
-                revealed={phase.revealed}
-                onSelect={handleSelect}
-                onConfirm={handleConfirm}
-              />
-              {phase.revealed && (
-                <PixelButton onClick={() => void handleNext()}>
-                  {phase.idx >= phase.questions.length - 1 ? "Ver resultado" : "Próxima questão →"}
-                </PixelButton>
-              )}
-            </div>
-          )}
-
-          {/* Failed */}
-          {phase.tag === "quiz_failed" && (
-            <div className="flex flex-col items-center max-w-2xl mx-auto gap-4 py-6 text-center">
-              <p className="text-4xl">😓</p>
-              <div>
-                <p className="font-mono text-base font-bold text-pixel-text">
-                  {answers.filter((a) => a.selected === a.question.correctKey).length}/{answers.length} corretas
-                </p>
-                <p className="mt-1 font-sans text-sm text-pixel-subtext">
-                  Você precisa acertar todas as {answers.length} questões para avançar. Revise a explicação e tente
-                  novamente!
-                </p>
+            {/* Loading questions */}
+            {phase.tag === "loading_questions" && (
+              <div className="flex flex-col items-center gap-2 py-4">
+                <TownLoadingIcon />
+                <RotatingMessage messages={questionsLoadingMessages(stage.title)} />
               </div>
-              <div className="flex flex-wrap justify-center gap-3">
-                <PixelButton onClick={() => setPhase({ tag: "review" })}>Rever tentativa</PixelButton>
-                <PixelButton variant="ghost" onClick={() => setPhase({ tag: "explain" })}>
-                  Reler explicação
-                </PixelButton>
-                <PixelButton variant="ghost" onClick={() => void startQuiz()}>
-                  Novo quiz
-                </PixelButton>
-              </div>
-            </div>
-          )}
+            )}
 
-          {/* Review of the failed attempt: every question with the user's answer revealed */}
-          {phase.tag === "review" && (
-            <div className="flex flex-col gap-6 max-w-2xl mx-auto">
-              {answers.map((a, i) => (
+            {/* Quiz */}
+            {phase.tag === "quiz" && (
+              <div className="mx-auto max-w-2xl space-y-2">
                 <QuizCard
-                  key={a.question.id}
-                  question={a.question}
-                  idx={i}
-                  total={answers.length}
-                  selected={a.selected}
-                  revealed
-                  onSelect={() => {}}
-                  onConfirm={() => {}}
+                  question={phase.questions[phase.idx]!}
+                  idx={phase.idx}
+                  total={phase.questions.length}
+                  selected={phase.selected}
+                  revealed={phase.revealed}
+                  onSelect={handleSelect}
+                  onConfirm={handleConfirm}
                 />
-              ))}
-              <div className="flex gap-3">
-                <PixelButton onClick={() => setPhase({ tag: "quiz_failed" })}>Voltar</PixelButton>
-                <PixelButton variant="ghost" onClick={() => void startQuiz()}>
-                  Novo quiz
-                </PixelButton>
+                {phase.revealed && (
+                  <PixelButton onClick={() => void handleNext()}>
+                    {phase.idx >= phase.questions.length - 1
+                      ? "Ver resultado"
+                      : "Próxima questão →"}
+                  </PixelButton>
+                )}
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Victory */}
-          {phase.tag === "victory" && (
-            <VictoryScreen
-              chainName={chainName}
-              chainCompleted={!nextStage}
-              nextStageTitle={nextStage && unlockedNextId === nextStage.id ? nextStage.title : null}
-              onClose={onClose}
-              onGoToNext={() => {
-                if (nextStage && unlockedNextId === nextStage.id) onGoToNext(nextStage);
-              }}
-            />
-          )}
+            {/* Failed */}
+            {phase.tag === "quiz_failed" && (
+              <div className="flex flex-col items-center max-w-2xl mx-auto gap-4 py-6 text-center">
+                <p className="text-4xl">😓</p>
+                <div>
+                  <p className="font-mono text-base font-bold text-pixel-text">
+                    {answers.filter((a) => a.selected === a.question.correctKey).length}/
+                    {answers.length} corretas
+                  </p>
+                  <p className="mt-1 font-sans text-sm text-pixel-subtext">
+                    Você precisa acertar todas as {answers.length} questões para avançar. Revise a
+                    explicação e tente novamente!
+                  </p>
+                </div>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <PixelButton onClick={() => setPhase({ tag: "review" })}>
+                    Rever tentativa
+                  </PixelButton>
+                  <PixelButton variant="ghost" onClick={() => setPhase({ tag: "explain" })}>
+                    Reler explicação
+                  </PixelButton>
+                  <PixelButton variant="ghost" onClick={() => void startQuiz()}>
+                    Novo quiz
+                  </PixelButton>
+                </div>
+              </div>
+            )}
+
+            {/* Review of the failed attempt: every question with the user's answer revealed */}
+            {phase.tag === "review" && (
+              <div className="flex flex-col gap-6 max-w-2xl mx-auto">
+                {answers.map((a, i) => (
+                  <QuizCard
+                    key={a.question.id}
+                    question={a.question}
+                    idx={i}
+                    total={answers.length}
+                    selected={a.selected}
+                    revealed
+                    onSelect={() => {}}
+                    onConfirm={() => {}}
+                  />
+                ))}
+                <div className="flex gap-3">
+                  <PixelButton onClick={() => setPhase({ tag: "quiz_failed" })}>Voltar</PixelButton>
+                  <PixelButton variant="ghost" onClick={() => void startQuiz()}>
+                    Novo quiz
+                  </PixelButton>
+                </div>
+              </div>
+            )}
+
+            {/* Victory */}
+            {phase.tag === "victory" && (
+              <VictoryScreen
+                chainName={chainName}
+                chainCompleted={!nextStage}
+                nextStageTitle={
+                  nextStage && unlockedNextId === nextStage.id ? nextStage.title : null
+                }
+                onClose={onClose}
+                onGoToNext={() => {
+                  if (nextStage && unlockedNextId === nextStage.id) onGoToNext(nextStage);
+                }}
+              />
+            )}
           </div>
         </PixelCard>
       </motion.div>

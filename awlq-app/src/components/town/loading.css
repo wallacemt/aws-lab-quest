@@ -1,0 +1,249 @@
+/* Loading do app: mesma transição da landing (awlq-landing/src/components/LoadingWave.tsx). */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  contain: layout paint;
+}
+.loader[data-phase="revealed"] {
+  pointer-events: none;
+}
+.loader-screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: linear-gradient(180deg, #c9a7f0 0%, #ccaafc 38%, #e9cdf4 72%, #feebe2 100%);
+}
+.loader[data-phase="revealed"] .loader-screen {
+  visibility: hidden;
+}
+.loader-stage {
+  display: grid;
+  justify-items: center;
+  translate: 0 -2svh;
+}
+.loader-tram {
+  width: 176px;
+  height: auto;
+  animation: loader-ride 2.4s var(--ease) infinite alternate;
+}
+.loader-tram[data-state="slow"] {
+  animation-duration: 3.6s;
+}
+.loader-tram[data-state="ready"] {
+  animation: loader-hop 0.5s var(--ease) both;
+}
+.loader-shadow {
+  width: 96px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: rgb(59 42 99 / 0.2);
+  animation: loader-shadow 2.4s var(--ease) infinite alternate;
+}
+.loader-tag {
+  margin-top: 20px;
+  font:
+    12px/1.5 var(--font-pixel),
+    monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.loader-line {
+  position: relative;
+  width: 168px;
+  height: 3px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(29 18 51 / 0.14);
+}
+.loader-line span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--signal);
+}
+.loader-line .is-indeterminate {
+  width: 32%;
+  animation: loader-sweep 1.4s var(--ease) infinite;
+}
+.loader-status {
+  min-width: 26ch;
+  min-height: 1.5em;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.loader-status span {
+  display: inline-block;
+  animation: loader-status var(--d-2) var(--ease) both;
+}
+
+/* Onda: três bancos sobem, cobrem a tela e descem em ordem inversa. */
+.loader-wave {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.loader-wave-layer {
+  position: absolute;
+  left: -20%;
+  bottom: 0;
+  width: 140%;
+  height: max(165svh, 1100px);
+  background: left top / auto 100% repeat-x;
+  will-change: transform, translate;
+  animation:
+    loader-rise var(--rise) var(--ease) var(--rise-at) both,
+    loader-sink 1.1s var(--ease) var(--sink-at) forwards,
+    loader-drift 2.9s linear both;
+}
+.loader-wave-back {
+  --rise: 1.3s;
+  --rise-at: 0s;
+  --sink-at: 1.74s;
+  --drift: -3%;
+  background-image: url("/town/loading/cloud-wave-back.webp");
+}
+.loader-wave-mid {
+  --rise: 1.1s;
+  --rise-at: 0.1s;
+  --sink-at: 1.62s;
+  --drift: 4%;
+  background-image: url("/town/loading/cloud-wave-mid.webp");
+}
+.loader-wave-front {
+  --rise: 0.95s;
+  --rise-at: 0.22s;
+  --sink-at: 1.5s;
+  --drift: -6%;
+  background-image: url("/town/loading/cloud-wave-front.webp");
+}
+.loader-puff {
+  position: absolute;
+  top: 0;
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+  background: url("/town/loading/cloud-puffs.webp") no-repeat;
+  background-size: 400% 100%;
+  animation: loader-puff-up 0.8s var(--ease) calc(0.1s + var(--lag)) both;
+}
+.loader-puff[data-returns="true"] {
+  animation:
+    loader-puff-up 0.8s var(--ease) calc(0.1s + var(--lag)) both,
+    loader-puff-down 1.15s var(--ease) calc(1.55s + var(--lag)) forwards;
+}
+
+@keyframes loader-rise {
+  from {
+    translate: 0 100%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes loader-sink {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 100%;
+  }
+}
+@keyframes loader-drift {
+  to {
+    transform: translateX(var(--drift));
+  }
+}
+@keyframes loader-puff-up {
+  from {
+    translate: 0 calc(100vh + var(--size));
+    opacity: 0;
+  }
+  to {
+    translate: 0 calc(var(--size) * -1.4);
+    opacity: 1;
+  }
+}
+@keyframes loader-puff-down {
+  from {
+    translate: 0 calc(var(--size) * -1.4);
+  }
+  to {
+    translate: 0 calc(100vh + var(--size));
+  }
+}
+@keyframes loader-ride {
+  from {
+    transform: translate(-4px, -6px) rotate(-1.2deg);
+  }
+  to {
+    transform: translate(4px, 6px) rotate(1.2deg);
+  }
+}
+@keyframes loader-shadow {
+  from {
+    transform: scaleX(0.78);
+    opacity: 0.7;
+  }
+}
+@keyframes loader-hop {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+@keyframes loader-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+@keyframes loader-status {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes loader-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .loader-tram {
+    width: 148px;
+  }
+  .loader-status {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-tram,
+  .loader-tram[data-state],
+  .loader-shadow,
+  .loader-status span {
+    animation: none;
+  }
+  .loader-line .is-indeterminate {
+    width: 100%;
+    opacity: 0.35;
+    animation: none;
+  }
+  .loader-wave {
+    display: none;
+  }
+  .loader[data-phase="wave"] .loader-screen {
+    animation: loader-fade 0.25s linear both;
+  }
+}

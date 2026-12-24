@@ -77,7 +77,7 @@ async function login(page: Page) {
   }
   await page.getByRole("textbox", { name: "E-mail" }).fill(EMAIL);
   await page.getByRole("textbox", { name: /Senha/ }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Entrar no Jogo" }).click();
+  await page.getByRole("button", { name: "Entrar na cidade" }).click();
   await page.waitForURL(/\/(home|profile)/, { timeout: 30_000 });
 }
 
@@ -133,7 +133,9 @@ test.describe("Simulado", () => {
     await expect(page.getByRole("button", { name: "Encerrar" })).toBeVisible();
   });
 
-  test("texto longo nao estoura a tela e o popover de confianca aparece em Proxima", async ({ page }) => {
+  test("texto longo nao estoura a tela e o popover de confianca aparece em Proxima", async ({
+    page,
+  }) => {
     await seedTwoQuestionDraft(page);
     await page.goto("/simulado");
 

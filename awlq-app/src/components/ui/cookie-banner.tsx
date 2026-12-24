@@ -1,22 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 
 const CONSENT_KEY = "cookieConsent";
+const subscribe = () => () => undefined;
 
 export function CookieBanner() {
-  const [visible, setVisible] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return !localStorage.getItem(CONSENT_KEY);
-  });
+  const [accepted, setAccepted] = useState(false);
+  // No servidor e na hidratação o aviso não aparece, para o HTML dos dois lados ser igual.
+  const pending = useSyncExternalStore(
+    subscribe,
+    () => !localStorage.getItem(CONSENT_KEY),
+    () => false,
+  );
 
   function handleAccept() {
     localStorage.setItem(CONSENT_KEY, "true");
-    setVisible(false);
+    setAccepted(true);
   }
 
-  if (!visible) return null;
+  if (accepted || !pending) return null;
 
   return (
     <div
@@ -26,8 +30,8 @@ export function CookieBanner() {
       className="fixed bottom-0 left-0 right-0 z-50 border-t-2 border-[var(--pixel-border)] bg-[var(--pixel-card)] px-4 py-4 shadow-[0_-4px_0_0_var(--pixel-shadow)] md:flex md:items-center md:justify-between"
     >
       <p className="mb-3 font-sans text-sm text-[var(--pixel-text)] md:mb-0 md:mr-6">
-        Este site usa cookies essenciais de sessao para autenticacao e funcionamento da plataforma. Nenhum cookie de
-        rastreamento ou publicidade e utilizado.{" "}
+        Este site usa cookies essenciais de sessao para autenticacao e funcionamento da plataforma.
+        Nenhum cookie de rastreamento ou publicidade e utilizado.{" "}
         <Link href="/privacidade" className="font-semibold text-[var(--pixel-primary)] underline">
           Saiba mais
         </Link>

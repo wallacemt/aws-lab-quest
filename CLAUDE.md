@@ -37,4 +37,6 @@ Rode `bun run db:generate` no app ou `bun run prisma:generate` no worker após m
 
 O app usa estética de RPG em pixel art, com Press Start 2P para controles e Nunito Sans para leitura. Reuse `PixelCard` e `PixelButton`, os tokens `--pixel-*` em `globals.css` e os componentes Radix/shadcn existentes. A landing tem estilos e animações próprios.
 
+O app está migrando para a cidade na nuvem descrita em [DESIGN.md](DESIGN.md). As telas de autenticação, o loading e o cursor já usam as peças de `src/components/town/`, com tokens na classe `.town`. Nas telas migradas, use essas peças no lugar de `PixelCard` e `PixelButton`. Guarde as artes do app em `awlq-app/public/town/`: em produção o proxy entrega `/art/`, `/brand/`, `/fonts/`, `/cursor/` e `/assets/` para a landing.
+
 Os testes unitários e de integração do app e do worker vivem em `src/__tests__/` e usam Vitest. Para handlers de API, siga os testes de rota que isolam Prisma e autorização com mocks. O app também tem testes de navegação com Playwright, executados com `bun run test:e2e`.
