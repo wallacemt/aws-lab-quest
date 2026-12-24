@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import { Nunito_Sans, Press_Start_2P, Inter } from "next/font/google";
+import { Instrument_Serif, Inter, Nunito_Sans, Press_Start_2P } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/stores/providers";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { TownCursor } from "@/components/town/TownCursor";
 import { CookieBanner } from "@/components/ui/cookie-banner";
 import Script from "next/script";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
-const umamiScriptUrl = process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL || "https://analytics.wallacedev.com.br/script.js";
+const umamiScriptUrl =
+  process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL || "https://analytics.wallacedev.com.br/script.js";
 
 const pixelFont = Press_Start_2P({
   variable: "--font-pixel",
@@ -20,7 +22,13 @@ const pixelFont = Press_Start_2P({
 const bodyFont = Nunito_Sans({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+const displayFont = Instrument_Serif({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -116,11 +124,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning className={cn("font-sans", inter.variable)}>
-      <body className={`${pixelFont.variable} ${bodyFont.variable} antialiased`}>
+      <body
+        className={`${pixelFont.variable} ${bodyFont.variable} ${displayFont.variable} antialiased`}
+      >
         <TooltipProvider>
           <Providers>{children}</Providers>
         </TooltipProvider>
         <CookieBanner />
+        <TownCursor />
         {umamiWebsiteId && (
           <Script
             src={umamiScriptUrl}

@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "lint": "eslint src vite.config.ts scripts/*.mjs eslint.config.mjs --max-warnings=0"
+    "lint": "eslint src vite.config.ts eslint.config.mjs --max-warnings=0"
   },
   "dependencies": {
     "gsap": "^3.15.1",

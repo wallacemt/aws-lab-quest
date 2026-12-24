@@ -120,23 +120,6 @@ img {
   max-width: 100%;
   height: auto;
 }
-.art-picture {
-  display: contents;
-}
-.art-image:not(.is-loaded) {
-  /* Oculta faixas decodificadas antes de onLoad sem remover o fundo. */
-  object-position: -10000px -10000px !important;
-  background: linear-gradient(120deg, #ede2fa, #fff4dc);
-  opacity: 0.6;
-}
-@media (prefers-reduced-motion: no-preference) {
-  :where(.art-image) {
-    transition: opacity 200ms ease;
-  }
-}
-.dream-bubble {
-  isolation: isolate;
-}
 ul,
 ol {
   padding: 0;
@@ -193,50 +176,6 @@ main:focus {
   transform: none;
 }
 
-.sprite {
-  display: grid;
-  place-items: center;
-  width: var(--sprite-width);
-  max-width: 100%;
-  position: relative;
-  overflow: hidden;
-  flex: none;
-}
-.sprite-cell,
-.sprite-overlay {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  contain: paint;
-  image-rendering: pixelated;
-  background-repeat: no-repeat;
-}
-.sprite-overlay {
-  position: absolute;
-  pointer-events: none;
-}
-.sprite-overlay[hidden] {
-  display: none;
-}
-.nimbo-sprite {
-  width: 128px;
-  display: block;
-  position: relative;
-}
-.nimbo-sprite .sprite {
-  width: 100%;
-}
-@keyframes start-ripple {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(4);
-  }
-}
-
 .chapter {
   position: relative;
 }
@@ -259,14 +198,6 @@ main:focus {
   text-decoration: underline 2px;
   text-underline-offset: 4px;
 }
-@keyframes badge-turn {
-  from {
-    transform: perspective(280px) rotateY(-32deg);
-  }
-  to {
-    transform: perspective(280px) rotateY(0);
-  }
-}
 .flashcard {
   position: relative;
   background: var(--pixel-card);
@@ -278,15 +209,6 @@ main:focus {
   margin: 24px auto;
   padding: 8px;
   width: min(100% - 8px, 325px);
-}
-.unlock-burst {
-  position: absolute;
-  width: 100%;
-  inset: 0;
-}
-.unlock-burst {
-  scale: 1.3;
-  pointer-events: none;
 }
 .rarity {
   font-weight: 850;
@@ -304,17 +226,6 @@ main:focus {
 .release {
   background: var(--pixel-card);
   padding: 8px;
-}
-.version-tag {
-  min-width: 112px;
-  min-height: 38px;
-  display: inline-grid;
-  place-content: center;
-  padding: 0 12px;
-  color: var(--pixel-text);
-  background: url("/art/v2/misc/version-tag.png") center / 100% 100%;
-  text-align: center;
-  overflow-wrap: anywhere;
 }
 .release time {
   display: block;
@@ -344,10 +255,6 @@ main:focus {
 }
 .portal:is(:hover, :focus-visible) {
   --lift: -5px;
-}
-.portal .sprite {
-  width: 66px;
-  grid-column: 1 / -1;
 }
 .footer {
   position: relative;
@@ -402,11 +309,6 @@ a {
   padding-top: clamp(100px, 13vw, 190px);
   background: linear-gradient(transparent, #231735 36%);
 }
-.console-led {
-  position: absolute;
-  inset: 23% 15% auto auto;
-  width: 16px;
-}
 .cartridge {
   background: #fffaf0;
   border: 2px solid #c3afd9;
@@ -421,57 +323,12 @@ a {
 .cartridge:is(:hover, :focus-visible) {
   background: #f0e6fc;
 }
-.arena-platform {
-  position: absolute;
-  width: min(43%, 350px);
-  left: 0;
-  bottom: 4%;
-  image-rendering: pixelated;
-}
-@keyframes rise-damage {
-  from {
-    transform: translateY(16px);
-    opacity: 1;
-  }
-  to {
-    transform: translateY(-56px);
-    opacity: 0;
-  }
-}
-@keyframes bolt-flight {
-  from {
-    transform: translate3d(0, 0, 0);
-    opacity: 0.5;
-  }
-  to {
-    transform: translate3d(clamp(60px, 32vw, 385px), -130px, 0);
-    opacity: 1;
-  }
-}
-@keyframes review-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
 
 img[src^="/art/"] {
   image-rendering: pixelated;
 }
 
-/* Os seis PNGs formam uma camada contínua atrás do conteúdo. */
-.world {
-  position: relative;
-  isolation: isolate;
-  display: flow-root;
-}
-.nimbo-shadow {
-  position: absolute;
-  width: 94px;
-  height: auto;
-  bottom: 0;
-  left: 17px;
-  image-rendering: pixelated;
-} /* O tamanho do boss passa por células inteiras em cada degrau de HP. */
+/* Os seis PNGs formam uma camada contínua atrás do conteúdo. */ /* O tamanho do boss passa por células inteiras em cada degrau de HP. */
 
 /* Molduras da jornada e controles persistentes */
 html {
@@ -541,32 +398,9 @@ html {
 }
 
 /* Uma trilha percorre os mundos intermediários atrás da composição dos capítulos. */
-#jornada {
-  isolation: isolate;
-  position: relative;
-}
-#jornada > .world {
-  isolation: auto;
-}
-#jornada::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 max(0px, calc((100% - 980px) / 2)) 0 auto;
-  width: min(65vw, 520px);
-  pointer-events: none;
-  opacity: 0.33;
-  background: url("/art/v2/story/trail-tile.png") right top / 100% auto repeat-y;
-  mask-image: linear-gradient(transparent, #000 2% 98%, transparent);
-}
 .chapter {
   scroll-margin-top: calc(-1 * var(--hud-offset));
-} /* Os pixels do primeiro desenho terminam antes da bandeira, no mesmo PNG. */
-@media (max-width: 690px) {
-  #jornada::before {
-    right: 7%;
-  }
-} /* A face inteira é a área acionável do cartão. */
+} /* Os pixels do primeiro desenho terminam antes da bandeira, no mesmo PNG. */ /* A face inteira é a área acionável do cartão. */
 .flashcard {
   display: grid;
   border: 0;
@@ -582,29 +416,10 @@ html {
   .cartridge {
     scroll-margin-top: min(56vw, 350px);
   }
-} /* O palco acompanha a rolagem por parte da passagem pelo mundo 4. */
-.arena-platform {
-  left: 4%;
-  bottom: 2%;
-  width: min(34%, 370px);
-} /* Pódio e créditos compartilham o mesmo mundo noturno. */
+} /* O palco acompanha a rolagem por parte da passagem pelo mundo 4. */ /* Pódio e créditos compartilham o mesmo mundo noturno. */
 .footer {
   padding: clamp(25px, 5vw, 72px) 0 22px;
   background: linear-gradient(transparent 5%, #20132dbf 56%, #170f27 100%);
-}
-
-#jornada::before {
-  width: min(65vw, var(--trail-width, 384px));
-  background-image: var(--trail-art, url("/art/v2/story/trail-tile.png"));
-  opacity: 0.57;
-}
-@keyframes arena-light {
-  from {
-    opacity: 0.76;
-  }
-  to {
-    opacity: 0;
-  }
 }
 
 /* Acabamento do sprint: controles, estados vazios e cenas responsivas. */
@@ -628,19 +443,6 @@ body {
 .release:focus-visible {
   transform: translateY(-3px);
   box-shadow: 5px 7px #4b365c;
-}
-.dream-bubble {
-  position: relative;
-  grid-row: 1;
-  display: grid;
-  place-items: center;
-  width: 150px;
-  min-height: 64px;
-  padding: 12px 20px 18px;
-  color: #322146;
-  font-size: 0.72rem;
-  font-weight: 850;
-  line-height: 1.25;
 } /* Ajustes do bloco 1: conteúdo ocupa o visor real e as cenas respeitam o HUD. */
 .release {
   display: block;
@@ -662,11 +464,6 @@ body {
 /* Artes V5: preservar a resolução nativa e deixar a cópia HTML acima das placas. */
 img[src^="/art/v5/"] {
   image-rendering: auto;
-}
-@keyframes cloud-drift {
-  to {
-    translate: 16px -7px;
-  }
 }
 .footer::before {
   background-image:
@@ -701,40 +498,12 @@ img[src^="/art/v5/"] {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-} /* Mural de depoimentos */
-@keyframes wall-enter {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-} /* A placa ocupa o centro do céu. Nimbo tem espaço próprio entre a frase e as ações. */ /* A arte tem margens transparentes nos dois lados. */ /* Níveis, conquistas e certificações: refinamento da rodada C (landing). */
-@keyframes medal-breathe {
-  50% {
-    transform: scale(1.06);
-    filter: drop-shadow(0 0 8px rgb(255 214 102 / 0.8));
-  }
-} /* ===== Ajustes de qualidade: níveis, conquistas, céus, flashcards ===== */ /* Níveis: cenário atrás do texto, portais em grade e interação */ /* Conquistas: imagens da API sem fundo preto e medalhas dentro dos encaixes */ /* Céus por capítulo: gradientes e nuvens lentas (só transform/opacity) */ /* Flashcards: carta grande que vira, pilha atrás e CTA dourado */ /* Os seis portais ocupam a faixa superior. Os nomes ficam abaixo da paisagem. */ /* medalhas sempre proporcionais à estante (não ao contêiner) */ /* rodada 10: CTA com a cena de volta (bordas suaves), footer sem texto de copy, balão alinhado ao Nimbo */ /* CTA final: a cena ocupa o componente inteiro, Nimbo e botões centralizados */
+} /* Mural de depoimentos */ /* A placa ocupa o centro do céu. Nimbo tem espaço próprio entre a frase e as ações. */ /* A arte tem margens transparentes nos dois lados. */ /* Níveis, conquistas e certificações: refinamento da rodada C (landing). */ /* ===== Ajustes de qualidade: níveis, conquistas, céus, flashcards ===== */ /* Níveis: cenário atrás do texto, portais em grade e interação */ /* Conquistas: imagens da API sem fundo preto e medalhas dentro dos encaixes */ /* Céus por capítulo: gradientes e nuvens lentas (só transform/opacity) */ /* Flashcards: carta grande que vira, pilha atrás e CTA dourado */ /* Os seis portais ocupam a faixa superior. Os nomes ficam abaixo da paisagem. */ /* medalhas sempre proporcionais à estante (não ao contêiner) */ /* rodada 10: CTA com a cena de volta (bordas suaves), footer sem texto de copy, balão alinhado ao Nimbo */ /* CTA final: a cena ocupa o componente inteiro, Nimbo e botões centralizados */
 
 /* O céu acompanha o capítulo. A máscara fica no contêiner para só
-   desaparecer nas extremidades, inclusive nos capítulos mais longos. */
-#jornada > .world {
-  isolation: isolate;
-}
-#jornada::before,
-.world .footer::before {
-  content: none;
-} /* Papel pontilhado com filete duplo e moldura de ouro. */ /* Fundos V6: cada mundo termina e começa com alfa, sem recortar o conteúdo. */ /* RODADA 11 — composição para a dobra curta e cenas contínuas. */ /* Introduções são cenas completas: o mascote tem escala própria por altura. */ /* A biblioteca mantém o papel e as estantes no mesmo cenário, sem faixa de corte. */ /* Certificações: selo no topo do fluxo e cartões uniformes em qualquer largura. */ /* A placa do CTA e a cena dividem a altura disponível em laptops. */ /* A arte noturna cobre o footer inteiro; personagem e fala formam uma coluna. */ /* Rodada 11b: composição confirmada para biblioteca e footer. */
-@keyframes footer-nimbo-sleep {
-  to {
-    background-position: 100% 0;
-  }
-} /* Acabamentos V7 após as regras de compatibilidade das versões anteriores. */ /* Last-mile overrides: keep scene and chapter layouts above legacy rules. */ /* Ajustes finais de contraste e alinhamento sobre as artes V8. */
+   desaparecer nas extremidades, inclusive nos capítulos mais longos. */ /* Papel pontilhado com filete duplo e moldura de ouro. */ /* Fundos V6: cada mundo termina e começa com alfa, sem recortar o conteúdo. */ /* RODADA 11 — composição para a dobra curta e cenas contínuas. */ /* Introduções são cenas completas: o mascote tem escala própria por altura. */ /* A biblioteca mantém o papel e as estantes no mesmo cenário, sem faixa de corte. */ /* Certificações: selo no topo do fluxo e cartões uniformes em qualquer largura. */ /* A placa do CTA e a cena dividem a altura disponível em laptops. */ /* A arte noturna cobre o footer inteiro; personagem e fala formam uma coluna. */ /* Rodada 11b: composição confirmada para biblioteca e footer. */ /* Acabamentos V7 após as regras de compatibilidade das versões anteriores. */ /* Last-mile overrides: keep scene and chapter layouts above legacy rules. */ /* Ajustes finais de contraste e alinhamento sobre as artes V8. */
 
 /* V8 scenes and round-two layout corrections. */
-.world {
-  position: relative;
-  isolation: isolate;
-}
 
 /* Rodada 1: escala e componentes unificados sobre o conjunto V7. */
 :root {
@@ -757,17 +526,4 @@ h2 {
   font-size: var(--type-h2);
 } /* Composição da tela de título V7: moldura, diálogo e ação em zonas distintas. */ /* Quest log e HUD segmentado da Fase B2. */ /* Final overrides for the V8 wall scenes and corrected responsive layouts. */
 
-/* Mobile layout corrections: keep the public collections compact and readable. */
-@keyframes mobile-cert-forward {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes mobile-cert-backward {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
-} /* Final readability and mobile layout fixes. */
+/* Mobile layout corrections: keep the public collections compact and readable. */ /* Final readability and mobile layout fixes. */

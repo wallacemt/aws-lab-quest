@@ -9,6 +9,23 @@ versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado
+
+- Tela de carregamento do app com o bonde do Nimbo e a transição de nuvens da landing ([#159](https://github.com/wallacemt/aws-lab-quest/issues/159)).
+- Cursor personalizado em todo o app ([#159](https://github.com/wallacemt/aws-lab-quest/issues/159)).
+
+### Alterado
+
+- Login, cadastro, recuperação de senha e login administrativo agora são lugares da cidade na nuvem ([#159](https://github.com/wallacemt/aws-lab-quest/issues/159)).
+
+### Corrigido
+
+- Aviso de cookies não causa mais erro de hidratação na primeira visita.
+
+### Removido
+
+- Artes, scripts e documentos antigos da landing e componentes sem uso do app.
+
 ---
 
 ## [2.8.0] — 2026-12-23

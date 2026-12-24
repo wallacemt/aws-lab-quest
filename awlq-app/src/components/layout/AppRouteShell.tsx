@@ -14,7 +14,7 @@ import { abandonBattle } from "@/features/arena/services/arena-api";
 import type { HomeConfig } from "@/app/api/admin/home-config/route";
 import { APP_VERSION } from "@/lib/app-version";
 import BottomNav from "../ui/bottom-nav";
-import RetroLoading from "../ui/retro-loading";
+import TownLoading from "@/components/town/TownLoading";
 import { Header } from "@/components/layout/header";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { AdminModePickerModal } from "@/components/layout/AdminModePickerModal";
@@ -215,52 +215,6 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
     simulatedExamActive,
   ]);
 
-  if (!guardReady) {
-    return (
-      <div className="min-h-screen pb-12">
-        <main className="flex min-h-[60vh] items-center justify-center px-4">
-          <RetroLoading />
-        </main>
-      </div>
-    );
-  }
-
-  if (guestOnProtectedRoute) {
-    return (
-      <div className="min-h-screen pb-12">
-        <main className="flex min-h-[60vh] items-center justify-center px-4">
-          <RetroLoading />
-        </main>
-      </div>
-    );
-  }
-
-  // Admin chose "admin" mode — redirect is in flight, show loading
-  if (isAdmin && adminMode === "admin") {
-    return (
-      <div className="min-h-screen pb-12">
-        <main className="flex min-h-[60vh] items-center justify-center px-4">
-          <RetroLoading />
-        </main>
-      </div>
-    );
-  }
-
-  // Admin hasn't chosen yet — show the mode picker
-  if (isAdmin && adminMode === null) {
-    return (
-      <AdminModePickerModal
-        userName={profile.name || undefined}
-        onSelect={(mode) => {
-          setMode(mode);
-          if (mode === "admin") {
-            router.replace("/admin");
-          }
-        }}
-      />
-    );
-  }
-
   function handleResumeRecoveredExam() {
     acknowledgeRestoredSession();
     router.replace("/simulado");
@@ -279,82 +233,109 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
     router.push("/arena");
   }
 
+  // Sessão ainda carregando, visitante a caminho do login ou admin a caminho do painel.
+  const blocked = !guardReady || guestOnProtectedRoute || (isAdmin && adminMode === "admin");
+
   return (
     <>
-      {arenaBattleActive && (
-        <div className="fixed inset-0 z-0 overflow-hidden">
-          <video
-            key={arenaScenario.videoUrl}
-            src={arenaScenario.videoUrl}
-            poster={arenaScenario.posterUrl}
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="h-full w-full object-cover"
-            style={{ imageRendering: "pixelated" }}
-          />
-          {/* darkens + separates the looping backdrop from the static battle panels above it (parallax depth) */}
-          <div className="absolute inset-0 backdrop-blur-[2px] bg-black/30" />
-        </div>
-      )}
-      <div className="pixel-bg-adaptive relative z-10 min-h-screen pb-28">
-        <Header />
-        {simHydrated && simulatedExamActive && pathname !== "/simulado" && (
-          <div className="border-b-2 border-red-500 bg-red-900/20 px-4 py-2 text-center font-mono text-[10px] uppercase text-red-300">
-            Simulado em andamento. Navegacao bloqueada ate finalizar a prova.
-          </div>
-        )}
-        {arenaBattleActive && (
-          <div className="flex flex-wrap items-center justify-center gap-3 border-b-2 border-orange-500 bg-orange-900/20 px-4 py-2 text-center font-mono text-[10px] uppercase text-orange-300">
-            <span>Batalha em andamento. Navegacao bloqueada ate finalizar ou abandonar.</span>
-            <button type="button" onClick={handleAbandonBattle} className="underline">
-              Abandonar
-            </button>
-          </div>
-        )}
-        {children}
-        {pathname !== "/simulado" && pathname !== arenaSession?.path && (
-          <>
-            <footer className="pb-2 pt-0 text-center">
-              <Link
-                href="/privacidade"
-                className="font-mono text-[9px] uppercase text-[var(--pixel-subtext)] opacity-60 hover:opacity-100"
-              >
-                Politica de Privacidade
-              </Link>
-              <p className="mt-1 font-mono text-[9px] uppercase text-[var(--pixel-subtext)] opacity-40">
-                v{APP_VERSION}
-              </p>
-            </footer>
-            <BottomNav />
-          </>
-        )}
-      </div>
-
-      {recoveredExamDialogOpen && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-md space-y-4 border-2 border-[var(--pixel-border)] bg-[var(--pixel-card)] p-4 shadow-[6px_6px_0_0_var(--pixel-shadow)]">
-            <p className="font-mono text-xs uppercase text-[var(--pixel-primary)]">
-              Simulado pendente detectado
-            </p>
-            <p className="font-[var(--font-body)] text-sm text-[var(--pixel-text)]">
-              Encontramos uma sessao de simulado anterior. Voce pode retomar agora ou limpar a
-              sessao para seguir navegando no app.
-            </p>
-            <div className="flex flex-wrap justify-end gap-2">
-              <PixelButton variant="ghost" onClick={handleClearRecoveredExam}>
-                Limpar sessao
-              </PixelButton>
-              <PixelButton onClick={handleResumeRecoveredExam}>Retomar simulado</PixelButton>
-            </div>
-          </div>
-        </div>
-      )}
+      {!blocked && renderApp()}
+      <TownLoading active={blocked} />
     </>
   );
+
+  function renderApp() {
+    // Admin hasn't chosen yet — show the mode picker
+    if (isAdmin && adminMode === null) {
+      return (
+        <AdminModePickerModal
+          userName={profile.name || undefined}
+          onSelect={(mode) => {
+            setMode(mode);
+            if (mode === "admin") {
+              router.replace("/admin");
+            }
+          }}
+        />
+      );
+    }
+
+    return (
+      <>
+        {arenaBattleActive && (
+          <div className="fixed inset-0 z-0 overflow-hidden">
+            <video
+              key={arenaScenario.videoUrl}
+              src={arenaScenario.videoUrl}
+              poster={arenaScenario.posterUrl}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="h-full w-full object-cover"
+              style={{ imageRendering: "pixelated" }}
+            />
+            {/* darkens + separates the looping backdrop from the static battle panels above it (parallax depth) */}
+            <div className="absolute inset-0 backdrop-blur-[2px] bg-black/30" />
+          </div>
+        )}
+        <div className="pixel-bg-adaptive relative z-10 min-h-screen pb-28">
+          <Header />
+          {simHydrated && simulatedExamActive && pathname !== "/simulado" && (
+            <div className="border-b-2 border-red-500 bg-red-900/20 px-4 py-2 text-center font-mono text-[10px] uppercase text-red-300">
+              Simulado em andamento. Navegacao bloqueada ate finalizar a prova.
+            </div>
+          )}
+          {arenaBattleActive && (
+            <div className="flex flex-wrap items-center justify-center gap-3 border-b-2 border-orange-500 bg-orange-900/20 px-4 py-2 text-center font-mono text-[10px] uppercase text-orange-300">
+              <span>Batalha em andamento. Navegacao bloqueada ate finalizar ou abandonar.</span>
+              <button type="button" onClick={handleAbandonBattle} className="underline">
+                Abandonar
+              </button>
+            </div>
+          )}
+          {children}
+          {pathname !== "/simulado" && pathname !== arenaSession?.path && (
+            <>
+              <footer className="pb-2 pt-0 text-center">
+                <Link
+                  href="/privacidade"
+                  className="font-mono text-[9px] uppercase text-[var(--pixel-subtext)] opacity-60 hover:opacity-100"
+                >
+                  Politica de Privacidade
+                </Link>
+                <p className="mt-1 font-mono text-[9px] uppercase text-[var(--pixel-subtext)] opacity-40">
+                  v{APP_VERSION}
+                </p>
+              </footer>
+              <BottomNav />
+            </>
+          )}
+        </div>
+
+        {recoveredExamDialogOpen && (
+          <div
+            className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="w-full max-w-md space-y-4 border-2 border-[var(--pixel-border)] bg-[var(--pixel-card)] p-4 shadow-[6px_6px_0_0_var(--pixel-shadow)]">
+              <p className="font-mono text-xs uppercase text-[var(--pixel-primary)]">
+                Simulado pendente detectado
+              </p>
+              <p className="font-[var(--font-body)] text-sm text-[var(--pixel-text)]">
+                Encontramos uma sessao de simulado anterior. Voce pode retomar agora ou limpar a
+                sessao para seguir navegando no app.
+              </p>
+              <div className="flex flex-wrap justify-end gap-2">
+                <PixelButton variant="ghost" onClick={handleClearRecoveredExam}>
+                  Limpar sessao
+                </PixelButton>
+                <PixelButton onClick={handleResumeRecoveredExam}>Retomar simulado</PixelButton>
+              </div>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
 }

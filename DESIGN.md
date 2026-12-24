@@ -1,0 +1,97 @@
+# DESIGN.md — Cloud Town
+
+Direção visual do Lab Quest, nascida na landing V9 (`awlq-landing/`) e base para o refactor do app.
+Página viva com tokens, componentes e assets: rode `bun run dev` em `awlq-landing/` e abra
+`/design-system.html` (só existe em dev, não vai para o build).
+
+## Conceito
+
+Uma cidade nas nuvens em pixel art, vivida ao longo de **um dia**: amanhecer → dia → dourado →
+crepúsculo → noite. Cada área do produto é um **lugar** da cidade (Oficina dos Labs, Torre do Saber,
+Arena, Praça do Pódio, Mural, Café). O mascote **Nimbo** (nuvem) acompanha o jogador e reage ao contexto.
+
+Princípios:
+
+1. **Lugar antes de tela.** Cada seção tem uma cena ilustrada de fundo; a UI flutua sobre ela em
+   painéis de papel/vidro. Não há fundo chapado "de app".
+2. **O tempo conta a jornada.** A cor do céu indica progresso (dawn = começo, night = conquista/fim).
+   Transições entre áreas são pontes de céu (`TimeBridge`), nunca cortes secos.
+3. **Ilustração rica, UI quieta.** A arte carrega a cor; os controles usam poucos tokens
+   (tinta, papel, sinal laranja). Texto nunca disputa com a cena: sempre sobre painel.
+4. **Dados reais ou nada.** Contadores, avaliações e listas vêm da API; sem números inventados.
+   Seção sem dado some (não mostra placeholder).
+5. **Movimento com propósito.** Scroll dirige a coreografia; tudo respeita `prefers-reduced-motion`.
+
+## Tokens (`awlq-landing/src/acts/shared/tokens.css`)
+
+| Grupo | Token                     | Valor                 | Uso                                                   |
+| ----- | ------------------------- | --------------------- | ----------------------------------------------------- |
+| Tinta | `--ink` / `--ink-2`       | `#1d1233` / `#3b2a63` | texto, ícones de UI                                   |
+| Papel | `--paper`                 | `#fff6e6`             | painéis, cards (`rgb(255 250 240 / .88–.94)` + blur)  |
+| Lilás | `--lilac` / `--lilac-d`   | `#c9a7f0` / `#7a4fc2` | realces, links secundários, chips                     |
+| Noite | `--night` / `--night-2`   | `#120a2a` / `#241446` | rodapé, painéis escuros (HUD de nível)                |
+| Sinal | `--signal` / `--signal-d` | `#ff9900` / `#b34a00` | **só** ação primária e XP (laranja AWS)               |
+| Céu   | `--scene-*`               | amostrados das artes  | emendas de cena; sempre amostrar do topo/base do webp |
+
+Tipografia:
+
+- **Instrument Serif** (display, títulos `--t-display`/`--t-h2`, letter-spacing negativo) — voz editorial.
+- **Nunito Sans** (leitura, UI, 14–17px, pesos 700–800 em controles).
+- **Press Start 2P** (tags, rótulos curtos, botões pixel — `act-pixel`, 10–12px, caixa alta). Nunca em parágrafo.
+
+Movimento: `--ease cubic-bezier(.2,.7,.2,1)`, durações `--d-1 220ms` (hover), `--d-2 520ms`
+(entradas), `--d-3 900ms` (cenas), `--d-press 120ms`. Layout: `--wrap min(1120px, …)`, `--gutter clamp(20px,5vw,48px)`.
+
+## Componentes base
+
+| Componente                | Onde                  | Regra                                                                                                                                                    |
+| ------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CtaButton` (`.act-cta`)  | primária              | pílula laranja com borda inferior `--signal-d` 4px, brilho em varredura, seta pixel; hover sobe 2px, active desce 3px                                    |
+| `.act-secondary`          | link secundário       | texto + sublinhado animado + seta; nunca outro botão laranja ao lado                                                                                     |
+| `.act-tag.act-pixel`      | sobretítulo           | Press Start 2P 12px, `--ink-2`                                                                                                                           |
+| Painel de papel           | todo texto sobre cena | raio 24px, papel .88 + `backdrop-filter: blur(6px)`, sombra `0 14px 36px rgb(27 16 51 / .18)`                                                            |
+| `Icon` (sprite 8×2)       | métricas/atalhos      | `questions, mock-exams, players, certifications, xp, streak, flashcards, mentor, library, arena, ranking, achievements, level, lightning, chest, portal` |
+| `Nimbo` (sprite 6×2)      | mascote               | poses `idle, blink, walk1, walk2, point, cheer, read, think, sleep, surprise, wave, trophy`                                                              |
+| `TimeBridge`              | entre áreas           | gradiente `from`→`to` + nuvens + blend opcional (`dawn-day`, `day-golden`, `golden-dusk`, `dusk-night`)                                                  |
+| `ShopTooltip` / `Hotspot` | objetos da cena       | pontos clicáveis posicionados em % da arte                                                                                                               |
+| Cover-box `.v10-scene`    | cena de seção         | `aspect-ratio 2752/1536`, `width: max(100%, 100svh*ratio)`; mobile 1536/2752 via `<picture>`                                                             |
+| `LoadingScreen` + onda    | primeira carga        | onda de nuvens, gate com `HARD_CAP`; nunca trava por rede                                                                                                |
+
+## Mapa do app → cidade (proposta para o refactor)
+
+| Rota                                    | Lugar                         | Hora       | Cena existente                                          |
+| --------------------------------------- | ----------------------------- | ---------- | ------------------------------------------------------- |
+| `/login`, `/register`, `/admin/login`   | Portão e guichê de registro   | amanhecer  | `gate-dawn`, `registry-dawn` (no app)                   |
+| `/forgot-password`, `/reset-password`   | Chaveiro                      | crepúsculo | `keysmith-dusk` (no app)                                |
+| `/home`                                 | Rua principal / casa do Nimbo | amanhecer  | `hero-street`, `desk-dawn`                              |
+| `/lab`, `/quest`                        | Oficina dos Labs              | dia        | `labs-workshop`                                         |
+| `/simulado`, `/kc`, `/quiz-diario`      | Biblioteca                    | dia        | `library-hall`                                          |
+| `/biblioteca`, `/flashcards`, `/mentor` | Torre do Saber                | dourado    | `knowledge-tower`, `flashcard-*`, `nimbo-armchair-talk` |
+| `/arena`, `/desafio-semanal`            | Arena                         | dia        | `arena-day`                                             |
+| `/leaderboard`, `/players`              | Praça do Pódio                | dourado    | `podium-plaza`                                          |
+| `/achievements`, `/jornada`, `/profile` | Mural de troféus              | crepúsculo | `trophy-wall`                                           |
+| `/avaliar`, `/noticias`                 | Mural da cidade               | crepúsculo | `notice-board`                                          |
+| `/minha-conta`, `/help`                 | Café                          | noite      | `dusk-cafe`                                             |
+| Rodapé/estados vazios                   | Cidade dormindo               | noite      | `footer-night`, `nimbo-sleep-cloud`                     |
+
+Telas densas (questão, revisão, admin) usam a cena só como moldura/topo esmaecido; o miolo é um
+painel de papel largo com tipografia de leitura. Legibilidade > ilustração.
+
+## Regras de produção de arte
+
+- Gerar fora (prompts em `docs/artes/`), salvar em `awlq-landing/public/art/v9/<grupo>/`
+  ou, no app, em `awlq-app/public/town/<grupo>/`. Cenas: 2752×1536 desktop + 1536×2752 mobile, webp lossy q82 (~350–450 KB).
+  Sprites e objetos com borda de pixel: webp **lossless**. Céus/nuvens suaves: lossy q82.
+- Cortar faixas de transição pintadas na arte e refazer a emenda em CSS (gradiente com cores amostradas).
+- Overlays (glows, hotspots, sprites) posicionados em **% da arte**, com coordenadas separadas para mobile.
+
+## Armadilhas aprendidas
+
+- `filter: blur()` em fundo full-bleed escurece as bordas e cria faixa na emenda → use `mask-image` em degradê.
+- Imagens fora da dobra: `loading="lazy"`; CSS backgrounds carregam mesmo fora da tela — evite em cenas tardias.
+- Atualizações por frame via `style.setProperty`/`dataset`, nunca `setState`.
+- `number` do `useI18n` é `Intl.NumberFormat` → `number.format(n)`.
+- Links para o app sempre via `appLink()`; nada de URL fixa.
+- Contraste: texto sobre cena sempre em painel; nav precisa de fundo próprio sobre céus claros/rosa.
+- Pendências de UX conhecidas: nav apagada sobre rosa, vazio na saída do hero, painel da Torre cobre a
+  poltrona no mobile, cabeçalho do mural encosta na 1ª fileira de notas.

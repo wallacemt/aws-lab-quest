@@ -3,14 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
-import { PixelButton } from "@/components/ui/pixel-button";
-import { PixelCard } from "@/components/ui/pixel-card";
+import { TownButton } from "@/components/town/TownButton";
 import { authClient } from "@/lib/auth-client";
 import { Turnstile } from "@/components/auth/Turnstile";
 import { SocialLoginButtons } from "@/features/auth/components/SocialLoginButtons";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { EyeClosed, EyeIcon } from "lucide-react";
+import { TownCheck, TownField, TownNotice, TownPasswordField } from "@/components/town/TownForm";
+import { AuthPanel } from "@/features/auth/components/AuthPanel";
 
 export function RegisterScreen() {
   const router = useRouter();
@@ -19,8 +17,6 @@ export function RegisterScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -64,17 +60,17 @@ export function RegisterScreen() {
     }
 
     if (normalizedUsername && !isValidUsername(normalizedUsername)) {
-      setError("Nome de usuario invalido. Use 3-24 caracteres com letras, numeros ou _.");
+      setError("Nome de usuário inválido. Use de 3 a 24 caracteres, com letras, números ou _.");
       return;
     }
 
     if (!ageConfirmed) {
-      setError("Este servico e destinado a maiores de 18 anos.");
+      setError("Este serviço é destinado a maiores de 18 anos.");
       return;
     }
 
     if (!privacyAccepted) {
-      setError("Voce precisa aceitar a Politica de Privacidade para criar uma conta.");
+      setError("Você precisa aceitar a Política de Privacidade para criar uma conta.");
       return;
     }
 
@@ -95,7 +91,7 @@ export function RegisterScreen() {
     }
 
     await authClient.signOut();
-    setSuccess("Conta criada com sucesso. Aguarde a aprovacao do administrador para fazer login.");
+    setSuccess("Conta criada com sucesso. Aguarde a aprovação do administrador para fazer login.");
     window.setTimeout(() => {
       router.replace("/login");
     }, 1200);
@@ -106,7 +102,7 @@ export function RegisterScreen() {
       const response = await fetch("/api/user/username/generate");
       const data = (await response.json()) as { username?: string; error?: string };
       if (!response.ok || !data.username) {
-        setError(data.error ?? "Nao foi possivel gerar username.");
+        setError(data.error ?? "Não foi possível gerar um nome de usuário.");
         return;
       }
 
@@ -117,207 +113,110 @@ export function RegisterScreen() {
       setLoading(false);
     }
   };
-  return (
-    <div className="pixel-shell relative min-h-screen bg-[var(--pixel-bg)]">
-      <div className="absolute right-4 top-4">
-        <ThemeToggle />
-      </div>
+  const consentPending = !ageConfirmed || !privacyAccepted;
+  const captchaPending = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) && !captchaToken;
 
-      <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
-        {/* Logo */}
-        <div className="mb-8 text-center">
-          <div className="mb-3 flex justify-center">
-            <Image
-              src={"/logo.png"}
-              alt="AWS Quest logo"
-              width={124}
-              height={124}
-              priority
-              className="h-auto w-28 sm:w-32"
-            />
-          </div>
-          <h1 className="font-mono text-xl text-[var(--pixel-primary)] drop-shadow-[2px_2px_0_rgba(0,0,0,0.5)]">
-            AWS QUEST
-          </h1>
-          <p className="mt-2 font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">
-            Crie sua conta e entre na jornada
-          </p>
+  return (
+    <AuthPanel
+      place="Registro da cidade"
+      title="Tire seu passaporte"
+      lead="Crie sua conta para começar a estudar na cidade."
+    >
+      <form onSubmit={handleSubmit} className="auth-form">
+        <TownField
+          id="register-name"
+          label="Nome de jogador"
+          type="text"
+          required
+          autoComplete="name"
+          value={name}
+          onValueChange={setName}
+        />
+        <TownField
+          id="register-username"
+          label="Nome de usuário"
+          hint="Deixe vazio para gerar automaticamente."
+          type="text"
+          autoComplete="username"
+          autoCapitalize="none"
+          placeholder="ex.: cloud_runner_123"
+          value={username}
+          onValueChange={setUsername}
+          action={
+            <button
+              type="button"
+              className="town-field-action"
+              onClick={() => void generateRandomUsername()}
+            >
+              Aleatório
+            </button>
+          }
+        />
+        <TownField
+          id="register-email"
+          label="E-mail"
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onValueChange={setEmail}
+        />
+        <TownPasswordField
+          id="register-password"
+          label="Senha"
+          required
+          autoComplete="new-password"
+          minLength={8}
+          value={password}
+          onValueChange={setPassword}
+        />
+        <TownPasswordField
+          id="register-confirm"
+          label="Confirmar senha"
+          toggleLabel="confirmação de senha"
+          required
+          autoComplete="new-password"
+          value={confirm}
+          onValueChange={setConfirm}
+        />
+
+        <div>
+          {/* Confirmação de idade: LGPD, art. 14 */}
+          <TownCheck checked={ageConfirmed} onCheckedChange={setAgeConfirmed}>
+            Confirmo que tenho <strong>18 anos ou mais</strong>.
+          </TownCheck>
+          <TownCheck checked={privacyAccepted} onCheckedChange={setPrivacyAccepted}>
+            Li e aceito a{" "}
+            <Link href="/privacidade" target="_blank" className="town-link">
+              Política de Privacidade
+            </Link>
+          </TownCheck>
         </div>
 
-        <PixelCard className="w-full max-w-md space-y-5">
-          <h2 className="text-center font-mono text-xs uppercase text-[var(--pixel-primary)]">Criar Conta</h2>
+        <Turnstile
+          key={captchaKey}
+          onVerify={setCaptchaToken}
+          onExpire={() => setCaptchaToken(null)}
+        />
+        {error && <TownNotice tone="error">{error}</TownNotice>}
+        {success && <TownNotice tone="success">{success}</TownNotice>}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <label className="block font-[var(--font-body)] text-sm">
-              Nome de jogador
-              <input
-                type="text"
-                required
-                autoComplete="name"
-                className="mt-1 w-full border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 font-[var(--font-body)] focus:outline-none focus:ring-2 focus:ring-[var(--pixel-primary)]"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-
-            <label className="block font-[var(--font-body)] text-sm">
-              Nome de usuario unico
-              <div className="mt-1 flex gap-2">
-                <input
-                  type="text"
-                  autoComplete="username"
-                  className="w-full border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 font-[var(--font-body)] lowercase focus:outline-none focus:ring-2 focus:ring-[var(--pixel-primary)]"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="ex: cloud_runner_123"
-                />
-                <button
-                  type="button"
-                  onClick={async () => await generateRandomUsername()}
-                  className="border-2 border-[var(--pixel-border)] bg-[var(--pixel-card)] px-3 py-2 font-mono text-[8px] uppercase hover:bg-[var(--pixel-muted)]"
-                >
-                  Aleatorio
-                </button>
-              </div>
-              <p className="mt-1 font-mono text-[8px] uppercase text-[var(--pixel-subtext)]">
-                Deixe vazio para gerar automaticamente.
-              </p>
-            </label>
-
-            <label className="block font-[var(--font-body)] text-sm">
-              E-mail
-              <input
-                type="email"
-                required
-                autoComplete="email"
-                className="mt-1 w-full border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 font-[var(--font-body)] focus:outline-none focus:ring-2 focus:ring-[var(--pixel-primary)]"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-
-            <label className="block font-[var(--font-body)] text-sm">
-              Senha
-              <div className="relative mt-1">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  autoComplete="new-password"
-                  minLength={8}
-                  className="w-full border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 pr-16 font-[var(--font-body)] focus:outline-none focus:ring-2 focus:ring-[var(--pixel-primary)]"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-1 top-1/2 -translate-y-1/2  px-2 py-1 font-mono text-[8px] uppercase "
-                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                  title={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                >
-                  {showPassword ? <EyeClosed /> : <EyeIcon />}
-                </button>
-              </div>
-            </label>
-
-            <label className="block font-[var(--font-body)] text-sm">
-              Confirmar senha
-              <div className="relative mt-1">
-                <input
-                  type={showConfirmPassword ? "text" : "password"}
-                  required
-                  autoComplete="new-password"
-                  className="w-full border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 pr-16 font-[var(--font-body)] focus:outline-none focus:ring-2 focus:ring-[var(--pixel-primary)]"
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  className="absolute right-1 top-1/2 -translate-y-1/2   px-2 py-1 font-mono text-[8px] uppercase "
-                  aria-label={showConfirmPassword ? "Ocultar confirmacao de senha" : "Mostrar confirmacao de senha"}
-                  title={showConfirmPassword ? "Ocultar confirmacao de senha" : "Mostrar confirmacao de senha"}
-                >
-                  {showConfirmPassword ? <EyeClosed /> : <EyeIcon />}
-                </button>
-              </div>
-            </label>
-
-            {/* Age confirmation — LGPD Art. 14 */}
-            <label className="flex cursor-pointer items-start gap-3 font-[var(--font-body)] text-sm">
-              <input
-                type="checkbox"
-                required
-                checked={ageConfirmed}
-                onChange={(e) => setAgeConfirmed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] accent-[var(--pixel-primary)]"
-              />
-              <span>
-                Confirmo que tenho{" "}
-                <strong>18 anos ou mais</strong>. Este servico e destinado a maiores de 18 anos.
-              </span>
-            </label>
-
-            {/* Privacy policy acceptance */}
-            <label className="flex cursor-pointer items-start gap-3 font-[var(--font-body)] text-sm">
-              <input
-                type="checkbox"
-                required
-                checked={privacyAccepted}
-                onChange={(e) => setPrivacyAccepted(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] accent-[var(--pixel-primary)]"
-              />
-              <span>
-                Li e aceito a{" "}
-                <Link href="/privacidade" target="_blank" className="font-semibold text-[var(--pixel-primary)] underline">
-                  Politica de Privacidade
-                </Link>
-              </span>
-            </label>
-
-            <Turnstile key={captchaKey} onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(null)} />
-
-            {error && (
-              <PixelCard className="border-red-500 bg-red-900/30 py-2">
-                <p className="font-[var(--font-body)] text-sm text-red-300">{error}</p>
-              </PixelCard>
-            )}
-
-            {success && (
-              <PixelCard className="border-green-500 bg-green-900/30 py-2">
-                <p className="font-[var(--font-body)] text-sm text-green-300">{success}</p>
-              </PixelCard>
-            )}
-
-            <PixelButton
-              type="submit"
-              disabled={
-                loading ||
-                !ageConfirmed ||
-                !privacyAccepted ||
-                (Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) && !captchaToken)
-              }
-              className="w-full"
-            >
-              {loading ? "Criando conta..." : "Criar Conta"}
-            </PixelButton>
-          </form>
-
-          <SocialLoginButtons disabled={loading || !ageConfirmed || !privacyAccepted} onError={setError} />
-          {!(ageConfirmed && privacyAccepted) && (
-            <p className="text-center font-mono text-[8px] uppercase text-[var(--pixel-subtext)]">
-              Marque as confirmações acima para usar o login social.
-            </p>
-          )}
-
-          <p className="text-center font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">
-            Já tem conta?{" "}
-            <Link href="/login" className="font-semibold text-[var(--pixel-primary)] underline">
-              Fazer login
-            </Link>
+        <TownButton type="submit" busy={loading} disabled={consentPending || captchaPending}>
+          {loading ? "Criando conta..." : "Criar conta"}
+        </TownButton>
+        <SocialLoginButtons disabled={loading || consentPending} onError={setError} />
+        {consentPending && (
+          <p className="town-hint text-center">
+            Marque as duas confirmações acima para criar a conta ou usar o login social.
           </p>
-        </PixelCard>
-      </div>
-    </div>
+        )}
+      </form>
+      <p className="auth-foot">
+        Já tem conta?{" "}
+        <Link href="/login" className="town-link">
+          Fazer login
+        </Link>
+      </p>
+    </AuthPanel>
   );
 }
