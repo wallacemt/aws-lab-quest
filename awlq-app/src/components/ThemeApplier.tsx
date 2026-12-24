@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useUserProfileStore } from "@/stores/userProfileStore";
-import { findThemePreset, ALL_PIXEL_VARS } from "@/lib/themes";
+import { findThemePreset, readableTextOn, ALL_PIXEL_VARS } from "@/lib/themes";
 import { authClient } from "@/lib/auth-client";
 
 // Shadcn vars that mirror the active pixel preset so light/dark mode
@@ -17,6 +17,12 @@ const SHADCN_SYNC_MAP: Record<string, string> = {
   "--muted-foreground": "--pixel-subtext",
 };
 const SHADCN_VARS = Object.keys(SHADCN_SYNC_MAP);
+
+// Texto sobre as cores cheias: o tema só guarda a cor, então o contraste é calculado aqui.
+const ON_COLOR_MAP: Record<string, string> = {
+  "--pixel-on-primary": "--pixel-primary",
+  "--pixel-on-accent": "--pixel-accent",
+};
 
 export function ThemeApplier() {
   const { profile, hydrated, loading, loadProfile, syncSession } = useUserProfileStore();
@@ -61,9 +67,13 @@ export function ThemeApplier() {
         const val = vars[pixelVar];
         if (val) root.style.setProperty(shadcnVar, val);
       }
+      for (const [onVar, colorVar] of Object.entries(ON_COLOR_MAP)) {
+        const color = vars[colorVar];
+        if (color) root.style.setProperty(onVar, readableTextOn(color));
+      }
     } else {
       // Default preset: remove all inline overrides so CSS class vars take over
-      for (const key of ALL_PIXEL_VARS) {
+      for (const key of [...ALL_PIXEL_VARS, ...Object.keys(ON_COLOR_MAP)]) {
         root.style.removeProperty(key);
       }
       for (const key of SHADCN_VARS) {

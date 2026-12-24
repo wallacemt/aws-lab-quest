@@ -19,15 +19,15 @@ export const ALL_PIXEL_VARS = [
 
 /** Mirrors the :root default values in globals.css — used to seed the custom-theme color editor. */
 export const DEFAULT_PIXEL_VARS: Record<string, string> = {
-  "--pixel-bg": "#efe8d6",
-  "--pixel-card": "#fff8ea",
-  "--pixel-border": "#2f2a23",
-  "--pixel-shadow": "#2f2a23",
-  "--pixel-text": "#14141f",
-  "--pixel-subtext": "#544f46",
-  "--pixel-primary": "#e06700",
-  "--pixel-accent": "#008f52",
-  "--pixel-muted": "#e0d7c6",
+  "--pixel-bg": "#f3e6fb",
+  "--pixel-card": "#fffaf0",
+  "--pixel-border": "#8a68c0",
+  "--pixel-shadow": "#d5bfee",
+  "--pixel-text": "#1d1233",
+  "--pixel-subtext": "#56447c",
+  "--pixel-primary": "#b84c00",
+  "--pixel-accent": "#1c6b45",
+  "--pixel-muted": "#ecdff8",
 };
 
 export const PIXEL_VAR_LABELS: Record<string, string> = {
@@ -164,4 +164,16 @@ export function isValidColorMap(value: unknown): value is Record<string, string>
       typeof val === "string" &&
       HEX_COLOR_REGEX.test(val),
   );
+}
+
+/** Tinta ou branco, o que contrastar mais com a cor de fundo (hex de 6 dígitos). */
+export function readableTextOn(background: string): string {
+  const channels = [1, 3, 5].map((start) => {
+    const value = parseInt(background.slice(start, start + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  if (background.length !== 7 || channels.some(Number.isNaN)) return "#1d1233";
+  const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  // 0.01 é a luminância da tinta #1d1233.
+  return 1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.06 ? "#ffffff" : "#1d1233";
 }

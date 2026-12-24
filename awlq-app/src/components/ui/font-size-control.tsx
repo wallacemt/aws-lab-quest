@@ -4,8 +4,15 @@ import { useAccessibility } from "@/hooks/useAccessibility";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 export function FontSizeControl() {
-  const { fontScale, hydrated, canIncrease, canDecrease, increaseFontSize, decreaseFontSize, resetFontSize } =
-    useAccessibility();
+  const {
+    fontScale,
+    hydrated,
+    canIncrease,
+    canDecrease,
+    increaseFontSize,
+    decreaseFontSize,
+    resetFontSize,
+  } = useAccessibility();
 
   if (!hydrated) {
     return null;
@@ -13,15 +20,15 @@ export function FontSizeControl() {
 
   return (
     <Tooltip>
-      <TooltipTrigger>
-        <div className="flex w-full flex-wrap items-center gap-1 border-2 border-[var(--pixel-border)] bg-[var(--pixel-card)] px-2 py-1 md:w-auto">
+      <TooltipTrigger asChild>
+        <div className="flex w-full items-center justify-between gap-1 font-reading text-[15px] font-bold">
           <button
             type="button"
             onClick={decreaseFontSize}
             disabled={!canDecrease}
             aria-label="Diminuir fonte"
             title="Diminuir fonte"
-            className="border border-[var(--pixel-border)] px-1 font-mono text-[8px] disabled:opacity-40"
+            className="min-h-10 min-w-10 rounded-xl bg-[var(--pixel-muted)] px-2 disabled:opacity-40"
           >
             A-
           </button>
@@ -31,7 +38,7 @@ export function FontSizeControl() {
             disabled={!canIncrease}
             aria-label="Aumentar fonte"
             title="Aumentar fonte"
-            className="border border-[var(--pixel-border)] px-1 font-mono text-[8px] disabled:opacity-40"
+            className="min-h-10 min-w-10 rounded-xl bg-[var(--pixel-muted)] px-2 disabled:opacity-40"
           >
             A+
           </button>
@@ -40,11 +47,11 @@ export function FontSizeControl() {
             onClick={resetFontSize}
             aria-label="Resetar fonte"
             title="Resetar fonte"
-            className="border border-[var(--pixel-border)] px-1 font-mono text-[8px]"
+            className="min-h-10 min-w-10 rounded-xl bg-[var(--pixel-muted)] px-2"
           >
             100%
           </button>
-          <span className="ml-auto font-[var(--font-body)]  text-[8px] text-[var(--pixel-subtext)] md:ml-0">
+          <span className="px-1 tabular-nums text-[var(--pixel-subtext)]">
             {Math.round(fontScale * 100)}%
           </span>
         </div>

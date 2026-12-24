@@ -1,7 +1,14 @@
-import { HelpCircle, Settings2, Star } from "lucide-react";
+import {
+  HelpCircle,
+  LogOut,
+  MessageSquareHeart,
+  Settings2,
+  Shield,
+  Star,
+  UserRound,
+} from "lucide-react";
 import Image from "next/image";
 
-import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useUserProfile } from "@/hooks/useUserProfile";
@@ -12,13 +19,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { ThemeToggle } from "../ui/theme-toggle";
 import { useAdminModeStore } from "@/stores/adminModeStore";
 
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -27,8 +31,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { formatCompact } from "@/utils/number-format";
 
 export const Header = () => {
-  const { theme } = useTheme();
-
   const { user, isAuthenticated, isPending, signOut } = useAuth();
   const { onlineCount } = useOnlineUsers();
   const { isActive: simulatedExamActive, remainingSeconds } = useSimulatedExam();
@@ -40,6 +42,10 @@ export const Header = () => {
   const [displayXp, setDisplayXp] = useState(xpTarget);
   const displayXpRef = useRef(xpTarget);
   const initializedRef = useRef(false);
+  const [gains, setGains] = useState(0);
+  const headerRef = useRef<HTMLElement>(null);
+
+  useHideOnScroll(headerRef, !simulatedExamActive);
 
   useEffect(() => {
     if (!initializedRef.current) {
@@ -55,6 +61,7 @@ export const Header = () => {
       return;
     }
 
+    if (to > from) setGains((value) => value + 1);
     const startedAt = performance.now();
     const delta = to - from;
     const duration = Math.max(250, Math.min(900, Math.abs(delta) * 24));
@@ -84,216 +91,155 @@ export const Header = () => {
   const simTimerLabel = `${simMinutes}:${simSeconds}`;
 
   return (
-    <header className=" top-0 z-40 w-full border-b-2 border-pixel-border rounded-none bg-background/90 px-4 py-3 flex items-center justify-between">
-      {/* Esquerda: Logo + Nome */}
-      <div className="flex items-center gap-3">
-        <Link href="/home" className="flex min-w-0 items-center gap-3">
-          <div
-            className={`pixel-cloud-icon ${theme === "dark" ? "bg-primary" : ""}`}
-            aria-hidden="true"
-          >
-            <Image src={"/logo.png"} alt="AWS Quest logo" height={260} width={260} />
-          </div>
-          <div className="hidden min-w-0 sm:block">
-            <h1 className="font-mono text-lg md:text-xl font-bold tracking-wider  hidden sm:block mt-1">
-              AWS<span className="text-primary">Q</span>
-            </h1>
-          </div>
+    <header ref={headerRef} className="app-header">
+      <div className="app-sign">
+        <Link href="/home" className="app-brand" aria-label="Lab Quest, início">
+          {/* eslint-disable-next-line @next/next/no-img-element -- SVG local */}
+          <img src="/town/brand/lq-symbol.svg" alt="" width={38} height={38} />
+          <span>Lab Quest</span>
         </Link>
-      </div>
-      {simulatedExamActive && (
-        <div className="flex items-center gap-2 border-2 border-red-500 bg-red-900/20 px-3 py-2">
-          <span className="font-mono text-[10px] uppercase text-red-300">
-            Simulado {simTimerLabel}
-          </span>
-        </div>
-      )}
 
-      <div className="flex items-center gap-2 md:gap-4">
-        {/* Online Users */}
-        {!simulatedExamActive && (
-          <>
-            {onlineCount > 1 && (
-              <Tooltip>
-                <TooltipTrigger>
-                  <div className="hidden md:flex items-center gap-2 bg-pixel-card retro-border border-2 px-3 py-1 rounded-lg retro-shadow-sm">
-                    <div className="relative flex h-3 w-3 items-center justify-center animate-pulse">
-                      <span className="absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-95"></span>
-                    </div>
-                    <span className="font-mono font-bold text-pixel-text text-[0.6rem] mt-0.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
+          {simulatedExamActive ? (
+            <span className="app-chip" data-tone="danger">
+              Simulado {simTimerLabel}
+            </span>
+          ) : (
+            <>
+              {onlineCount > 1 && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="app-chip max-md:hidden">
+                      <span className="app-online" aria-hidden="true" />
                       {formatCompact(onlineCount)}
+                      <span className="sr-only"> usuários online</span>
                     </span>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent>Usuarios Online</TooltipContent>
-              </Tooltip>
-            )}
-            {/* XP Badge */}
-            {isAuthenticated && (
-              <Tooltip>
-                <TooltipTrigger>
-                  <div className="flex items-center gap-1.5 bg-pixel-card retro-border border-2 px-2 md:px-2 py-1 rounded-lg retro-shadow-sm">
-                    <Star className="w-4 h-4 text-primary fill-primary" />
-                    <span className="font-mono font-bold text-pixel-text text-[0.6rem]  ">
-                      {formatCompact(displayXp)}
+                  </TooltipTrigger>
+                  <TooltipContent>Usuários online</TooltipContent>
+                </Tooltip>
+              )}
+              {isAuthenticated && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span key={gains} className="app-chip" data-gain={gains || undefined}>
+                      <Star className="size-4 fill-primary text-primary" aria-hidden="true" />
+                      <span>{formatCompact(displayXp)}</span>
+                      <span className="sr-only"> XP</span>
                     </span>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent>XP Acumulado</TooltipContent>
-              </Tooltip>
-            )}
-          </>
-        )}
+                  </TooltipTrigger>
+                  <TooltipContent>XP Acumulado</TooltipContent>
+                </Tooltip>
+              )}
+              {isAdmin && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode("admin");
+                        router.push("/admin");
+                      }}
+                      className="app-icon-button"
+                      aria-label="Ir para o painel admin"
+                    >
+                      <Shield size={20} />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>Painel de administração</TooltipContent>
+                </Tooltip>
+              )}
+            </>
+          )}
 
-        {/* Admin mode toggle — visible only to admin users */}
-        {isAdmin && !simulatedExamActive && (
-          <Tooltip>
-            <TooltipTrigger asChild>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                onClick={() => {
-                  setMode("admin");
-                  router.push("/admin");
-                }}
-                className="flex items-center gap-1.5 border border-[#f97316]/50 bg-[#f97316]/10 px-2 py-1 font-mono text-[10px] uppercase text-[#f97316] transition-colors hover:border-[#f97316] hover:bg-[#f97316]/20 active:scale-95"
-                aria-label="Ir para painel admin"
+                className="app-icon-button"
+                aria-label="Preferências"
+                title="Preferências"
               >
-                <span aria-hidden>🛡️</span>
-                <span className="hidden sm:inline">Admin</span>
+                <Settings2 size={20} />
               </button>
-            </TooltipTrigger>
-            <TooltipContent>Ir para o painel de administracao</TooltipContent>
-          </Tooltip>
-        )}
-
-        {/* Icons de utilidades*/}
-        <div className="flex items-center gap-1 md:gap-2">
-          <DropdownMenu>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <DropdownMenuTrigger
-                  asChild
-                  className="border-none p-2 text-pixel-subtext hover:text-pixel-text transition-colors rounded-lg hover:bg-pixel-muted active:scale-95  "
-                >
-                  <Button
-                    className="bg-transparent cursor-pointer hover:bg-transparent"
-                    size={"icon"}
-                    aria-label="Configuracoes"
-                    title="Configuracoes"
-                  >
-                    <span className="sr-only">Configuracoes</span>
-                    <Settings2 className="size-5" />
-                  </Button>
-                </DropdownMenuTrigger>
-              </TooltipTrigger>
-              <TooltipContent>Preferencias</TooltipContent>
-            </Tooltip>
-            <DropdownMenuContent
-              align="end"
-              className="w-45 flex flex-col items-center justify-center bg-pixel-card retro-border border-2 rounded-lg"
-            >
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>
-                  <ThemeToggle className="w-full" />
-                </DropdownMenuLabel>
-                <DropdownMenuItem>
-                  <FontSizeControl />
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator className="text-white border-2 w-full" />
-              <DropdownMenuGroup>
-                <DropdownMenuItem>
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <Link
-                        href={"/help"}
-                        className=" w-full px-3 py-2 font-mono text-[0.6rem] uppercase hover:bg-muted p-2 bg-transparent transition-colors rounded-lg hover:bg-pixel-muted active:scale-95 flex items-center justify-center"
-                      >
-                        <p>Ajuda</p>
-                        <HelpCircle className="w-5 h-5 md:w-6 md:h-6" />
-                      </Link>
-                    </TooltipTrigger>
-                    <TooltipContent>Area de Ajuda</TooltipContent>
-                  </Tooltip>
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" sideOffset={12} className="app-menu">
+              <div className="grid gap-2 p-1">
+                <ThemeToggle className="w-full" />
+                <FontSizeControl />
+              </div>
+              <DropdownMenuSeparator className="my-2 bg-[var(--pixel-border)] opacity-40" />
+              <DropdownMenuItem asChild>
+                <Link href="/help" className="app-menu-item">
+                  <HelpCircle size={18} />
+                  Ajuda
+                </Link>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Avatar */}
           {!simulatedExamActive && !isPending && !isAuthenticated && (
-            <Button
-              asChild
-              className="border-2 border-[var(--pixel-border)] bg-pixel-card px-3 font-mono text-xs uppercase text-pixel-text shadow-[3px_3px_0_0_var(--pixel-shadow)] hover:bg-pixel-muted"
-            >
-              <Link href="/login">Entrar</Link>
-            </Button>
+            <Link href="/login" className="app-enter">
+              Entrar
+            </Link>
           )}
           {!simulatedExamActive && isAuthenticated && (
-            <>
-              <DropdownMenu>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <DropdownMenuTrigger
-                      asChild
-                      className="flex items-center justify-center hover:border-[var(--pixel-primary)]"
-                    >
-                      <div
-                        className="h-12 w-12 overflow-hidden border-4 border-[var(--pixel-border)] shadow-[4px_4px_0_0_var(--pixel-shadow)]"
-                        aria-label="Menu do usuario"
-                        title="Menu do usuario"
-                      >
-                        {avatarUrl ? (
-                          <Image
-                            src={avatarUrl}
-                            alt="Avatar"
-                            width={96}
-                            height={96}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-[var(--pixel-muted)] font-mono text-2xl text-[var(--pixel-subtext)]">
-                            {(user?.name ?? "?").charAt(0).toUpperCase()}
-                          </div>
-                        )}
-                      </div>
-                    </DropdownMenuTrigger>
-                  </TooltipTrigger>
-                  <TooltipContent>{user?.name ?? "Você"}</TooltipContent>
-                </Tooltip>
-                <DropdownMenuContent
-                  align="end"
-                  className="w-45 flex flex-col items-center justify-center bg-pixel-card retro-border border-2 rounded-lg"
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="app-icon-button app-avatar"
+                  aria-label="Menu do usuario"
+                  title={user?.name ?? "Você"}
                 >
-                  <DropdownMenuGroup>
-                    <DropdownMenuItem>
-                      <Link
-                        href="/profile"
-                        className="block w-full px-3 py-2 font-mono text-[0.6rem] uppercase hover:bg-muted"
-                      >
-                        Meu Perfil
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href="/avaliar"
-                        className="block w-full px-3 py-2 font-mono text-[0.6rem] uppercase hover:bg-muted"
-                      >
-                        Avaliar o app
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={signOut}>
-                      <div className="block w-full px-3 py-2 text-left font-mono text-[0.6rem] uppercase text-red-500 hover:bg-muted">
-                        Sair
-                      </div>
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </>
+                  {avatarUrl ? (
+                    <Image src={avatarUrl} alt="" width={96} height={96} />
+                  ) : (
+                    (user?.name ?? "?").charAt(0).toUpperCase()
+                  )}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" sideOffset={12} className="app-menu">
+                <DropdownMenuItem asChild>
+                  <Link href="/profile" className="app-menu-item">
+                    <UserRound size={18} />
+                    Meu perfil
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/avaliar" className="app-menu-item">
+                    <MessageSquareHeart size={18} />
+                    Avaliar o app
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={signOut} className="app-menu-item" data-tone="danger">
+                  <LogOut size={18} />
+                  Sair
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
         </div>
       </div>
     </header>
   );
 };
+
+/** Esconde a placa ao descer e mostra ao subir. Mexe só no atributo, sem renderizar a cada rolagem. */
+function useHideOnScroll(ref: React.RefObject<HTMLElement | null>, enabled: boolean) {
+  useEffect(() => {
+    const header = ref.current;
+    if (!header) return;
+    header.dataset.hidden = "false";
+    if (!enabled) return;
+
+    let last = window.scrollY;
+    function onScroll() {
+      const top = window.scrollY;
+      if (Math.abs(top - last) < 8) return;
+      header!.dataset.hidden = String(top > last && top > 120);
+      last = top;
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [ref, enabled]);
+}

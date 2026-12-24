@@ -14,26 +14,185 @@
   z-index: -1;
   overflow: hidden;
 }
-.auth-backdrop picture {
-  opacity: 0;
-  transition: opacity var(--d-3) var(--ease);
+/* Caixa na proporção da arte: o que fica por cima é posicionado em % dela. */
+.auth-stage {
+  --stage-w: max(100vw, 100svh * 2752 / 1536);
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--stage-w);
+  aspect-ratio: 2752 / 1536;
+  translate: 0 -50%;
+  container-type: inline-size;
+  transform-origin: 30% 58%;
+  transition: scale 1.6s var(--ease);
 }
-.auth-backdrop picture[data-active="true"] {
+/* Entrada liberada: a câmera avança para dentro do lugar. */
+.auth-scene[data-status="success"] .auth-stage {
+  scale: 1.14;
+}
+.auth-layer {
+  position: absolute;
+  /* Folga para o deslocamento do ponteiro não mostrar a borda. */
+  inset: -1%;
+  opacity: 0;
+  transform: translate(calc(var(--px, 0) * -1.2%), calc(var(--py, 0) * -1%));
+  transition:
+    opacity var(--d-3) var(--ease),
+    transform 0.6s var(--ease);
+}
+.auth-layer[data-active="true"] {
   opacity: 1;
 }
 @starting-style {
-  .auth-backdrop picture + picture[data-active="true"] {
+  .auth-layer + .auth-layer[data-active="true"] {
     opacity: 0;
   }
 }
-.auth-backdrop img {
+.auth-layer img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: left center;
 }
+
+.auth-lamp {
+  position: absolute;
+  width: 13cqw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 214 120 / 0.6),
+    rgb(255 176 70 / 0.22) 38%,
+    transparent 68%
+  );
+  mix-blend-mode: screen;
+  animation: auth-lamp 4.2s ease-in-out infinite;
+}
+
+/* Nuvens e o barco cruzam só o céu à direita: somem antes de chegar às construções. */
+.auth-sky {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(90deg, transparent 57%, #000 68%);
+  transform: translate(calc(var(--px, 0) * -2.6%), calc(var(--py, 0) * -2%));
+  transition: transform 0.6s var(--ease);
+}
+.auth-drift {
+  position: absolute;
+  left: 100%;
+  aspect-ratio: 285 / 105;
+  background: center / contain no-repeat;
+  animation: auth-drift linear infinite;
+}
+.auth-drift[data-art="cloud-a"] {
+  background-image: url("/town/sprites/cloud-a.webp");
+}
+.auth-drift[data-art="cloud-b"] {
+  background-image: url("/town/sprites/cloud-b.webp");
+}
+.auth-drift[data-art="cloud-c"] {
+  background-image: url("/town/sprites/cloud-c.webp");
+}
+.auth-drift[data-art="sky-boat"] {
+  aspect-ratio: 195 / 185;
+  background-image: url("/town/sprites/sky-boat.webp");
+}
+
+.auth-nimbo {
+  position: absolute;
+  width: var(--nimbo-size);
+  translate: -50% -50%;
+  transform: translate(calc(var(--px, 0) * 14%), calc(var(--py, 0) * 9%));
+  transition:
+    transform 0.8s var(--ease),
+    left var(--d-3) var(--ease),
+    top var(--d-3) var(--ease);
+}
+.auth-nimbo::after {
+  content: "";
+  position: absolute;
+  inset: auto 24% -4%;
+  height: 5%;
+  border-radius: 50%;
+  background: rgb(59 42 99 / 0.24);
+  animation: auth-shadow 3.4s ease-in-out infinite alternate;
+}
+.auth-nimbo[data-counter="true"]::after {
+  display: none;
+}
+.auth-nimbo[data-counter="true"] {
+  transform: translateX(calc(var(--px, 0) * 5%));
+}
+.auth-nimbo[data-counter="true"] .auth-nimbo-window {
+  clip-path: inset(-40% -40% 8%);
+}
+.auth-nimbo-window {
+  display: block;
+}
+.auth-nimbo-body {
+  display: block;
+  animation:
+    auth-pop 0.36s var(--ease),
+    auth-float 3.4s ease-in-out infinite alternate;
+}
+.auth-bubble {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: max-content;
+  max-width: 26ch;
+  translate: -50% 0;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgb(255 250 240 / 0.96);
+  box-shadow: 0 8px 22px rgb(27 16 51 / 0.2);
+  font-size: clamp(15px, 0.95cqw, 20px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  animation: auth-pop 0.36s var(--ease);
+}
+.auth-bubble::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 7px);
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  rotate: 45deg;
+}
+
+.auth-petal {
+  position: absolute;
+  top: -24px;
+  border-radius: 70% 0;
+  background: #f7c4e3;
+  opacity: 0.85;
+  animation: auth-petal linear infinite;
+}
+.auth-firefly {
+  position: absolute;
+  width: 1.2cqw;
+  aspect-ratio: 1;
+  background: url("/town/sprites/firefly.webp") center / contain no-repeat;
+  animation: auth-firefly 6s ease-in-out infinite alternate;
+}
+.auth-star {
+  position: absolute;
+  top: 9%;
+  left: 88%;
+  width: 7cqw;
+  aspect-ratio: 4;
+  background: url("/town/sprites/shooting-star.webp") center / contain no-repeat;
+  opacity: 0;
+  animation: auth-star 11s linear 2s infinite;
+}
+
 .auth-brand {
   position: absolute;
   top: 16px;
@@ -67,9 +226,34 @@
   font-size: 15px;
 }
 
+/* Monitor grande: o painel cresce e sai da borda. */
+@media (min-width: 1800px) {
+  .auth-main {
+    padding-inline-end: 9vw;
+  }
+  .auth-panel {
+    zoom: 1.2;
+  }
+}
+
 @media (max-width: 860px) {
-  .auth-backdrop img {
+  .auth-stage {
+    inset: 0;
+    width: auto;
+    aspect-ratio: auto;
+    translate: none;
+  }
+  .auth-layer {
+    inset: 0;
+  }
+  .auth-layer img {
     object-position: center top;
+  }
+  /* No retrato o Nimbo e os lampiões já estão pintados na arte. */
+  .auth-lamp,
+  .auth-nimbo,
+  .auth-sky {
+    display: none;
   }
   /* A arte aparece no topo e o formulário entra sobre as nuvens. */
   .auth-main {
@@ -82,18 +266,120 @@
   }
 }
 
+/* Erro: o painel balança uma vez, como uma porta trancada. */
+.auth-panel[data-status="error"] {
+  animation: auth-locked 0.42s var(--ease);
+}
+
 @keyframes auth-panel {
   from {
     opacity: 0;
     transform: translateY(12px);
   }
 }
+@keyframes auth-locked {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+@keyframes auth-lamp {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  42% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 0.8;
+  }
+  56% {
+    opacity: 0.96;
+  }
+}
+@keyframes auth-drift {
+  to {
+    transform: translateX(-125cqw);
+  }
+}
+@keyframes auth-float {
+  from {
+    transform: translateY(3%);
+  }
+  to {
+    transform: translateY(-4%);
+  }
+}
+@keyframes auth-shadow {
+  to {
+    transform: scaleX(0.8);
+    opacity: 0.6;
+  }
+}
+@keyframes auth-pop {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+@keyframes auth-petal {
+  to {
+    transform: translate(-16vw, 108svh) rotate(540deg);
+  }
+}
+@keyframes auth-firefly {
+  0% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.35;
+    transform: translate(2.4cqw, -3cqw);
+  }
+}
+@keyframes auth-star {
+  0% {
+    opacity: 0;
+    transform: rotate(-24deg);
+  }
+  2% {
+    opacity: 1;
+  }
+  8%,
+  100% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(-30cqw);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-backdrop picture {
+  .auth-layer,
+  .auth-stage,
+  .auth-nimbo {
     transition: none;
   }
-  .auth-panel {
+  .auth-scene[data-status="success"] .auth-stage {
+    scale: none;
+  }
+  .auth-panel,
+  .auth-panel[data-status],
+  .auth-lamp,
+  .auth-drift,
+  .auth-nimbo::after,
+  .auth-nimbo-body,
+  .auth-bubble {
     animation: none;
+  }
+  .auth-petal,
+  .auth-star,
+  .auth-firefly {
+    display: none;
   }
 }

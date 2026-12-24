@@ -6,6 +6,7 @@ import Link from "next/link";
 import { TownButton } from "@/components/town/TownButton";
 import { TownNotice, TownPasswordField } from "@/components/town/TownForm";
 import { AuthPanel } from "@/features/auth/components/AuthPanel";
+import { authStatus } from "@/features/auth/components/auth-status";
 
 export function ResetPasswordScreen() {
   const router = useRouter();
@@ -84,6 +85,7 @@ export function ResetPasswordScreen() {
       place="Chaveiro da cidade"
       title="Faça uma chave nova"
       lead="Crie uma nova senha para voltar ao app."
+      status={authStatus({ loading, error, success })}
     >
       <form onSubmit={handleSubmit} className="auth-form">
         {(tokenError || !token) && (

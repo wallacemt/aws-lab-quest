@@ -16,6 +16,9 @@ import { APP_VERSION } from "@/lib/app-version";
 import BottomNav from "../ui/bottom-nav";
 import TownLoading from "@/components/town/TownLoading";
 import { Header } from "@/components/layout/header";
+import { AppSky } from "@/components/layout/AppSky";
+import { PixelDialog } from "@/components/ui/pixel-dialog";
+import "@/components/layout/shell.css";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { AdminModePickerModal } from "@/components/layout/AdminModePickerModal";
 import Link from "next/link";
@@ -278,17 +281,18 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
             <div className="absolute inset-0 backdrop-blur-[2px] bg-black/30" />
           </div>
         )}
-        <div className="pixel-bg-adaptive relative z-10 min-h-screen pb-28">
+        <AppSky />
+        <div className="town-app pixel-bg-adaptive relative z-10 min-h-screen pb-28">
           <Header />
           {simHydrated && simulatedExamActive && pathname !== "/simulado" && (
-            <div className="border-b-2 border-red-500 bg-red-900/20 px-4 py-2 text-center font-mono text-[10px] uppercase text-red-300">
-              Simulado em andamento. Navegacao bloqueada ate finalizar a prova.
-            </div>
+            <p className="app-alert" role="status">
+              Simulado em andamento. A navegação volta quando você finalizar a prova.
+            </p>
           )}
           {arenaBattleActive && (
-            <div className="flex flex-wrap items-center justify-center gap-3 border-b-2 border-orange-500 bg-orange-900/20 px-4 py-2 text-center font-mono text-[10px] uppercase text-orange-300">
-              <span>Batalha em andamento. Navegacao bloqueada ate finalizar ou abandonar.</span>
-              <button type="button" onClick={handleAbandonBattle} className="underline">
+            <div className="app-alert" role="status">
+              <span>Batalha em andamento. Finalize ou abandone para voltar a navegar.</span>
+              <button type="button" onClick={handleAbandonBattle} className="min-h-11 underline">
                 Abandonar
               </button>
             </div>
@@ -296,45 +300,38 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
           {children}
           {pathname !== "/simulado" && pathname !== arenaSession?.path && (
             <>
-              <footer className="pb-2 pt-0 text-center">
+              <footer className="relative pb-2 pt-6 text-center font-reading text-sm text-pixel-subtext">
                 <Link
                   href="/privacidade"
-                  className="font-mono text-[9px] uppercase text-[var(--pixel-subtext)] opacity-60 hover:opacity-100"
+                  className="underline underline-offset-4 hover:text-pixel-text"
                 >
-                  Politica de Privacidade
+                  Política de Privacidade
                 </Link>
-                <p className="mt-1 font-mono text-[9px] uppercase text-[var(--pixel-subtext)] opacity-40">
-                  v{APP_VERSION}
-                </p>
+                <p className="mt-1">v{APP_VERSION}</p>
               </footer>
               <BottomNav />
             </>
           )}
         </div>
 
-        {recoveredExamDialogOpen && (
-          <div
-            className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4"
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="w-full max-w-md space-y-4 border-2 border-[var(--pixel-border)] bg-[var(--pixel-card)] p-4 shadow-[6px_6px_0_0_var(--pixel-shadow)]">
-              <p className="font-mono text-xs uppercase text-[var(--pixel-primary)]">
-                Simulado pendente detectado
-              </p>
-              <p className="font-[var(--font-body)] text-sm text-[var(--pixel-text)]">
-                Encontramos uma sessao de simulado anterior. Voce pode retomar agora ou limpar a
-                sessao para seguir navegando no app.
-              </p>
-              <div className="flex flex-wrap justify-end gap-2">
-                <PixelButton variant="ghost" onClick={handleClearRecoveredExam}>
-                  Limpar sessao
-                </PixelButton>
-                <PixelButton onClick={handleResumeRecoveredExam}>Retomar simulado</PixelButton>
-              </div>
-            </div>
+        <PixelDialog
+          open={recoveredExamDialogOpen}
+          onOpenChange={() => undefined}
+          dismissible={false}
+          title="Você tem um simulado pendente"
+          describedBy="recovered-exam"
+        >
+          <p id="recovered-exam" className="font-reading text-base text-pixel-text">
+            Encontramos um simulado que você não terminou. Retome agora ou descarte para continuar
+            navegando.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-end gap-3">
+            <PixelButton variant="ghost" onClick={handleClearRecoveredExam}>
+              Descartar
+            </PixelButton>
+            <PixelButton onClick={handleResumeRecoveredExam}>Retomar simulado</PixelButton>
           </div>
-        )}
+        </PixelDialog>
       </>
     );
   }

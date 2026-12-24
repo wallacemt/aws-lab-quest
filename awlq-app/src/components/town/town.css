@@ -107,6 +107,26 @@
   }
 }
 
+/* Brilho em varredura do botão principal, como na landing. */
+.town-button[data-variant="primary"] {
+  position: relative;
+  overflow: hidden;
+}
+.town-button[data-variant="primary"]::after {
+  content: "";
+  position: absolute;
+  inset: -4px auto -4px 0;
+  width: 34%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  transform: translateX(-120%);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .town-button[data-variant="primary"]:not(:disabled):hover::after {
+    transform: translateX(400%);
+    transition: transform 0.8s var(--ease);
+  }
+}
+
 /* Campos */
 .town-label {
   display: block;
@@ -130,6 +150,17 @@
   font-size: 16px;
   font-weight: 500;
   color: var(--ink);
+  transition: border-color var(--d-1) var(--ease);
+}
+.town-input:focus {
+  border-color: var(--lilac-d);
+}
+/* Só depois que a pessoa mexeu no campo. */
+.town-input:user-invalid {
+  border-color: var(--danger);
+}
+.town-input:required:user-valid {
+  border-color: var(--success);
 }
 .town-input::placeholder {
   color: #6d5f86;

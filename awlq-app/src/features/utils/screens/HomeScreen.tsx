@@ -27,7 +27,7 @@ const DAILY_QUIZ_MODE: GameMode = {
 function SectionDivider({ title }: { title: string }) {
   return (
     <div className="flex items-center gap-3 mb-6">
-      <h3 className="font-mono text-xl md:text-2xl font-bold text-pixel-text uppercase tracking-widest whitespace-nowrap">
+      <h3 className="font-mono text-xl md:text-2xl font-bold text-pixel-text uppercase tracking-widest md:whitespace-nowrap">
         {title}
       </h3>
       <div className="flex-1 h-1 bg-pixel-border/10 rounded-full" />
@@ -60,7 +60,8 @@ function JornadaCard({ onClick }: { onClick: () => void }) {
             Jornada do Heroi
           </h3>
           <p className="text-pixel-subtext text-sm leading-relaxed">
-            Enfrente packs de simulado em ordem crescente de dificuldade. Derrote o BOSS e conquiste a certificacao.
+            Enfrente packs de simulado em ordem crescente de dificuldade. Derrote o BOSS e conquiste
+            a certificacao.
           </p>
         </div>
 
@@ -204,7 +205,9 @@ export function HomeScreen() {
     <AppLayout credits>
       <main className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8 xl:px-8">
         {/* Daily Quiz — highest-priority banner, shown only when unlocked and not yet done today */}
-        {dailyQuizState === "available" && <DailyQuizBanner onClick={() => router.push("/quiz-diario")} />}
+        {dailyQuizState === "available" && (
+          <DailyQuizBanner onClick={() => router.push("/quiz-diario")} />
+        )}
 
         {/* Welcome */}
         <section className="mb-8 md:mb-12 retro-border bg-pixel-card p-6 md:p-10 retro-shadow relative overflow-hidden">
@@ -218,10 +221,12 @@ export function HomeScreen() {
             <h2 className="font-mono text-3xl md:text-4xl font-bold text-pixel-text mb-2 uppercase tracking-tight">
               Bem-vindo{profile.name ? `, ${profile.name}` : ""}!
             </h2>
-            <p className="font-mono text-lg md:text-xl font-bold text-primary mb-4">{welcomeHeadline}</p>
+            <p className="font-mono text-lg md:text-xl font-bold text-primary mb-4">
+              {welcomeHeadline}
+            </p>
             <p className="text-pixel-subtext text-base md:text-lg max-w-2xl">
-              Escolha um modo abaixo para iniciar seu treinamento. Ganhe XP, conquiste badges e prepare-se para a
-              certificação AWS.
+              Escolha um modo abaixo para iniciar seu treinamento. Ganhe XP, conquiste badges e
+              prepare-se para a certificação AWS.
             </p>
           </div>
         </section>
