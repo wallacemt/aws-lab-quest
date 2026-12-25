@@ -15,22 +15,22 @@ export const JORNADA_MODE: GameMode = {
   cta: "Entrar na Jornada",
 };
 
-/** Lugar da cidade de cada ferramenta. A ilustração fica em /town/places/<id>.webp. */
+/** Lugar da cidade de cada ferramenta. A ilustração fica em /town/modes/<id>.webp. */
 export const PLACE_NAMES: Record<string, string> = {
   simulado: "Casa das provas",
   lab: "Oficina dos Labs",
   kc: "Mesa de estudos",
   revisao: "Sala de leitura",
   flashcards: "Loja de cards",
-  sprint: "Café da cidade",
+  sprint: "Bonde expresso",
   arena: "Arena",
   trilhas: "Caminho das nuvens",
   "desafio-semanal": "Praça do Pódio",
   biblioteca: "Biblioteca",
   mentor: "Torre da coruja",
-  noticias: "Mural da cidade",
-  "quiz-diario": "Janela do Nimbo",
-  jornada: "Mural de troféus",
+  noticias: "Central dos correios",
+  "quiz-diario": "Sótão do Nimbo",
+  jornada: "Castelo da tempestade",
 };
 
 type Box = { left: number; top: number; width: number; height: number };
@@ -40,10 +40,12 @@ export type StreetBuilding = {
   label: string;
   /** O que o Nimbo diz ao chegar. */
   line: string;
-  /** Área do prédio em % de main-street.webp. */
+  /** Área do prédio em % de city-square.webp. */
   box: Box;
-  /** Área em % de main-street-mobile.webp. A arte do celular só tem três prédios. */
+  /** Área em % de city-square-mobile.webp. O correio não aparece na arte do celular. */
   mobile?: Box;
+  /** No celular as placas alternam entre o alto e a porta, para caberem lado a lado. */
+  highSign?: boolean;
 };
 
 export const STREET_BUILDINGS: StreetBuilding[] = [
@@ -51,46 +53,52 @@ export const STREET_BUILDINGS: StreetBuilding[] = [
     id: "arena",
     label: "Arena",
     line: "Pronto para enfrentar um boss?",
-    box: { left: 0.5, top: 25, width: 17.5, height: 36.5 },
-    mobile: { left: 0, top: 50, width: 28, height: 33 },
+    box: { left: 0.8, top: 20, width: 17.4, height: 41 },
+    mobile: { left: 1, top: 36, width: 21, height: 17 },
   },
   {
     id: "desafio-semanal",
     label: "Desafio",
     line: "O troféu da semana está aqui.",
-    box: { left: 18.5, top: 30, width: 11, height: 31.5 },
-    mobile: { left: 73, top: 53, width: 27, height: 30 },
+    box: { left: 19.2, top: 31, width: 10, height: 30 },
+    mobile: { left: 82, top: 37.5, width: 17, height: 15.5 },
+    highSign: true,
   },
   {
     id: "simulado",
     label: "Simulado",
     line: "Vamos treinar para a prova?",
-    box: { left: 30, top: 34, width: 11.3, height: 27.5 },
+    box: { left: 30.2, top: 31, width: 11, height: 30 },
+    mobile: { left: 23, top: 38, width: 14, height: 15 },
+    highSign: true,
   },
   {
     id: "biblioteca",
     label: "Biblioteca",
     line: "Tem material novo nas estantes?",
-    box: { left: 41.8, top: 12, width: 19.6, height: 49.5 },
-    mobile: { left: 28, top: 42, width: 45, height: 41 },
+    box: { left: 42, top: 10, width: 19.5, height: 51 },
+    mobile: { left: 37, top: 30, width: 26, height: 23 },
   },
   {
     id: "mentor",
     label: "Mentor",
     line: "A coruja sabe por onde ir.",
-    box: { left: 62.3, top: 6, width: 11.3, height: 55.5 },
+    box: { left: 62.6, top: 8, width: 9.8, height: 53 },
+    mobile: { left: 63, top: 34, width: 10.5, height: 19 },
+    highSign: true,
   },
   {
     id: "flashcards",
     label: "Flashcards",
     line: "Hora de refrescar a memória.",
-    box: { left: 74, top: 34, width: 14, height: 27.5 },
+    box: { left: 73.4, top: 30, width: 13.2, height: 31 },
+    mobile: { left: 73, top: 41, width: 13, height: 12 },
   },
   {
     id: "noticias",
     label: "Notícias",
     line: "Chegou carta da AWS!",
-    box: { left: 88.5, top: 31, width: 11, height: 30.5 },
+    box: { left: 87.8, top: 27, width: 12, height: 34 },
   },
 ];
 

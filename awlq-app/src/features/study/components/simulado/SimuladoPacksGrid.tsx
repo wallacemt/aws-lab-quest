@@ -103,7 +103,8 @@ export function SimuladoPacksGrid({
     return true;
   });
   const sorted = [...byDifficulty].sort((a, b) => {
-    if (packsSort === "oldest") return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    if (packsSort === "oldest")
+      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
     if (packsSort === "name_az") return a.name.localeCompare(b.name);
     if (packsSort === "score_desc") return (b.bestScore ?? -1) - (a.bestScore ?? -1);
     return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
@@ -146,7 +147,13 @@ export function SimuladoPacksGrid({
                   : "border-[var(--pixel-border)] text-[var(--pixel-subtext)] hover:border-[var(--pixel-primary)]/50",
               ].join(" ")}
             >
-              {f === "all" ? "Todos" : f === "todo" ? "Pend." : f === "done" ? "Feitos" : "AWS Skill Builder"}
+              {f === "all"
+                ? "Todos"
+                : f === "todo"
+                  ? "Pend."
+                  : f === "done"
+                    ? "Feitos"
+                    : "AWS Skill Builder"}
             </button>
           ))}
 
@@ -193,7 +200,9 @@ export function SimuladoPacksGrid({
                     {v === "grid" ? "⊞" : "☰"}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>{v === "grid" ? "Visualização em grade" : "Visualização em lista"}</TooltipContent>
+                <TooltipContent>
+                  {v === "grid" ? "Visualização em grade" : "Visualização em lista"}
+                </TooltipContent>
               </Tooltip>
             ))}
             <Tooltip>
@@ -246,7 +255,11 @@ export function SimuladoPacksGrid({
 
       {error && <p className="font-[var(--font-body)] text-sm text-red-300">{error}</p>}
 
-      {packsLoading && <p className="font-mono text-xs uppercase text-[var(--pixel-subtext)]">Carregando packs...</p>}
+      {packsLoading && (
+        <p className="font-mono text-xs uppercase text-[var(--pixel-subtext)]">
+          Carregando packs...
+        </p>
+      )}
 
       {!packsLoading && packs.length === 0 && (
         <div className="border border-[var(--pixel-border)] bg-[var(--pixel-bg)] p-6 text-center">
@@ -255,11 +268,11 @@ export function SimuladoPacksGrid({
               ? "Nenhum pack pendente."
               : packsFilter === "done"
                 ? "Nenhum pack realizado ainda."
-                : "Nenhum pack disponivel para sua certificacao."}
+                : "Nenhum pack disponível para sua certificação."}
           </p>
           {packsFilter === "all" && (
             <p className="mt-2 font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">
-              Um administrador precisa gerar packs de simulado para sua certificacao.
+              Um administrador precisa gerar packs de simulado para sua certificação.
             </p>
           )}
         </div>
@@ -292,10 +305,20 @@ export function SimuladoPacksGrid({
               {packsView === "list" ? (
                 /* List row layout */
                 <div className="flex min-h-[5.5rem] items-stretch relative">
-                   {pack.isSkillBuilder && <div className="p-2 absolute bottom-0 right-0"><SkillBuilderBadge /></div>}
+                  {pack.isSkillBuilder && (
+                    <div className="p-2 absolute bottom-0 right-0">
+                      <SkillBuilderBadge />
+                    </div>
+                  )}
                   <div className="relative w-24 h-[88px] shrink-0 overflow-hidden border-r border-[var(--pixel-border)]">
                     {pack.artworkUrl ? (
-                      <Image src={pack.artworkUrl} alt={pack.name} fill sizes="96px" className="object-cover" />
+                      <Image
+                        src={pack.artworkUrl}
+                        alt={pack.name}
+                        fill
+                        sizes="96px"
+                        className="object-cover"
+                      />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-[var(--pixel-primary)]/10">
                         <span className="font-mono text-2xl font-bold text-[var(--pixel-primary)]">
@@ -308,19 +331,26 @@ export function SimuladoPacksGrid({
                   <div className="flex min-w-0 flex-1 flex-col justify-between p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate font-mono text-xs font-bold text-[var(--pixel-primary)]">{pack.name}</p>
+                        <p className="truncate font-mono text-xs font-bold text-[var(--pixel-primary)]">
+                          {pack.name}
+                        </p>
                         <p className="font-mono text-[10px] text-[var(--pixel-subtext)]">
-                          {pack.questionCount} questoes · {timeAgo(pack.createdAt)}
+                          {pack.questionCount} questões · {timeAgo(pack.createdAt)}
                           {" · "}
                           <span
-                            className={pack.difficultyScore === 10 ? "text-yellow-400" : "text-[var(--pixel-subtext)]"}
+                            className={
+                              pack.difficultyScore === 10
+                                ? "text-yellow-400"
+                                : "text-[var(--pixel-subtext)]"
+                            }
                           >
                             {pack.difficultyScore === 10 ? "BOSS ⚡" : `${pack.difficultyScore}/10`}
                           </span>
                         </p>
                         {done && (
                           <p className="mt-0.5 font-mono text-[10px] text-[var(--pixel-subtext)]">
-                            Melhor: <span className="text-[var(--pixel-text)]">{pack.bestScore}%</span>
+                            Melhor:{" "}
+                            <span className="text-[var(--pixel-text)]">{pack.bestScore}%</span>
                             {" · "}
                             Tent.: <span className="text-[var(--pixel-text)]">{pack.attempts}</span>
                           </p>
@@ -330,7 +360,9 @@ export function SimuladoPacksGrid({
                         <span
                           className={[
                             "shrink-0 border px-2 py-0.5 font-mono text-[10px] uppercase",
-                            passed ? "border-green-700 text-green-400" : "border-yellow-700 text-yellow-400",
+                            passed
+                              ? "border-green-700 text-green-400"
+                              : "border-yellow-700 text-yellow-400",
                           ].join(" ")}
                         >
                           {passed ? "Aprovado" : "Reprovado"}
@@ -394,7 +426,9 @@ export function SimuladoPacksGrid({
                   <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-3">
                     <div className="flex items-end justify-between gap-2">
-                      <p className="font-mono text-sm font-bold leading-tight text-primary drop-shadow">{pack.name}</p>
+                      <p className="font-mono text-sm font-bold leading-tight text-primary drop-shadow">
+                        {pack.name}
+                      </p>
                       {done && (
                         <span
                           className={[
@@ -421,7 +455,7 @@ export function SimuladoPacksGrid({
                     )}
 
                     <p className="font-mono text-[10px] text-white/50">
-                      {pack.questionCount} questoes · {timeAgo(pack.createdAt)}
+                      {pack.questionCount} questões · {timeAgo(pack.createdAt)}
                       {" · "}
                       <span className={pack.difficultyScore === 10 ? "text-yellow-400" : ""}>
                         {pack.difficultyScore === 10 ? "BOSS ⚡" : `${pack.difficultyScore}/10`}
@@ -460,7 +494,7 @@ export function SimuladoPacksGrid({
                           onClick={() => onToggleHistory(isExpanded ? null : pack.id)}
                           className="border border-white/30 bg-black/40 px-3 py-1.5 font-mono text-[10px] uppercase text-white/60 backdrop-blur-sm hover:text-white/90"
                         >
-                          {isExpanded ? "Fechar" : `Historico (${pack.attempts})`}
+                          {isExpanded ? "Fechar" : `Histórico (${pack.attempts})`}
                         </button>
                       )}
                     </div>
@@ -479,7 +513,7 @@ export function SimuladoPacksGrid({
                       <div>
                         <p className="font-mono text-xs text-[var(--pixel-primary)]">{pack.name}</p>
                         <p className="mt-0.5 font-mono text-[10px] text-[var(--pixel-subtext)]">
-                          {pack.questionCount} questoes · {timeAgo(pack.createdAt)}
+                          {pack.questionCount} questões · {timeAgo(pack.createdAt)}
                           {" · "}
                           <span className={pack.difficultyScore === 10 ? "text-yellow-400" : ""}>
                             {pack.difficultyScore === 10 ? "BOSS ⚡" : `${pack.difficultyScore}/10`}
@@ -491,7 +525,9 @@ export function SimuladoPacksGrid({
                       <span
                         className={[
                           "shrink-0 border px-2 py-0.5 font-mono text-[10px] uppercase",
-                          passed ? "border-green-700 text-green-400" : "border-yellow-700 text-yellow-400",
+                          passed
+                            ? "border-green-700 text-green-400"
+                            : "border-yellow-700 text-yellow-400",
                         ].join(" ")}
                       >
                         {passed ? "Aprovado" : "Reprovado"}
@@ -505,7 +541,8 @@ export function SimuladoPacksGrid({
                         Melhor: <span className="text-[var(--pixel-text)]">{pack.bestScore}%</span>
                       </span>
                       <span>
-                        Tentativas: <span className="text-[var(--pixel-text)]">{pack.attempts}</span>
+                        Tentativas:{" "}
+                        <span className="text-[var(--pixel-text)]">{pack.attempts}</span>
                       </span>
                     </div>
                   )}
@@ -542,7 +579,7 @@ export function SimuladoPacksGrid({
                         onClick={() => onToggleHistory(isExpanded ? null : pack.id)}
                         className="border border-[var(--pixel-border)] px-3 py-1.5 font-mono text-[10px] uppercase text-[var(--pixel-subtext)] hover:border-[var(--pixel-primary)]/50"
                       >
-                        {isExpanded ? "Fechar" : `Historico (${pack.attempts})`}
+                        {isExpanded ? "Fechar" : `Histórico (${pack.attempts})`}
                       </button>
                     )}
                   </div>

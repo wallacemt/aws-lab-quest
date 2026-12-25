@@ -4,15 +4,16 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "AWS Quest",
     short_name: "AWS Quest",
-    description: "Gamificacao retro para laboratorios AWS com quests, badges, historico e leaderboard.",
+    description:
+      "Gamificacao retro para laboratorios AWS com quests, badges, historico e leaderboard.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0f172a",
-    theme_color: "#f59e0b",
+    background_color: "#140b2e",
+    theme_color: "#ff9900",
     lang: "pt-BR",
     icons: [
       {
-        src: "/icon.png",
+        src: "/town/brand/lq-icon-512.png",
         sizes: "512x512",
         type: "image/png",
       },

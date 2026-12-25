@@ -17,9 +17,16 @@ versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Rua principal na tela inicial: cada prédio leva a uma ferramenta e o Nimbo anda até o prédio apontado ([#161](https://github.com/wallacemt/aws-lab-quest/issues/161)).
 - Nível, sequência de estudo e próximos passos do dia na tela inicial ([#161](https://github.com/wallacemt/aws-lab-quest/issues/161)).
 - Cabeçalho em placa que some ao descer a página e volta ao subir ([#85](https://github.com/wallacemt/aws-lab-quest/issues/85), [#160](https://github.com/wallacemt/aws-lab-quest/issues/160)).
+- Destaques nas questões do simulado: marque trechos do enunciado e das alternativas, com anotação. Ficam salvos na retomada e aparecem na revisão e no histórico ([#175](https://github.com/wallacemt/aws-lab-quest/issues/175)).
+- Capa ilustrada em cada modo de estudo, com uma arte só dele ([#163](https://github.com/wallacemt/aws-lab-quest/issues/163)).
+- Botão de voltar e nome da tela no cabeçalho ([#163](https://github.com/wallacemt/aws-lab-quest/issues/163)).
+- Jornada do Herói em seção de destaque na tela inicial ([#163](https://github.com/wallacemt/aws-lab-quest/issues/163)).
 
 ### Alterado
 
+- Praça da cidade no lugar da rua na tela inicial, com arte própria do app, pombos, fonte e profundidade que acompanha o cursor ([#163](https://github.com/wallacemt/aws-lab-quest/issues/163)).
+- Cabeçalho mais compacto, em vidro translúcido ([#163](https://github.com/wallacemt/aws-lab-quest/issues/163)).
+- Ícone do app e da aba com a marca do Lab Quest ([#163](https://github.com/wallacemt/aws-lab-quest/issues/163)).
 - Cartões da tela inicial ilustrados com o lugar de cada ferramenta na cidade e clicáveis por inteiro ([#161](https://github.com/wallacemt/aws-lab-quest/issues/161)).
 - Login, cadastro, recuperação de senha e login administrativo agora são lugares da cidade na nuvem ([#159](https://github.com/wallacemt/aws-lab-quest/issues/159)).
 - Cenas de login para desktop refeitas em alta resolução ([#160](https://github.com/wallacemt/aws-lab-quest/issues/160)).
@@ -27,6 +34,10 @@ versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- Desafio semanal só aparece na tela inicial quando há um aberto.
+- Avisos do simulado, do KC e da revisão ficam legíveis no tema claro, e os textos dessas telas ganham os acentos que faltavam.
+- Questões marcadas para revisão continuam marcadas ao abrir o simulado no histórico.
+- Botões e rótulos com maiúsculas acentuadas usam a fonte de leitura e não misturam mais letras minúsculas.
 - Títulos da tela inicial não criam mais rolagem horizontal no celular.
 - Texto sobre botões coloridos mantém contraste nos temas personalizados.
 - Nimbo reage ao erro de login com o cursor no campo de senha e ao login com Google ou GitHub.

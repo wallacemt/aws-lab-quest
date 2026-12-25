@@ -22,12 +22,13 @@ export function KCSummaryCard({ summary, onNewKC, onGoHome }: Props) {
     <PixelCard className="space-y-4 border-[var(--pixel-accent)] bg-[var(--pixel-accent)]/10">
       <p className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]">KC Finalizado</p>
       <p className="font-[var(--font-body)] text-base">
-        Pontuacao: {summary.scorePercent}% ({summary.correct}/{summary.total}) · +{summary.gainedXp} XP
+        Pontuacao: {summary.scorePercent}% ({summary.correct}/{summary.total}) · +{summary.gainedXp}{" "}
+        XP
       </p>
       <p className="font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">
         {summary.historySaved
-          ? "Resultado salvo no historico com sucesso."
-          : "Resultado concluido, mas nao foi possivel salvar no historico."}
+          ? "Resultado salvo no histórico com sucesso."
+          : "Resultado concluído, mas não foi possível salvar no histórico."}
       </p>
       <div className="flex flex-wrap justify-end gap-2">
         <PixelButton onClick={onNewKC}>Fazer outro KC</PixelButton>

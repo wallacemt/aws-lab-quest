@@ -1,4 +1,5 @@
 import type { AnswerOutcome } from "@/lib/study-answer-utils";
+import type { QuestionHighlight } from "@/lib/question-highlights";
 import type { QuestionOption } from "@/lib/types";
 
 export type ReviewItem = {
@@ -19,6 +20,7 @@ export type ReviewItem = {
   timeSpentSeconds?: number;
   confidence?: "high" | "medium" | "low";
   markedForReview?: boolean;
+  highlights?: QuestionHighlight[];
   removedFromBank?: boolean;
   flashcardSeed: {
     questionId: string;

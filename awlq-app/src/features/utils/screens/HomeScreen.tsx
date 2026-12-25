@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AppEntry } from "@/app/api/admin/home-config/route";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { HomeBoard } from "@/features/utils/components/home/HomeBoard";
+import { JornadaBanner } from "@/features/utils/components/home/JornadaBanner";
 import { PlaceCard } from "@/features/utils/components/home/PlaceCard";
 import { StreetScene } from "@/features/utils/components/home/StreetScene";
 import { getCertWelcomeHeadline } from "@/features/utils/data/cert-welcome-messages";
@@ -14,7 +15,7 @@ import {
   TOOLS_MODES,
   type GameMode,
 } from "@/features/utils/home-apps";
-import { DAILY_QUIZ_MODE, JORNADA_MODE, pickNextSteps } from "@/features/utils/home-places";
+import { DAILY_QUIZ_MODE, pickNextSteps } from "@/features/utils/home-places";
 import {
   fetchHomeApps,
   fetchJornadaCount,
@@ -25,6 +26,9 @@ import { useRealtimeChannel } from "@/hooks/useRealtimeLeaderboard";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { HOME_CONFIG_REALTIME_CHANNEL, HOME_CONFIG_REALTIME_EVENT } from "@/lib/realtime-constants";
 import "@/features/utils/components/home/home.css";
+
+/** Com menos packs que isso a tela da Jornada fica indisponível. */
+const JORNADA_MIN_STAGES = 5;
 
 type VisibleCard = { mode: GameMode; highlighted: boolean };
 
@@ -43,7 +47,7 @@ function getVisible(modes: GameMode[], config: AppEntry[]): VisibleCard[] {
 
 export function HomeScreen() {
   const { profile, hydrated } = useUserProfile();
-  const [showJornada, setShowJornada] = useState(false);
+  const [jornadaStages, setJornadaStages] = useState(0);
   const [config, setConfig] = useState<AppEntry[]>([]);
   const [today, setToday] = useState<Today | null>(null);
   // Só a consulta mais recente vale: uma resposta atrasada não sobrescreve dados novos.
@@ -71,9 +75,7 @@ export function HomeScreen() {
   useRealtimeChannel(HOME_CONFIG_REALTIME_CHANNEL, HOME_CONFIG_REALTIME_EVENT, fetchConfig);
 
   useEffect(() => {
-    void fetchJornadaCount().then((count) => {
-      if (count >= 5) setShowJornada(true);
-    });
+    void fetchJornadaCount().then(setJornadaStages);
   }, []);
 
   const refreshToday = useCallback(() => {
@@ -95,7 +97,10 @@ export function HomeScreen() {
 
   const study = getVisible(STUDY_MODES, config);
   const retention = getVisible(RETENTION_MODES, config);
-  const adventure = getVisible(ADVENTURE_MODES, config);
+  // Sem desafio aberto não há o que clicar: some da praça, dos cartões e das sugestões.
+  const adventure = getVisible(ADVENTURE_MODES, config).filter(
+    ({ mode }) => mode.id !== "desafio-semanal" || today?.weeklyChallenge,
+  );
   const tools = getVisible(TOOLS_MODES, config);
   const visible = [...study, ...retention, ...adventure, ...tools];
   const enabled = visible.map(({ mode }) => mode.id);
@@ -103,7 +108,6 @@ export function HomeScreen() {
   if (today && today.quiz !== "hidden") {
     retention.push({ mode: DAILY_QUIZ_MODE, highlighted: false });
   }
-  if (showJornada) adventure.push({ mode: JORNADA_MODE, highlighted: false });
 
   const steps =
     today &&
@@ -131,6 +135,7 @@ export function HomeScreen() {
             failed={today?.failed ?? false}
             onRetry={refreshToday}
           />
+          {jornadaStages >= JORNADA_MIN_STAGES && <JornadaBanner stages={jornadaStages} />}
           <Places title="Modos de estudo" cards={study} />
           <Places title="Retenção de conhecimento" cards={retention} />
           <Places title="Aventura e desafios" cards={adventure} />

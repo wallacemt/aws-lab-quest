@@ -8,7 +8,10 @@ import { LoadingForScreens } from "@/components/ui/loading-screens";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { PixelCard } from "@/components/ui/pixel-card";
 import { FeatureHelpButton } from "@/components/ui/feature-help-button";
-import { QuestionCardQuestion, QuestionOptionsCard } from "@/features/study/components/QuestionOptionsCard";
+import {
+  QuestionCardQuestion,
+  QuestionOptionsCard,
+} from "@/features/study/components/QuestionOptionsCard";
 import { QuestionSideNav } from "@/features/study/components/QuestionSideNav";
 import { useWeeklyChallenge } from "@/features/arena/hooks/useWeeklyChallenge";
 import { WeeklyChallengeQuestion } from "@/features/arena/services/arena-api";
@@ -34,8 +37,17 @@ function toCardQuestion(question: WeeklyChallengeQuestion): QuestionCardQuestion
 
 export function WeeklyChallengeScreen() {
   const router = useRouter();
-  const { state, answers, currentIndex, isSubmitting, start, selectAnswer, goToQuestion, submit, reload } =
-    useWeeklyChallenge();
+  const {
+    state,
+    answers,
+    currentIndex,
+    isSubmitting,
+    start,
+    selectAnswer,
+    goToQuestion,
+    submit,
+    reload,
+  } = useWeeklyChallenge();
 
   if (state.status === "loading" || state.status === "starting") {
     return <LoadingForScreens text="Carregando Desafio Semanal..." />;
@@ -57,17 +69,18 @@ export function WeeklyChallengeScreen() {
           <div className="flex items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-mono text-lg font-bold uppercase text-primary">Desafio Semanal</h1>
+                <h1 className="font-mono text-lg font-bold uppercase text-primary">
+                  Desafio Semanal
+                </h1>
                 <FeatureHelpButton
                   title="Desafio Semanal"
                   description="Um novo conjunto de questões liberado toda semana, igual para todos os jogadores. Responda enquanto o desafio estiver ativo para competir e ganhar XP extra."
                 />
               </div>
-              <p className="mt-1 font-mono text-xs text-pixel-subtext">Compita com todos os usuários</p>
+              <p className="mt-1 font-mono text-xs text-pixel-subtext">
+                Compita com todos os usuários
+              </p>
             </div>
-            <PixelButton variant="ghost" onClick={() => router.back()}>
-              ← Voltar
-            </PixelButton>
           </div>
 
           {state.status === "submitted" && (
@@ -125,11 +138,6 @@ export function WeeklyChallengeScreen() {
 
   return (
     <AppLayout>
-      <div className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-4">
-        <PixelButton variant="ghost" onClick={() => router.back()}>
-          ← Voltar
-        </PixelButton>
-      </div>
       <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
         <PixelCard className="flex flex-wrap items-center justify-between gap-2 border-primary bg-primary/10">
           <p className="font-mono text-[10px] uppercase text-primary">
@@ -141,7 +149,9 @@ export function WeeklyChallengeScreen() {
           <QuestionOptionsCard
             question={currentQuestion}
             answer={answers[currentQuestion.id]}
-            onSelect={(value) => selectAnswer(currentQuestion.id, Array.isArray(value) ? value[0] : value)}
+            onSelect={(value) =>
+              selectAnswer(currentQuestion.id, Array.isArray(value) ? value[0] : value)
+            }
             submitted={false}
             disabled={isSubmitting}
             questionLabel={`Questão ${currentIndex + 1} de ${state.questions.length}`}

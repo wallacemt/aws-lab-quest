@@ -25,6 +25,7 @@ beforeEach(() => {
     "/api/daily-quiz": () => ({ body: { quiz: null, completed: false } }),
     "/api/retention/flashcards": () => ({ body: { dueTotal: 2 } }),
     "/api/study/streak": () => ({ body: { streakDays: 3, studiedToday: true } }),
+    "/api/weekly-challenge": () => ({ body: { challenge: null } }),
   };
   vi.stubGlobal(
     "fetch",
@@ -47,6 +48,7 @@ describe("fetchToday", () => {
       quiz: "hidden",
       flashcardsDue: 2,
       streak: { streakDays: 3, studiedToday: true },
+      weeklyChallenge: false,
       failed: false,
     });
   });
@@ -76,6 +78,19 @@ describe("fetchToday", () => {
 });
 
 describe("HomeScreen", () => {
+  it("só mostra o desafio semanal quando há um aberto", async () => {
+    const { unmount } = render(<HomeScreen />);
+    await screen.findByText("2 cards para revisar hoje.");
+    expect(document.querySelector('a[href="/desafio-semanal"]')).toBeNull();
+    unmount();
+
+    replies["/api/weekly-challenge"] = () => ({ body: { challenge: { id: "c" } } });
+    render(<HomeScreen />);
+    await waitFor(() =>
+      expect(document.querySelectorAll('a[href="/desafio-semanal"]')).toHaveLength(2),
+    );
+  });
+
   it("omite nível e XP quando o perfil não carregou", async () => {
     Object.assign(profile, { username: "", totalXp: 0 });
     render(<HomeScreen />);

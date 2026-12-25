@@ -1,3 +1,4 @@
+import type { QuestionHighlight } from "@/lib/question-highlights";
 import { StudyExplanationResult } from "@/features/study/types";
 import {
   QuestionOption,
@@ -32,6 +33,7 @@ export type StudyAnswerSnapshotPayload = {
   timeSpentSeconds?: number;
   confidence?: "high" | "medium" | "low";
   markedForReview?: boolean;
+  highlights?: QuestionHighlight[];
   removedFromBank?: boolean;
   untrustedSnapshot?: boolean;
 };
@@ -146,7 +148,10 @@ async function parseJson<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
-export async function listStudyServices(params?: { withCount?: boolean; difficulty?: string }): Promise<StudyServiceItem[]> {
+export async function listStudyServices(params?: {
+  withCount?: boolean;
+  difficulty?: string;
+}): Promise<StudyServiceItem[]> {
   const searchParams = new URLSearchParams();
   if (params?.withCount) searchParams.set("withCount", "true");
   if (params?.difficulty) searchParams.set("difficulty", params.difficulty);
@@ -209,11 +214,16 @@ export async function pollKcGenerationStatus(params: {
 }): Promise<{ count: number; jobProcessed: boolean }> {
   const qs = new URLSearchParams({ requestId: params.requestId, topics: params.topics.join(",") });
   const response = await fetch(`/api/study/kc/generate-status?${qs.toString()}`);
-  const data = await parseJson<{ count?: number; jobProcessed?: boolean; error?: string }>(response);
+  const data = await parseJson<{ count?: number; jobProcessed?: boolean; error?: string }>(
+    response,
+  );
   return { count: data.count ?? 0, jobProcessed: data.jobProcessed ?? false };
 }
 
-export async function createSimuladoQuestions(params: { count: number; difficulties: TaskDifficulty[] }): Promise<{
+export async function createSimuladoQuestions(params: {
+  count: number;
+  difficulties: TaskDifficulty[];
+}): Promise<{
   questions: StudyQuestion[];
   certificationCode: string;
   examMinutes?: number;
@@ -253,7 +263,9 @@ export async function createSimuladoQuestionsFromPack(packId: string): Promise<{
   examMinutes?: number;
   examGuide?: SimuladoExamGuidePayload;
 }> {
-  const response = await fetch(`/api/study/simulado/pack-questions?packId=${encodeURIComponent(packId)}`);
+  const response = await fetch(
+    `/api/study/simulado/pack-questions?packId=${encodeURIComponent(packId)}`,
+  );
 
   const data = await parseJson<{
     packId?: string;
@@ -307,16 +319,20 @@ export async function fetchSimuladoExamGuide(): Promise<{
   };
 }
 
-export async function createStudyExplanation(payload: StudyExplainPayload): Promise<StudyExplanationResult> {
+export async function createStudyExplanation(
+  payload: StudyExplainPayload,
+): Promise<StudyExplanationResult> {
   const response = await fetch("/api/study/explain", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
 
-  const data = await parseJson<{ summary?: string; options?: Partial<Record<QuestionOption, string>>; error?: string }>(
-    response,
-  );
+  const data = await parseJson<{
+    summary?: string;
+    options?: Partial<Record<QuestionOption, string>>;
+    error?: string;
+  }>(response);
 
   if (!response.ok || !data.options) {
     throw new Error(data.error ?? "Nao foi possivel gerar explicacao da questao.");
@@ -328,7 +344,9 @@ export async function createStudyExplanation(payload: StudyExplainPayload): Prom
   };
 }
 
-export async function saveStudyHistory(payload: SaveStudyHistoryPayload): Promise<SaveStudyHistoryResult> {
+export async function saveStudyHistory(
+  payload: SaveStudyHistoryPayload,
+): Promise<SaveStudyHistoryResult> {
   const response = await fetch("/api/study/history", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -339,7 +357,12 @@ export async function saveStudyHistory(payload: SaveStudyHistoryPayload): Promis
     return { ok: false };
   }
 
-  type HistoryResponse = { item?: { id?: string; resultSummary?: StudyHistoryItem["resultSummary"] }; prevXp?: number; newXp?: number; newAchievements?: NewAchievementPayload[] };
+  type HistoryResponse = {
+    item?: { id?: string; resultSummary?: StudyHistoryItem["resultSummary"] };
+    prevXp?: number;
+    newXp?: number;
+    newAchievements?: NewAchievementPayload[];
+  };
   const data = await parseJson<HistoryResponse>(response).catch((): HistoryResponse => ({}));
 
   return {
@@ -425,7 +448,10 @@ export async function fetchStudyHistoryItemById(historyId: string): Promise<Stud
   return data.item;
 }
 
-export async function fetchWeakServices(params?: { take?: number; sample?: number }): Promise<WeakServiceItem[]> {
+export async function fetchWeakServices(params?: {
+  take?: number;
+  sample?: number;
+}): Promise<WeakServiceItem[]> {
   const searchParams = new URLSearchParams();
 
   if (typeof params?.take === "number") {
@@ -455,7 +481,9 @@ export async function fetchGapQuestions(params: {
   if (params.awsServiceId) searchParams.set("sid", params.awsServiceId);
 
   const response = await fetch(`/api/study/gap/questions?${searchParams.toString()}`);
-  const data = await parseJson<{ questions?: StudyAnswerSnapshotPayload[]; error?: string }>(response);
+  const data = await parseJson<{ questions?: StudyAnswerSnapshotPayload[]; error?: string }>(
+    response,
+  );
 
   if (!response.ok || data.error) {
     throw new Error(data.error ?? "Erro ao carregar questões do gap.");
@@ -470,7 +498,10 @@ export type GapProgress = {
   threshold: number;
 };
 
-export async function fetchGapProgress(params: { topic: string; awsServiceId: string | null }): Promise<GapProgress> {
+export async function fetchGapProgress(params: {
+  topic: string;
+  awsServiceId: string | null;
+}): Promise<GapProgress> {
   const searchParams = new URLSearchParams({ topic: params.topic });
   if (params.awsServiceId) searchParams.set("sid", params.awsServiceId);
 

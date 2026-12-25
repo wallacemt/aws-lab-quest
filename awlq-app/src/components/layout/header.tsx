@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   HelpCircle,
   LogOut,
   MessageSquareHeart,
@@ -13,11 +14,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { useSimulatedExam } from "@/hooks/useSimulatedExam";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useOnlineUsers } from "@/hooks/useOnlineUsers";
 import { useAuth } from "@/hooks/useAuth";
 import { ThemeToggle } from "../ui/theme-toggle";
 import { useAdminModeStore } from "@/stores/adminModeStore";
+import { useArenaBattleStore } from "@/stores/arenaBattleStore";
+import { getAppPlace } from "@/components/layout/app-places";
 
 import {
   DropdownMenu,
@@ -35,6 +38,10 @@ export const Header = () => {
   const { onlineCount } = useOnlineUsers();
   const { isActive: simulatedExamActive, remainingSeconds } = useSimulatedExam();
   const router = useRouter();
+  const place = getAppPlace(usePathname());
+  const inBattle = useArenaBattleStore((s) => Boolean(s.session));
+  // Na prova e na batalha a navegação fica travada: o botão só confundiria.
+  const canGoBack = place && !simulatedExamActive && !inBattle;
   const { avatarUrl, profile } = useUserProfile();
   const { setMode } = useAdminModeStore();
   const isAdmin = profile.role === "admin";
@@ -93,13 +100,26 @@ export const Header = () => {
   return (
     <header ref={headerRef} className="app-header">
       <div className="app-sign">
-        <Link href="/home" className="app-brand" aria-label="Lab Quest, início">
-          {/* eslint-disable-next-line @next/next/no-img-element -- SVG local */}
-          <img src="/town/brand/lq-symbol.svg" alt="" width={38} height={38} />
-          <span>Lab Quest</span>
-        </Link>
+        <div className="app-where">
+          {canGoBack && (
+            <Link
+              href={place.back.href}
+              className="app-back"
+              aria-label={`Voltar para ${place.back.label}`}
+            >
+              <ArrowLeft size={20} aria-hidden="true" />
+              <span>{place.back.label}</span>
+            </Link>
+          )}
+          <Link href="/home" className="app-brand" aria-label="Lab Quest, início">
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG local */}
+            <img src="/town/brand/lq-symbol.svg" alt="" width={32} height={32} />
+            {!place && <span>Lab Quest</span>}
+          </Link>
+          {place && <span className="app-title">{place.title}</span>}
+        </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
+        <div className="flex items-center gap-1 sm:gap-1.5">
           {simulatedExamActive ? (
             <span className="app-chip" data-tone="danger">
               Simulado {simTimerLabel}

@@ -4,6 +4,7 @@ import { createContext, Dispatch, SetStateAction, useContext } from "react";
 import { StudyAnswerMap, StudyExplanationResult } from "@/features/study";
 import { QuestionOption, StudyQuestion } from "@/lib/types";
 import { AnswerConfidence } from "@/features/retention/components/ConfidenceSelector";
+import type { QuestionHighlight } from "@/lib/question-highlights";
 import { ScoreOverviewData } from "@/types/questions";
 
 export type WeakServiceMetric = {
@@ -65,6 +66,7 @@ export type SimuladoContextType = {
   focusMode: boolean;
   isPaused: boolean;
   markedForReview: Set<string>;
+  highlightsByQuestion: Record<string, QuestionHighlight[]>;
   confirmedAnswers: Set<string>;
   allQuestionsAnswered: boolean;
   confidenceByQuestion: Record<string, AnswerConfidence>;
@@ -99,6 +101,7 @@ export type SimuladoContextType = {
   // Actions
   goToQuestion: (index: number) => Promise<void>;
   toggleMarkForReview: (questionId: string) => void;
+  setQuestionHighlights: (questionId: string, highlights: QuestionHighlight[]) => void;
   confirmAnswer: (questionId: string) => void;
   confirmAnswerAndReview: (questionId: string) => Promise<void>;
   setConfidenceForQuestion: (questionId: string, confidence: AnswerConfidence) => void;

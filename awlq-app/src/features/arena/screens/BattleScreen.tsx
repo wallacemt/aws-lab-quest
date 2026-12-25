@@ -10,7 +10,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { fetchBosses, type BossWithBattle } from "@/features/arena/services/arena-api";
 import Image from "next/image";
 import { Heart, HeartCrackIcon, Sword } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { formatCompact } from "@/utils/number-format";
 
 type ArenaTab = "boss" | "derrotados";
@@ -18,14 +17,25 @@ type ArenaTab = "boss" | "derrotados";
 const HEART_COUNT = 5;
 
 /** Retro-HUD HP: a fixed row of hearts (Zelda-style), each covering an equal slice of maxHp. */
-function HeartHp({ current, max, colorClass }: { current: number; max: number; colorClass: string }) {
+function HeartHp({
+  current,
+  max,
+  colorClass,
+}: {
+  current: number;
+  max: number;
+  colorClass: string;
+}) {
   const slice = max / HEART_COUNT;
   return (
     <div className="flex items-center gap-1">
       {Array.from({ length: HEART_COUNT }, (_, i) => {
         const fillPct = Math.max(0, Math.min(1, (current - i * slice) / slice)) * 100;
         return (
-          <div key={i} className="relative h-5 w-5 shrink-0 drop-shadow-[1px_1px_0_rgba(0,0,0,0.9)]">
+          <div
+            key={i}
+            className="relative h-5 w-5 shrink-0 drop-shadow-[1px_1px_0_rgba(0,0,0,0.9)]"
+          >
             <Heart strokeWidth={2.5} className="absolute inset-0 h-5 w-5 text-white/25" />
             <div className="absolute inset-0 overflow-hidden" style={{ width: `${fillPct}%` }}>
               <Heart strokeWidth={2.5} className={`h-5 w-5 fill-current ${colorClass}`} />
@@ -60,7 +70,6 @@ export function BattleScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<ArenaTab>("boss");
-  const router = useRouter( );
   useEffect(() => {
     fetchBosses()
       .then(setBosses)
@@ -108,9 +117,6 @@ export function BattleScreen() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-5xl px-4 py-8 space-y-6">
-        <PixelButton variant="ghost" onClick={() => router.back()}>
-          ← Voltar
-        </PixelButton>
         <PixelCard>
           <div className="flex items-center gap-2">
             <h1 className="font-mono text-sm uppercase text-primary">Arena de Batalha</h1>
@@ -127,8 +133,8 @@ export function BattleScreen() {
         {bosses.length === 0 && (
           <PixelCard className="text-center">
             <p className="font-mono text-xs text-[var(--pixel-muted)]">
-              Nenhum boss disponível ainda. O admin precisa cadastrar bosses na área de Arena para que os desafios
-              apareçam aqui.
+              Nenhum boss disponível ainda. O admin precisa cadastrar bosses na área de Arena para
+              que os desafios apareçam aqui.
             </p>
           </PixelCard>
         )}
@@ -161,13 +167,17 @@ export function BattleScreen() {
         )}
 
         {(() => {
-          const visibleBosses = bosses.filter((boss) => (tab === "derrotados" ? boss.defeated : !boss.defeated));
+          const visibleBosses = bosses.filter((boss) =>
+            tab === "derrotados" ? boss.defeated : !boss.defeated,
+          );
 
           if (bosses.length > 0 && visibleBosses.length === 0) {
             return (
               <PixelCard className="text-center">
                 <p className="font-mono text-xs text-accent">
-                  {tab === "derrotados" ? "Nenhum boss derrotado ainda." : "Todos os bosses foram derrotados!"}
+                  {tab === "derrotados"
+                    ? "Nenhum boss derrotado ainda."
+                    : "Todos os bosses foram derrotados!"}
                 </p>
               </PixelCard>
             );
@@ -179,10 +189,17 @@ export function BattleScreen() {
                 const battle = boss.currentBattle;
                 const hpPct = battle ? Math.round((battle.remainingHp / boss.maxHp) * 100) : 100;
                 const hpColor =
-                  hpPct > 60 ? "text-[var(--pixel-accent)]" : hpPct > 30 ? "text-yellow-500" : "text-red-500";
+                  hpPct > 60
+                    ? "text-[var(--pixel-accent)]"
+                    : hpPct > 30
+                      ? "text-yellow-500"
+                      : "text-red-500";
 
                 return (
-                  <PixelCard key={boss.id} className="flex items-center flex-col gap-3  overflow-hidden ">
+                  <PixelCard
+                    key={boss.id}
+                    className="flex items-center flex-col gap-3  overflow-hidden "
+                  >
                     {/* Artwork */}
                     <div className="border-2 relative md:w-full  w-50 h-50  md:h-72 ">
                       {boss.artworkUrl ? (
@@ -206,9 +223,14 @@ export function BattleScreen() {
                       {/* HP HUD — retro heart row, solid bar for legibility over any artwork */}
                       {!boss.defeated && (
                         <div className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-between gap-2 border-t-2 border-[var(--pixel-border)] bg-black/85 px-2 py-1.5">
-                          <HeartHp current={battle?.remainingHp ?? boss.maxHp} max={boss.maxHp} colorClass={hpColor} />
+                          <HeartHp
+                            current={battle?.remainingHp ?? boss.maxHp}
+                            max={boss.maxHp}
+                            colorClass={hpColor}
+                          />
                           <span className={`font-mono text-[10px] font-bold ${hpColor}`}>
-                            {formatCompact(battle?.remainingHp ?? boss.maxHp)}/{formatCompact(boss.maxHp)}
+                            {formatCompact(battle?.remainingHp ?? boss.maxHp)}/
+                            {formatCompact(boss.maxHp)}
                           </span>
                         </div>
                       )}
@@ -217,15 +239,27 @@ export function BattleScreen() {
                     <div className="flex flex-col gap-3 p-4">
                       {/* Boss info */}
                       <div>
-                        <p className="font-mono text-sm font-semibold text-[var(--pixel-text)]">{boss.name}</p>
+                        <p className="font-mono text-sm font-semibold text-[var(--pixel-text)]">
+                          {boss.name}
+                        </p>
                         <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">
                           {boss.themeService}
                         </p>
                       </div>
 
-                      <Link href={boss.defeated ? `/arena/${boss.id}/revisao` : `/arena/${boss.id}`} className="block">
-                        <PixelButton className="w-full text-xs" variant={boss.defeated ? "ghost" : "primary"}>
-                          {boss.defeated ? "Ver revisão" : battle ? "Continuar batalha" : "Iniciar batalha"}
+                      <Link
+                        href={boss.defeated ? `/arena/${boss.id}/revisao` : `/arena/${boss.id}`}
+                        className="block"
+                      >
+                        <PixelButton
+                          className="w-full text-xs"
+                          variant={boss.defeated ? "ghost" : "primary"}
+                        >
+                          {boss.defeated
+                            ? "Ver revisão"
+                            : battle
+                              ? "Continuar batalha"
+                              : "Iniciar batalha"}
                         </PixelButton>
                       </Link>
                     </div>

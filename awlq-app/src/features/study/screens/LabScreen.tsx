@@ -10,7 +10,6 @@ import { useUserProfile } from "@/hooks/useUserProfile";
 import { extractBoardTitle } from "@/lib/retro";
 import { STORAGE_KEYS } from "@/lib/storage";
 import { Task } from "@/lib/types";
-import { PixelButton } from "@/components/ui/pixel-button";
 import { FeatureHelpButton } from "@/components/ui/feature-help-button";
 
 type QuestDraft = {
@@ -120,7 +119,12 @@ export function LabScreen() {
         throw new Error(data.error ?? "Falha ao gerar quest");
       }
 
-      startQuest({ title: extractBoardTitle(labText), theme, sourceLabText: labText, tasks: data.tasks });
+      startQuest({
+        title: extractBoardTitle(labText),
+        theme,
+        sourceLabText: labText,
+        tasks: data.tasks,
+      });
       void setProfile({ ...profile, favoriteTheme: theme }).catch(() => void 0);
       router.push("/quest");
     } catch (requestError) {
@@ -137,9 +141,6 @@ export function LabScreen() {
   return (
     <AppLayout credits>
       <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 xl:px-8">
-        <PixelButton variant="ghost" onClick={() => router.back()}>
-          ← Voltar
-        </PixelButton>
         <PixelCard>
           <div className="flex items-center gap-2">
             <h1 className="font-mono text-sm uppercase text-[var(--pixel-primary)]">Modo Lab</h1>
@@ -156,7 +157,8 @@ export function LabScreen() {
         {hasQuestInProgress && (
           <PixelCard className="space-y-3 border-yellow-500 bg-yellow-900/10">
             <p className="font-[var(--font-body)] text-sm text-yellow-300">
-              Você já tem uma quest em andamento. Continue de onde parou para evitar novo consumo de tokens.
+              Você já tem uma quest em andamento. Continue de onde parou para evitar novo consumo de
+              tokens.
             </p>
             <button
               type="button"

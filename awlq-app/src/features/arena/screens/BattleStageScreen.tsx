@@ -10,7 +10,11 @@ import { ArenaScenarioPicker } from "@/features/arena/components/ArenaScenarioPi
 import { BossBattleStage, type BattleFeedback } from "@/features/arena/components/BossBattleStage";
 import { submitBattle, type BossWithBattle } from "@/features/arena/services/arena-api";
 import { AchievementToast } from "@/features/study/components/notifications/AchievementToast";
-import { playDefeatSound, playSuccessSound, triggerConfetti } from "@/features/utils/funcs/simulado-utils";
+import {
+  playDefeatSound,
+  playSuccessSound,
+  triggerConfetti,
+} from "@/features/utils/funcs/simulado-utils";
 import { useArenaBattleStore } from "@/stores/arenaBattleStore";
 import { useUserProfile } from "@/hooks/useUserProfile";
 
@@ -107,9 +111,15 @@ export function BattleStageScreen({ boss }: Props) {
       const result = await submitBattle(boss.id, [{ questionId: question.id, selectedOption }]);
       setRemainingHp(result.remainingHp);
       setStreak(result.streak);
-      const nextPlayerHp = result.correct ? playerHp : Math.max(0, playerHp - PLAYER_DAMAGE_PER_MISS);
+      const nextPlayerHp = result.correct
+        ? playerHp
+        : Math.max(0, playerHp - PLAYER_DAMAGE_PER_MISS);
       setPlayerHp(nextPlayerHp);
-      setFeedback({ correct: result.correct, damage: result.damage, playerDamage: PLAYER_DAMAGE_PER_MISS });
+      setFeedback({
+        correct: result.correct,
+        damage: result.damage,
+        playerDamage: PLAYER_DAMAGE_PER_MISS,
+      });
 
       const isLastQuestion = currentIndex >= questions.length - 1;
       const isDefeated = nextPlayerHp <= 0 || isLastQuestion;
@@ -128,12 +138,15 @@ export function BattleStageScreen({ boss }: Props) {
           void triggerConfetti();
           playSuccessSound();
           result.newAchievements?.forEach((achievement, index) => {
-            setTimeout(() => {
-              toast.custom(() => AchievementToast({ achievement }), {
-                duration: 6000,
-                position: "top-center",
-              });
-            }, (index + 1) * 700);
+            setTimeout(
+              () => {
+                toast.custom(() => AchievementToast({ achievement }), {
+                  duration: 6000,
+                  position: "top-center",
+                });
+              },
+              (index + 1) * 700,
+            );
           });
         } else if (isDefeated) {
           setDefeated(true);
@@ -154,7 +167,13 @@ export function BattleStageScreen({ boss }: Props) {
   }, [selectedOption, submitting, questions, currentIndex, boss.id, playerHp, router]);
 
   if (!ready) {
-    return <ArenaScenarioPicker selectedId={scenarioId} onSelect={setScenario} onConfirm={() => setReady(true)} />;
+    return (
+      <ArenaScenarioPicker
+        selectedId={scenarioId}
+        onSelect={setScenario}
+        onConfirm={() => setReady(true)}
+      />
+    );
   }
 
   if (loadingQuestions) {
@@ -164,10 +183,6 @@ export function BattleStageScreen({ boss }: Props) {
   return (
     <div className="mx-auto    max-w-4xl space-y-6 p-4  ">
       <div className="flex items-center gap-3">
-        <Link href="/arena" className="font-mono text-xs text-muted underline">
-          Voltar
-        </Link>
-        <span className="font-mono text-xs text-[#334155]">/</span>
         <p className="font-mono text-xs text-[#e2e8f0]">{boss.name}</p>
       </div>
 
@@ -180,8 +195,8 @@ export function BattleStageScreen({ boss }: Props) {
       {questions.length === 0 && insufficientPool && (
         <div className="border border-yellow-500/30 bg-[#1a1608] p-3">
           <p className="font-mono text-xs text-yellow-400">
-            Ainda nao ha questoes suficientes para este boss na sua certificacao. Estamos gerando mais em segundo plano
-            — tente novamente em alguns instantes.
+            Ainda nao ha questoes suficientes para este boss na sua certificacao. Estamos gerando
+            mais em segundo plano — tente novamente em alguns instantes.
           </p>
         </div>
       )}

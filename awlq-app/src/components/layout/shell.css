@@ -60,22 +60,71 @@
 .app-header[data-hidden="true"]:not(:focus-within, :has([data-state="open"])) {
   transform: translateY(-110%);
 }
+/* Vidro: a placa tem o tamanho do conteúdo e deixa a cidade aparecer por trás. */
 .app-sign {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  max-width: 1200px;
-  min-height: 60px;
+  gap: clamp(8px, 3vw, 36px);
+  width: fit-content;
+  max-width: 100%;
+  min-height: 52px;
   margin-inline: auto;
-  padding: 6px 10px 6px 14px;
-  border: 2px solid var(--pixel-border);
+  padding: 4px 6px 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--pixel-border) 45%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--pixel-card) 92%, transparent);
+  background: color-mix(in srgb, var(--pixel-card) 62%, transparent);
   box-shadow:
-    0 4px 0 var(--pixel-shadow),
-    0 14px 30px rgb(18 10 42 / 0.16);
-  backdrop-filter: blur(8px);
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 -1px 0 rgb(255 255 255 / 0.12),
+    0 10px 30px rgb(18 10 42 / 0.2);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+.dark .app-sign {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 10px 30px rgb(0 0 0 / 0.4);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .app-sign {
+    background: var(--pixel-card);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-sign {
+    background: var(--pixel-card);
+    backdrop-filter: none;
+  }
+}
+.app-where {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.app-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 14px 4px 10px;
+  border-radius: 999px;
+  background: var(--pixel-primary);
+  font: 800 15px/1 var(--font-body);
+  color: var(--pixel-on-primary);
+}
+.app-back svg {
+  flex: none;
+  transition: transform 320ms var(--ease);
+}
+.app-title {
+  overflow: hidden;
+  font: 800 16px/1.2 var(--font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pixel-text);
 }
 .app-brand {
   display: flex;
@@ -96,10 +145,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 34px;
   padding: 4px 12px;
   border-radius: 999px;
-  background: var(--pixel-muted);
+  background: color-mix(in srgb, var(--pixel-muted) 80%, transparent);
   font: 800 15px/1 var(--font-body);
   font-variant-numeric: tabular-nums;
   color: var(--pixel-text);
@@ -174,6 +223,80 @@
 }
 .app-menu-item[data-tone="danger"] {
   color: var(--pixel-danger);
+}
+
+/* Capa do modo: arte dedicada, atrás da placa do topo. */
+.place-cover {
+  position: relative;
+  height: clamp(210px, 27vw, 400px);
+  margin-top: -68px;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 72%, transparent);
+  transition: height 420ms var(--ease);
+}
+.place-cover + * {
+  position: relative;
+}
+.place-cover-art {
+  position: absolute;
+  inset: 0;
+  animation: place-breathe 26s ease-in-out infinite alternate;
+}
+.place-cover-art img {
+  object-fit: cover;
+  object-position: 70% 45%;
+}
+.dark .place-cover-art img {
+  filter: brightness(0.72) saturate(0.95);
+}
+.place-cover-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 70% 50%, rgb(255 190 90 / 0.28), transparent 34%);
+  mix-blend-mode: screen;
+  animation: place-glow 5s ease-in-out infinite;
+}
+.place-cover-text {
+  position: absolute;
+  bottom: 24%;
+  left: max(16px, calc(50% - 560px));
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.place-cover-text p {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pixel-card) 88%, transparent);
+  box-shadow: 0 8px 22px rgb(18 10 42 / 0.2);
+  font: 400 clamp(20px, 2.6vw, 34px) / 1.1 var(--font-display);
+  color: var(--pixel-text);
+}
+.place-cover-nimbo {
+  width: clamp(64px, 7vw, 104px);
+}
+/* Título do modo na tipografia da cidade */
+/* A Press Start 2P não tem maiúsculas acentuadas ("PRóXIMA"): rótulos e botões usam a fonte de leitura. */
+.town-app :where(.font-mono.uppercase) {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 800;
+}
+.town-app :where(.font-mono.uppercase):where(.text-\[8px\], .text-\[9px\], .text-\[10px\]) {
+  font-size: 12px;
+}
+
+.town-app:has(.place-cover) main h1 {
+  font: 400 clamp(28px, 3vw, 38px) / 1.1 var(--font-display);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--pixel-text);
+}
+/* Com questão na tela, a leitura manda: a capa vira uma faixa atrás da placa. */
+.town-app:has([data-study-session]) .place-cover {
+  height: 112px;
+}
+.town-app:has([data-study-session]) :is(.place-cover-text, .place-cover-glow) {
+  display: none;
 }
 
 /* Aviso de atividade em andamento */
@@ -297,6 +420,9 @@
   .app-brand:hover img {
     rotate: -10deg;
   }
+  .app-back:hover svg {
+    transform: translateX(-3px);
+  }
   .app-icon-button:hover,
   .app-menu-item:hover {
     background: var(--pixel-muted);
@@ -309,7 +435,14 @@
   }
 }
 @media (max-width: 480px) {
-  .app-brand span {
+  .app-back span {
+    display: none;
+  }
+  .app-back {
+    justify-content: center;
+    padding: 4px;
+  }
+  .app-back + .app-brand {
     display: none;
   }
 }
@@ -317,6 +450,16 @@
 @keyframes app-drift {
   to {
     transform: translateX(-160vw);
+  }
+}
+@keyframes place-breathe {
+  to {
+    transform: scale(1.045);
+  }
+}
+@keyframes place-glow {
+  50% {
+    opacity: 0.45;
   }
 }
 @keyframes app-gain {
@@ -341,9 +484,15 @@
   .app-nav-post,
   .app-nav-marker,
   .app-nav-link svg,
-  .app-brand img {
+  .app-brand img,
+  .app-back svg {
     transition: none;
   }
+  .place-cover {
+    transition: none;
+  }
+  .place-cover-art,
+  .place-cover-glow,
   .app-cloud,
   .app-online,
   .app-chip[data-gain] {

@@ -1,13 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PixelCard } from "@/components/ui/pixel-card";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { FeatureHelpButton } from "@/components/ui/feature-help-button";
 import { QuestChainMap } from "@/features/trails/components/QuestChainMap";
-import { fetchTrails, type QuestChain, type QuestStage } from "@/features/trails/services/trails-api";
+import {
+  fetchTrails,
+  type QuestChain,
+  type QuestStage,
+} from "@/features/trails/services/trails-api";
 
 import { LoadingForScreens } from "@/components/ui/loading-screens";
 import { ErrorForScreens } from "@/components/ui/error-screens";
@@ -43,7 +47,6 @@ export function QuestChainScreen() {
   const [expandedChainId, setExpandedChainId] = useState<string | null>(searchParams.get("chain"));
   const [tooltip, setTooltip] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ChainTab>("IN_PROGRESS");
-  const router = useRouter();
   /**
    * Optimistic update after completeStage POST succeeds.
    *
@@ -51,25 +54,28 @@ export function QuestChainScreen() {
    * unlockedNext id, flips that stage's unlocked flag to true — so the UI
    * responds immediately without a full refetch.
    */
-  const handleStageCompleted = useCallback((chainId: string, stageId: string, unlockedNextId: string | undefined) => {
-    setChains((prev) =>
-      prev.map((chain) => {
-        if (chain.id !== chainId) return chain;
+  const handleStageCompleted = useCallback(
+    (chainId: string, stageId: string, unlockedNextId: string | undefined) => {
+      setChains((prev) =>
+        prev.map((chain) => {
+          if (chain.id !== chainId) return chain;
 
-        const updatedStages: QuestStage[] = chain.stages.map((stage) => {
-          if (stage.id === stageId) {
-            return { ...stage, completed: true, completedAt: new Date().toISOString() };
-          }
-          if (unlockedNextId && stage.id === unlockedNextId) {
-            return { ...stage, unlocked: true };
-          }
-          return stage;
-        });
+          const updatedStages: QuestStage[] = chain.stages.map((stage) => {
+            if (stage.id === stageId) {
+              return { ...stage, completed: true, completedAt: new Date().toISOString() };
+            }
+            if (unlockedNextId && stage.id === unlockedNextId) {
+              return { ...stage, unlocked: true };
+            }
+            return stage;
+          });
 
-        return { ...chain, stages: updatedStages };
-      }),
-    );
-  }, []);
+          return { ...chain, stages: updatedStages };
+        }),
+      );
+    },
+    [],
+  );
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -135,12 +141,10 @@ export function QuestChainScreen() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-5xl px-4 py-8 flex flex-col gap-6">
-        <PixelButton variant="ghost" onClick={() => router.back()}>
-          ← Voltar
-        </PixelButton>
-
         <div className="flex items-center gap-2">
-          <h1 className="font-mono text-sm uppercase tracking-wide text-primary">Trilhas de Aprendizagem</h1>
+          <h1 className="font-mono text-sm uppercase tracking-wide text-primary">
+            Trilhas de Aprendizagem
+          </h1>
           <FeatureHelpButton
             title="Trilhas de Aprendizagem"
             description="Percursos guiados por tópico AWS, organizados em etapas progressivas. Avance pelas etapas de cada trilha para reforçar um serviço ou área específica antes de seguir para a próxima."
@@ -169,7 +173,8 @@ export function QuestChainScreen() {
         {filteredChains.length === 0 && (
           <PixelCard className="py-8 text-center">
             <p className="font-mono text-xs uppercase text-[var(--pixel-subtext)]">
-              Nenhuma trilha em &quot;{CHAIN_TABS.find((t) => t.id === activeTab)?.label}&quot; ainda.
+              Nenhuma trilha em &quot;{CHAIN_TABS.find((t) => t.id === activeTab)?.label}&quot;
+              ainda.
             </p>
           </PixelCard>
         )}
@@ -187,7 +192,9 @@ export function QuestChainScreen() {
                   <div className="min-w-0 flex-1">
                     <h2 className="font-mono text-sm font-bold text-primary">{chain.name}</h2>
                     {chain.description && (
-                      <p className="mt-0.5 font-mono text-xs text-pixel-subtext">{chain.description}</p>
+                      <p className="mt-0.5 font-mono text-xs text-pixel-subtext">
+                        {chain.description}
+                      </p>
                     )}
                     <p className="mt-1 font-mono text-xs text-pixel-subtext">
                       {completedCount}/{totalCount} estágios completos

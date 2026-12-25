@@ -17,6 +17,8 @@ import BottomNav from "../ui/bottom-nav";
 import TownLoading from "@/components/town/TownLoading";
 import { Header } from "@/components/layout/header";
 import { AppSky } from "@/components/layout/AppSky";
+import { getAppPlace } from "@/components/layout/app-places";
+import { PlaceCover } from "@/components/layout/PlaceCover";
 import { PixelDialog } from "@/components/ui/pixel-dialog";
 import "@/components/layout/shell.css";
 import { PixelButton } from "@/components/ui/pixel-button";
@@ -38,6 +40,7 @@ const AUTH_REQUIRED_PREFIXES = [
 
 export function AppRouteShell({ children }: AppRouteShellProps) {
   const pathname = usePathname();
+  const place = getAppPlace(pathname);
   const router = useRouter();
   const { hydrated, isProfileComplete, profile } = useUserProfile();
   const { isAuthenticated, isPending: authPending } = useAuth();
@@ -284,6 +287,7 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
         <AppSky />
         <div className="town-app pixel-bg-adaptive relative z-10 min-h-screen pb-28">
           <Header />
+          {place?.place && !arenaBattleActive && <PlaceCover key={place.id} place={place} />}
           {simHydrated && simulatedExamActive && pathname !== "/simulado" && (
             <p className="app-alert" role="status">
               Simulado em andamento. A navegação volta quando você finalizar a prova.

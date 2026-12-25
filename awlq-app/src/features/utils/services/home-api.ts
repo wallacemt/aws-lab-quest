@@ -34,6 +34,8 @@ export type Today = {
   quiz: "hidden" | "available" | "done";
   flashcardsDue: number;
   streak: { streakDays: number; studiedToday: boolean } | null;
+  /** Há um desafio semanal aberto. */
+  weeklyChallenge: boolean;
   /** Alguma consulta falhou. O campo dela fica com o valor anterior, se houver. */
   failed: boolean;
 };
@@ -45,16 +47,19 @@ function quizState(status: DailyQuizStatus | null): Today["quiz"] {
 }
 
 export async function fetchToday(previous: Today | null): Promise<Today> {
-  const [quiz, flashcards, streak] = await Promise.all([
+  const [quiz, flashcards, streak, weekly] = await Promise.all([
     getJson<DailyQuizStatus>("/api/daily-quiz"),
     getJson<{ dueTotal?: number }>("/api/retention/flashcards"),
     getJson<NonNullable<Today["streak"]>>("/api/study/streak"),
+    getJson<{ challenge?: unknown }>("/api/weekly-challenge"),
   ]);
   return {
     quiz: quiz.failed && previous ? previous.quiz : quizState(quiz.data),
     flashcardsDue:
       flashcards.failed && previous ? previous.flashcardsDue : (flashcards.data?.dueTotal ?? 0),
     streak: streak.failed && previous ? previous.streak : streak.data,
-    failed: quiz.failed || flashcards.failed || streak.failed,
+    weeklyChallenge:
+      weekly.failed && previous ? previous.weeklyChallenge : Boolean(weekly.data?.challenge),
+    failed: quiz.failed || flashcards.failed || streak.failed || weekly.failed,
   };
 }

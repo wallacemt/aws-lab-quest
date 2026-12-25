@@ -32,7 +32,7 @@ export function HomeBoard({
   return (
     <section className="home-board" aria-labelledby="home-title">
       <div className="home-hello">
-        <p className="home-tag">Rua principal</p>
+        <p className="home-tag">Centro da cidade</p>
         <h1 id="home-title">{name ? `Olá, ${name}!` : "Olá!"}</h1>
         <p className="home-lead">{headline}</p>
         {loading && <span className="home-bone" />}
