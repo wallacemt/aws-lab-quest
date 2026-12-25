@@ -66,7 +66,9 @@ async function fetchProfileSnapshot(): Promise<{
   totalXp: number | undefined;
 }> {
   const [profileData, certData, totalXp] = await Promise.all([
-    fetch("/api/user/profile", { cache: "no-store" }).then((r) => r.json() as Promise<ApiProfileResponse>),
+    fetch("/api/user/profile", { cache: "no-store" }).then(
+      (r) => r.json() as Promise<ApiProfileResponse>,
+    ),
     fetch("/api/certifications", { cache: "no-store" }).then(
       (r) => r.json() as Promise<{ certifications?: CertificationPreset[] }>,
     ),
@@ -263,6 +265,5 @@ export const useUserProfileStore = create<UserProfileState>((set, get) => ({
   },
   setNeedsCertificationReview: (next) => set({ needsCertificationReview: next }),
   setAvatarUrl: (next) => set({ avatarUrl: next }),
-  patchPersonalization: (patch) =>
-    set((state) => ({ profile: { ...state.profile, ...patch } })),
+  patchPersonalization: (patch) => set((state) => ({ profile: { ...state.profile, ...patch } })),
 }));
