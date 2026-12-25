@@ -259,6 +259,17 @@
   font-size: 14px;
   color: var(--pixel-subtext);
 }
+.home-hello:only-child {
+  grid-column: 1 / -1;
+}
+.home-retry {
+  min-height: 44px;
+  padding-inline: 6px;
+  font-weight: 800;
+  color: var(--pixel-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .home-steps ol {
   display: grid;
   gap: 10px;

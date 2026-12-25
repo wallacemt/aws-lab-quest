@@ -166,16 +166,27 @@ export function isValidColorMap(value: unknown): value is Record<string, string>
   );
 }
 
-/** Tinta ou branco, o que contrastar mais com a cor de fundo (hex de 3, 4, 6 ou 8 dígitos). */
-export function readableTextOn(background: string): string {
-  const digits = background.slice(1);
+const INK = "#1d1233";
+
+/** Hex de 3, 4, 6 ou 8 dígitos em [r, g, b, a], de 0 a 1. */
+function parseHex(color: string): number[] | null {
+  const digits = color.slice(1);
   const hex = digits.length < 6 ? digits.replace(/./g, "$&$&") : digits;
-  const channels = [0, 2, 4].map((start) => {
-    const value = parseInt(hex.slice(start, start + 2), 16) / 255;
+  if (!/^([\da-f]{6}|[\da-f]{8})$/i.test(hex)) return null;
+  return [0, 2, 4, 6].map((start) => parseInt(hex.slice(start, start + 2) || "ff", 16) / 255);
+}
+
+/** Tinta ou branco, o que contrastar mais com a cor de fundo. Cor translúcida é composta sobre `surface`. */
+export function readableTextOn(background: string, surface = "#ffffff"): string {
+  const color = parseHex(background);
+  if (!color) return INK;
+  const alpha = color[3];
+  const under = parseHex(surface) ?? [1, 1, 1];
+  const channels = [0, 1, 2].map((index) => {
+    const value = color[index] * alpha + under[index] * (1 - alpha);
     return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   });
-  if (![6, 8].includes(hex.length) || channels.some(Number.isNaN)) return "#1d1233";
   const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
-  // 0.01 é a luminância da tinta #1d1233.
-  return 1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.06 ? "#ffffff" : "#1d1233";
+  // 0.01 é a luminância da tinta.
+  return 1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.06 ? "#ffffff" : INK;
 }

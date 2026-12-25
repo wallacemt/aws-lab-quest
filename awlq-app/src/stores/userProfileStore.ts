@@ -63,23 +63,30 @@ let loadGeneration = 0;
 async function fetchProfileSnapshot(): Promise<{
   profileData: ApiProfileResponse;
   certData: { certifications?: CertificationPreset[] };
-  totalXp: number;
+  totalXp: number | undefined;
 }> {
   const [profileData, certData, totalXp] = await Promise.all([
     fetch("/api/user/profile", { cache: "no-store" }).then((r) => r.json() as Promise<ApiProfileResponse>),
     fetch("/api/certifications", { cache: "no-store" }).then(
       (r) => r.json() as Promise<{ certifications?: CertificationPreset[] }>,
     ),
-    fetchTotalXpFromHistory(),
+    // Sem o histórico, o XP fica desconhecido em vez de virar 0.
+    fetchTotalXpFromHistory().catch(() => undefined),
   ]);
 
   return { profileData, certData, totalXp };
 }
 
+async function fetchHistory<T>(url: string): Promise<{ history?: T[] }> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`API error ${response.status}`);
+  return response.json() as Promise<{ history?: T[] }>;
+}
+
 async function fetchTotalXpFromHistory(): Promise<number> {
   const [questData, studyData] = await Promise.all([
-    fetch("/api/quest-history").then((r) => r.json() as Promise<{ history?: { xp: number }[] }>),
-    fetch("/api/study/history").then((r) => r.json() as Promise<{ history?: { gainedXp?: number }[] }>),
+    fetchHistory<{ xp: number }>("/api/quest-history"),
+    fetchHistory<{ gainedXp?: number }>("/api/study/history"),
   ]);
 
   return (

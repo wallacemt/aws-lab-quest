@@ -89,9 +89,15 @@ describe("getCurrentStreak", () => {
 });
 
 describe("readableTextOn", () => {
+  it("considera a superfície sob uma cor translúcida", () => {
+    expect(readableTextOn("#00000022", "#fffaf0")).toBe("#1d1233");
+    expect(readableTextOn("#00000022", "#241446")).toBe("#ffffff");
+  });
+
   it.each([
     ["#123", "#ffffff"],
-    ["#1234", "#ffffff"],
+    ["#123f", "#ffffff"],
+    ["#1234", "#1d1233"],
     ["#112233ff", "#ffffff"],
     ["#fff", "#1d1233"],
     ["#12345", "#1d1233"],
