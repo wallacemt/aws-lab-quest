@@ -73,7 +73,9 @@ export function KCScreen() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [submittedCurrent, setSubmittedCurrent] = useState(false);
   const [completionMessage, setCompletionMessage] = useState<string | null>(null);
-  const [explanationByQuestion, setExplanationByQuestion] = useState<Record<string, StudyExplanationResult>>({});
+  const [explanationByQuestion, setExplanationByQuestion] = useState<
+    Record<string, StudyExplanationResult>
+  >({});
   const [submittingAnswer, setSubmittingAnswer] = useState(false);
   const [loadingExplanation, setLoadingExplanation] = useState(false);
   const [loadingQuestions, setLoadingQuestions] = useState(false);
@@ -91,7 +93,9 @@ export function KCScreen() {
   const [reportMessage, setReportMessage] = useState<string | null>(null);
 
   // Per-question confidence captured via ConfidenceSelector (RF-09, ADR-05).
-  const [confidenceByQuestion, setConfidenceByQuestion] = useState<Record<string, AnswerConfidence>>({});
+  const [confidenceByQuestion, setConfidenceByQuestion] = useState<
+    Record<string, AnswerConfidence>
+  >({});
 
   // Gaps state
   const [weakServices, setWeakServices] = useState<WeakServiceItem[]>([]);
@@ -101,7 +105,11 @@ export function KCScreen() {
     // Difficulty is gap-based; load services without a fixed difficulty filter.
     listStudyServices({ withCount: true })
       .then((items) => setServices(items))
-      .catch((error) => setServicesError(error instanceof Error ? error.message : "Falha ao carregar serviços AWS."))
+      .catch((error) =>
+        setServicesError(
+          error instanceof Error ? error.message : "Falha ao carregar serviços AWS.",
+        ),
+      )
       .finally(() => setServicesLoading(false));
   }, []);
 
@@ -146,7 +154,9 @@ export function KCScreen() {
   const filteredServices = useMemo(() => {
     const term = searchTopic.trim().toLowerCase();
     if (!term) return services;
-    return services.filter((s) => `${s.name} ${s.code} ${s.description ?? ""}`.toLowerCase().includes(term));
+    return services.filter((s) =>
+      `${s.name} ${s.code} ${s.description ?? ""}`.toLowerCase().includes(term),
+    );
   }, [searchTopic, services]);
 
   const servicePageCount = Math.max(1, Math.ceil(filteredServices.length / SERVICES_PAGE_SIZE));
@@ -181,7 +191,9 @@ export function KCScreen() {
     }),
   );
 
-  const currentExplanation = currentQuestion ? explanationByQuestion[currentQuestion.id] : undefined;
+  const currentExplanation = currentQuestion
+    ? explanationByQuestion[currentQuestion.id]
+    : undefined;
   const currentReviewOptions = useMemo(() => {
     if (!currentQuestion) return [];
     const selectedOptions = normalizeAnswerValue(answers[currentQuestion.id]);
@@ -193,7 +205,9 @@ export function KCScreen() {
         option,
         text,
         explanation:
-          currentExplanation?.options[option] ?? currentQuestion.explanations[option] ?? "Sem explicacao adicional.",
+          currentExplanation?.options[option] ??
+          currentQuestion.explanations[option] ??
+          "Sem explicação adicional.",
         isCorrect: correctOptions.includes(option),
         isSelected: selectedOptions.includes(option),
       };
@@ -205,7 +219,7 @@ export function KCScreen() {
     setSelectedTopics((prev) => {
       if (prev.includes(code)) return prev.filter((item) => item !== code);
       if (prev.length >= maxTopics) {
-        setFlowError(`Com ${questionCount} questoes, selecione no maximo ${maxTopics} servico(s).`);
+        setFlowError(`Com ${questionCount} questões, selecione no máximo ${maxTopics} serviço(s).`);
         return prev;
       }
       setFlowError(null);
@@ -262,7 +276,7 @@ export function KCScreen() {
           // Fall back to what we have; the flow error explains the situation.
           setQuestions(existingQuestions);
           setFlowError(
-            `Geracao demorou mais que o esperado. Iniciando com ${existingQuestions.length} questoes disponíveis.`,
+            `Geração demorou mais que o esperado. Iniciando com ${existingQuestions.length} questões disponíveis.`,
           );
           return;
         }
@@ -294,8 +308,8 @@ export function KCScreen() {
                 setQuestions(existingQuestions);
                 setFlowError(
                   existingQuestions.length > 0
-                    ? `Erro ao carregar questoes. Iniciando com ${existingQuestions.length} questoes disponíveis.`
-                    : "Erro ao carregar questoes. Tente novamente.",
+                    ? `Erro ao carregar questões. Iniciando com ${existingQuestions.length} questões disponíveis.`
+                    : "Erro ao carregar questões. Tente novamente.",
                 );
               });
           })
@@ -320,7 +334,7 @@ export function KCScreen() {
       return;
     }
     if (selectedTopics.length > maxTopics) {
-      setFlowError(`Com ${questionCount} questoes, selecione no maximo ${maxTopics} servico(s).`);
+      setFlowError(`Com ${questionCount} questões, selecione no máximo ${maxTopics} serviço(s).`);
       return;
     }
 
@@ -335,7 +349,12 @@ export function KCScreen() {
 
       if (result.insufficient && result.generationRequestId) {
         // Pool had fewer questions than requested: show thematic loading and poll (Issue #18).
-        startGenerationPolling(result.generationRequestId, selectedTopics, questionCount, result.questions);
+        startGenerationPolling(
+          result.generationRequestId,
+          selectedTopics,
+          questionCount,
+          result.questions,
+        );
       } else {
         setQuestions(result.questions);
       }
@@ -353,9 +372,12 @@ export function KCScreen() {
       setFlowError("Selecione uma alternativa antes de enviar.");
       return;
     }
-    const missingMultiOptions = normalizeCorrectOptions(currentQuestion).length - normalizedAnswer.length;
+    const missingMultiOptions =
+      normalizeCorrectOptions(currentQuestion).length - normalizedAnswer.length;
     if (currentQuestion.questionType === "multi" && missingMultiOptions > 0) {
-      setFlowError(`Falta${missingMultiOptions === 1 ? "" : "m"} marcar mais ${missingMultiOptions} ${missingMultiOptions === 1 ? "opção" : "opções"}.`);
+      setFlowError(
+        `Falta${missingMultiOptions === 1 ? "" : "m"} marcar mais ${missingMultiOptions} ${missingMultiOptions === 1 ? "opção" : "opções"}.`,
+      );
       return;
     }
     setFlowError(null);
@@ -381,7 +403,7 @@ export function KCScreen() {
       setExplanationByQuestion((prev) => ({
         ...prev,
         [currentQuestion.id]: {
-          summary: "Auditoria local baseada no gabarito da questao.",
+          summary: "Auditoria local baseada no gabarito da questão.",
           options: currentQuestion.explanations,
         },
       }));
@@ -445,7 +467,8 @@ export function KCScreen() {
       .filter((s) => selectedTopics.includes(s.code))
       .map((s) => s.name)
       .slice(0, 4);
-    const titleTopics = selectedTopicNames.length > 0 ? selectedTopicNames.join(", ") : selectedTopics.join(", ");
+    const titleTopics =
+      selectedTopicNames.length > 0 ? selectedTopicNames.join(", ") : selectedTopics.join(", ");
     const sessionTitle = titleTopics
       ? `Knowledge Check ${titleTopics}`
       : `Knowledge Check ${questions[0]?.certificationCode ?? "AWS"}`;
@@ -462,11 +485,11 @@ export function KCScreen() {
         totalQuestions: questions.length,
         answersSnapshot: questions.map((q) => {
           const mergedExplanations = {
-            A: explanationByQuestion[q.id]?.options.A ?? q.explanations.A ?? "Sem explicacao.",
-            B: explanationByQuestion[q.id]?.options.B ?? q.explanations.B ?? "Sem explicacao.",
-            C: explanationByQuestion[q.id]?.options.C ?? q.explanations.C ?? "Sem explicacao.",
-            D: explanationByQuestion[q.id]?.options.D ?? q.explanations.D ?? "Sem explicacao.",
-            E: explanationByQuestion[q.id]?.options.E ?? q.explanations.E ?? "Nao aplicavel.",
+            A: explanationByQuestion[q.id]?.options.A ?? q.explanations.A ?? "Sem explicação.",
+            B: explanationByQuestion[q.id]?.options.B ?? q.explanations.B ?? "Sem explicação.",
+            C: explanationByQuestion[q.id]?.options.C ?? q.explanations.C ?? "Sem explicação.",
+            D: explanationByQuestion[q.id]?.options.D ?? q.explanations.D ?? "Sem explicação.",
+            E: explanationByQuestion[q.id]?.options.E ?? q.explanations.E ?? "Não aplicável.",
           };
           return {
             questionId: q.id,
@@ -497,17 +520,23 @@ export function KCScreen() {
         }
       }
       setCompletionMessage(
-        `KC finalizado: ${correctAnswers}/${questions.length} (${scorePercent}%). +${gainedXp} XP salvo no historico.`,
+        `KC finalizado: ${correctAnswers}/${questions.length} (${scorePercent}%). +${gainedXp} XP salvo no histórico.`,
       );
       setLastEarnedXp(gainedXp);
     } catch {
       setCompletionMessage(
-        `KC finalizado: ${correctAnswers}/${questions.length} (${scorePercent}%). Nao foi possivel salvar no historico.`,
+        `KC finalizado: ${correctAnswers}/${questions.length} (${scorePercent}%). Não foi possível salvar no histórico.`,
       );
       setLastEarnedXp(gainedXp);
     }
 
-    setKcSummary({ correct: correctAnswers, total: questions.length, scorePercent, gainedXp, historySaved });
+    setKcSummary({
+      correct: correctAnswers,
+      total: questions.length,
+      scorePercent,
+      gainedXp,
+      historySaved,
+    });
     restartKC();
   }
 
@@ -531,7 +560,7 @@ export function KCScreen() {
         reason: input.reason,
         description: input.description,
       });
-      setReportMessage("Denuncia enviada com sucesso. Obrigado pelo feedback.");
+      setReportMessage("Denúncia enviada com sucesso. Obrigado pelo feedback.");
       setTimeout(() => setReportMessage(null), 4500);
     } finally {
       setReportSubmitting(false);
@@ -554,25 +583,27 @@ export function KCScreen() {
               }}
             >
               <PixelCard className="border-[var(--pixel-accent)] bg-[var(--pixel-accent)]/20 text-center">
-                <p className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]">XP Recebido</p>
+                <p className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]">
+                  XP Recebido
+                </p>
                 <p className="mt-1 font-sans text-lg">+{lastEarnedXp} XP</p>
               </PixelCard>
             </motion.div>
           )}
         </AnimatePresence>
-        <PixelButton variant="ghost" onClick={() => router.back()}>
-          ← Voltar
-        </PixelButton>
         <PixelCard>
           <div className="flex items-center gap-2">
-            <h1 className="font-mono text-sm uppercase text-[var(--pixel-primary)]">KC - Knowledge Check</h1>
+            <h1 className="font-mono text-sm uppercase text-[var(--pixel-primary)]">
+              Knowledge Check
+            </h1>
             <FeatureHelpButton
               title="KC - Knowledge Check"
               description="Escolha um serviço AWS e a quantidade de questões para uma revisão rápida e focada. A dificuldade é ajustada automaticamente com base nos seus gaps de aprendizado detectados em sessões anteriores."
             />
           </div>
           <p className="mt-2 font-sans text-sm text-[var(--pixel-subtext)]">
-            Configure a sessao e inicie. A dificuldade e ajustada automaticamente com base nos seus gaps de aprendizado.
+            Configure a sessão e inicie. A dificuldade é ajustada automaticamente com base nos seus
+            gaps de aprendizado.
           </p>
         </PixelCard>
 
@@ -582,11 +613,11 @@ export function KCScreen() {
             <div className="flex items-center gap-3">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--pixel-primary)] border-r-transparent" />
               <p className="font-mono text-xs text-[var(--pixel-primary)]">
-                Chamando o mestre da AWS para checar as questoes...
+                Chamando o mestre da AWS para checar as questões...
               </p>
             </div>
             <p className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">
-              O banco de questoes esta sendo preparado. Isso pode levar ate 90 segundos.
+              O banco de questões está sendo preparado. Isso pode levar até 90 segundos.
             </p>
           </PixelCard>
         )}
@@ -640,9 +671,9 @@ export function KCScreen() {
             {/* Timeout warning: shown after polling gives up (Issue #18) */}
             {generationTimedOut && (
               <PixelCard className="border-yellow-500/50 bg-yellow-900/10">
-                <p className="font-[var(--font-body)] text-sm text-yellow-300">
-                  Geracao de questoes demorou mais que o esperado. Iniciando com {questions.length} questoes
-                  disponíveis.
+                <p className="font-[var(--font-body)] text-sm text-yellow-800 dark:text-yellow-300">
+                  Geração de questões demorou mais que o esperado. Iniciando com {questions.length}{" "}
+                  questões disponíveis.
                 </p>
               </PixelCard>
             )}
@@ -663,7 +694,9 @@ export function KCScreen() {
               reportMessage={reportMessage}
               reportModalOpen={reportModalOpen}
               reportSubmitting={reportSubmitting}
-              currentConfidence={currentQuestion ? confidenceByQuestion[currentQuestion.id] : undefined}
+              currentConfidence={
+                currentQuestion ? confidenceByQuestion[currentQuestion.id] : undefined
+              }
               onAnswerChange={(id, value) => setAnswers((prev) => ({ ...prev, [id]: value }))}
               onSubmitAnswer={() => void submitCurrentAnswer()}
               onNextQuestion={goToNextQuestion}

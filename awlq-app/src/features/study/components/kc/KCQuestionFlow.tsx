@@ -5,7 +5,10 @@ import { PixelCard } from "@/components/ui/pixel-card";
 import { QuestionReviewPanel } from "@/features/study/components/QuestionReviewPanel";
 import { RichText } from "@/components/rich-text/RichText";
 import { ReportQuestionModal } from "@/features/study/components/ReportQuestionModal";
-import { ConfidenceSelector, AnswerConfidence } from "@/features/retention/components/ConfidenceSelector";
+import {
+  ConfidenceSelector,
+  AnswerConfidence,
+} from "@/features/retention/components/ConfidenceSelector";
 import { StudyAnswerMap, StudyExplanationResult } from "@/features/study";
 import { normalizeAnswerValue, normalizeCorrectOptions } from "@/features/study/services";
 import { ReportQuestionReason } from "@/features/study/services/study-api";
@@ -94,21 +97,23 @@ export function KCQuestionFlow({
   onConfidenceSelect,
 }: Props) {
   const selectedCount = normalizeAnswerValue(answers[currentQuestion.id]).length;
-  const missingMultiOptions = currentQuestion.questionType === "multi"
-    ? Math.max(0, normalizeCorrectOptions(currentQuestion).length - selectedCount)
-    : 0;
+  const missingMultiOptions =
+    currentQuestion.questionType === "multi"
+      ? Math.max(0, normalizeCorrectOptions(currentQuestion).length - selectedCount)
+      : 0;
   return (
     <>
       <PixelCard className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">
-          Questao {currentIndex + 1}/{questions.length} · Acertos: {stats.correct} · Erros: {stats.wrong}
+          Questão {currentIndex + 1}/{questions.length} · Acertos: {stats.correct} · Erros:{" "}
+          {stats.wrong}
         </p>
         <PixelButton variant="ghost" onClick={onReroll}>
           Reiniciar
         </PixelButton>
       </PixelCard>
 
-      <PixelCard className="space-y-4">
+      <PixelCard className="space-y-4" data-study-session>
         <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">
           {currentQuestion.topic} · {currentQuestion.difficulty}
         </p>
@@ -117,7 +122,7 @@ export function KCQuestionFlow({
         </div>
         {currentQuestion.questionType === "multi" && (
           <p className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">
-            Questao multipla: selecione todas as alternativas corretas.
+            Questão múltipla: selecione todas as alternativas corretas.
           </p>
         )}
 
@@ -149,7 +154,9 @@ export function KCQuestionFlow({
                   onChange={() => {
                     const current = normalizeAnswerValue(answers[currentQuestion.id]);
                     const nextValue =
-                      currentQuestion.questionType === "multi" ? toggleMultiAnswer(current, option) : option;
+                      currentQuestion.questionType === "multi"
+                        ? toggleMultiAnswer(current, option)
+                        : option;
                     onAnswerChange(currentQuestion.id, nextValue);
                   }}
                   disabled={submittedCurrent}
@@ -173,8 +180,15 @@ export function KCQuestionFlow({
 
         {submittedCurrent && (
           <QuestionReviewPanel
-            outcome={getAnswerOutcome({ questionType: currentQuestion.questionType, selectedOptions: normalizeAnswerValue(answers[currentQuestion.id]), correctOption: currentQuestion.correctOption, correctOptions: currentQuestion.correctOptions })}
-            summary={currentExplanation?.summary ?? "Analise das alternativas para reforcar o aprendizado."}
+            outcome={getAnswerOutcome({
+              questionType: currentQuestion.questionType,
+              selectedOptions: normalizeAnswerValue(answers[currentQuestion.id]),
+              correctOption: currentQuestion.correctOption,
+              correctOptions: currentQuestion.correctOptions,
+            })}
+            summary={
+              currentExplanation?.summary ?? "Analise das alternativas para reforcar o aprendizado."
+            }
             loading={loadingExplanation}
             loadingText="Gerando auditoria detalhada com IA..."
             options={currentReviewOptions}
@@ -183,37 +197,59 @@ export function KCQuestionFlow({
             questionIndex={currentIndex}
             questionCount={questions.length}
             topic={currentQuestion.topic}
-            flashcardSeed={{ questionId: currentQuestion.id, statement: currentQuestion.statement, correctOptionsText: currentReviewOptions.filter((item) => item.isCorrect).map((item) => item.text), correctExplanation: currentReviewOptions.find((item) => item.isCorrect)?.explanation, topic: currentQuestion.topic }}
+            flashcardSeed={{
+              questionId: currentQuestion.id,
+              statement: currentQuestion.statement,
+              correctOptionsText: currentReviewOptions
+                .filter((item) => item.isCorrect)
+                .map((item) => item.text),
+              correctExplanation: currentReviewOptions.find((item) => item.isCorrect)?.explanation,
+              topic: currentQuestion.topic,
+            }}
           />
         )}
 
         {/* Confidence capture (RF-09, ADR-05): shown after answer is submitted,
             before advancing. Once selected, the selector is replaced by the chosen label. */}
-        {submittedCurrent && !loadingExplanation && (
-          currentConfidence ? (
+        {submittedCurrent &&
+          !loadingExplanation &&
+          (currentConfidence ? (
             <p className="text-center font-mono text-[10px] text-[var(--pixel-subtext)]">
-              Confiança registrada: <span className="text-[var(--pixel-accent)]">
-                {currentConfidence === "high" ? "Muito confiante" : currentConfidence === "medium" ? "Mais ou menos" : "Chutei"}
+              Confiança registrada:{" "}
+              <span className="text-[var(--pixel-accent)]">
+                {currentConfidence === "high"
+                  ? "Muito confiante"
+                  : currentConfidence === "medium"
+                    ? "Mais ou menos"
+                    : "Chutei"}
               </span>
             </p>
           ) : (
             <ConfidenceSelector onSelect={onConfidenceSelect} />
-          )
-        )}
+          ))}
 
-        {flowError && <p className="font-sans text-sm text-red-300">{flowError}</p>}
-        {reportMessage && <p className="font-sans text-sm text-[var(--pixel-accent)]">{reportMessage}</p>}
+        {flowError && <p className="font-sans text-sm text-[var(--pixel-danger)]">{flowError}</p>}
+        {reportMessage && (
+          <p className="font-sans text-sm text-[var(--pixel-accent)]">{reportMessage}</p>
+        )}
 
         <div className="flex flex-wrap justify-end gap-2">
           <PixelButton variant="ghost" onClick={onOpenReport}>
-            Denunciar questao
+            Denunciar questão
           </PixelButton>
           {!submittedCurrent ? (
-            <PixelButton onClick={onSubmitAnswer} disabled={loadingExplanation || submittingAnswer || missingMultiOptions > 0}>
-              {missingMultiOptions > 0 ? `Falta${missingMultiOptions === 1 ? "" : "m"} marcar mais ${missingMultiOptions} ${missingMultiOptions === 1 ? "opção" : "opções"}` : submittingAnswer ? "Gerando feedback..." : "Enviar resposta"}
+            <PixelButton
+              onClick={onSubmitAnswer}
+              disabled={loadingExplanation || submittingAnswer || missingMultiOptions > 0}
+            >
+              {missingMultiOptions > 0
+                ? `Falta${missingMultiOptions === 1 ? "" : "m"} marcar mais ${missingMultiOptions} ${missingMultiOptions === 1 ? "opção" : "opções"}`
+                : submittingAnswer
+                  ? "Gerando feedback..."
+                  : "Enviar resposta"}
             </PixelButton>
           ) : currentIndex < questions.length - 1 ? (
-            <PixelButton onClick={onNextQuestion}>Proxima</PixelButton>
+            <PixelButton onClick={onNextQuestion}>Próxima</PixelButton>
           ) : (
             <PixelButton onClick={onFinishKC}>Finalizar KC</PixelButton>
           )}

@@ -1,3 +1,5 @@
+import type { QuestionHighlight } from "@/lib/question-highlights";
+
 export type Task = {
   id: number;
   title: string;
@@ -90,6 +92,8 @@ export type SimuladoDraft = {
   answers: Record<string, StudyAnswerValue | undefined>;
   currentIndex: number;
   markedForReview: string[];
+  /** Ausente em rascunhos salvos antes dos destaques. */
+  highlights?: Record<string, QuestionHighlight[]>;
 };
 
 export type ActiveQuest = {

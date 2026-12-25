@@ -24,14 +24,21 @@ export function SimuladoResumeModal({ open, draft, timerLabel, onResume, onDisca
   const answeredCount = Object.values(draft.answers).filter(Boolean).length;
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4" role="dialog" aria-modal="true">
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4"
+      role="dialog"
+      aria-modal="true"
+    >
       <PixelCard className="w-full max-w-sm space-y-5 border-[var(--pixel-accent)]">
         <div>
-          <p className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]">Simulado em andamento</p>
+          <p className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]">
+            Simulado em andamento
+          </p>
           <h3 className="mt-2 font-[var(--font-body)] text-base">Deseja retomar de onde parou?</h3>
           <p className="mt-2 font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">
-            Questao {draft.currentIndex + 1} de {draft.questions.length} · {answeredCount} respondidas ·{" "}
-            <span className="font-mono text-[var(--pixel-accent)]">{timerLabel}</span> restantes
+            Questão {draft.currentIndex + 1} de {draft.questions.length} · {answeredCount}{" "}
+            respondidas · <span className="font-mono text-[var(--pixel-accent)]">{timerLabel}</span>{" "}
+            restantes
           </p>
         </div>
         <div className="flex flex-col gap-2">

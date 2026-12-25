@@ -63,7 +63,7 @@ Movimento: `--ease cubic-bezier(.2,.7,.2,1)`, durações `--d-1 220ms` (hover), 
 | --------------------------------------- | --------------------------- | ---------- | ------------------------------------------------------- |
 | `/login`, `/register`, `/admin/login`   | Portão e guichê de registro | amanhecer  | `gate-dawn`, `registry-dawn` (no app)                   |
 | `/forgot-password`, `/reset-password`   | Chaveiro                    | crepúsculo | `keysmith-dusk` (no app)                                |
-| `/home`                                 | Rua principal               | amanhecer  | `main-street` (no app)                                  |
+| `/home`                                 | Praça da cidade             | amanhecer  | `city-square` (no app)                                  |
 | `/lab`, `/quest`                        | Oficina dos Labs            | dia        | `labs-workshop`                                         |
 | `/simulado`, `/kc`, `/quiz-diario`      | Biblioteca                  | dia        | `library-hall`                                          |
 | `/biblioteca`, `/flashcards`, `/mentor` | Torre do Saber              | dourado    | `knowledge-tower`, `flashcard-*`, `nimbo-armchair-talk` |
@@ -74,6 +74,8 @@ Movimento: `--ease cubic-bezier(.2,.7,.2,1)`, durações `--d-1 220ms` (hover), 
 | `/minha-conta`, `/help`                 | Café                        | noite      | `dusk-cafe`                                             |
 | Rodapé/estados vazios                   | Cidade dormindo             | noite      | `footer-night`, `nimbo-sleep-cloud`                     |
 
+No app, cada modo já tem arte própria em `public/town/modes/`; a coluna de cena vale para as telas ainda não migradas.
+
 Telas densas (questão, revisão, admin) usam a cena só como moldura/topo esmaecido; o miolo é um
 painel de papel largo com tipografia de leitura. Legibilidade > ilustração.
 
@@ -82,15 +84,28 @@ painel de papel largo com tipografia de leitura. Legibilidade > ilustração.
 - As cores vêm dos tokens `--pixel-*` de `globals.css`: cidade de dia no `:root`, à noite no `.dark`. O padrão claro é repetido em `DEFAULT_PIXEL_VARS` (`src/lib/themes.ts`); altere os dois juntos.
 - Temas do usuário sobrescrevem `--pixel-*` pelo `ThemeApplier`. Nunca fixe cor nos componentes da casca. Texto sobre cor cheia usa `--pixel-on-primary`, `--pixel-on-accent` e `--pixel-on-danger`.
 - `AppSky` (nuvens e estrelas) some com imagem de fundo do usuário e na arena.
+- O cabeçalho é uma placa de vidro da largura do conteúdo. Fora da home ele mostra o nome da tela e o botão de voltar, definidos em `app-places.ts`. Não crie outro "voltar" dentro da tela.
 - O cabeçalho some ao descer e volta ao subir, mas fica parado durante o simulado, com foco dentro dele ou com menu aberto.
 - `Nimbo` (`src/components/town/Nimbo.tsx`) tem 12 poses. Vazio usa `sleep`, erro usa `think`, por meio de `TownState`.
 - Nas cenas de login, a arte de desktop não leva personagem: o Nimbo e o brilho dos lampiões são posicionados em % da arte, no objeto `SCENES` de `AuthScene.tsx`. Ao trocar a arte, ajuste esses valores.
 
-## Rua principal (`awlq-app/src/features/utils/components/home/`)
+## Praça da cidade (`awlq-app/src/features/utils/components/home/`)
 
-- `main-street` é a rua do hero da landing sem o Nimbo pintado, porque no app ele é vivo e anda pela rua.
-- Prédios, frases do Nimbo e áreas clicáveis em % da arte ficam em `STREET_BUILDINGS` (`home-places.ts`). A arte do celular só tem três prédios.
-- Toda ferramenta nova precisa de um lugar em `PLACE_NAMES` e de uma ilustração 16:9 em `public/town/places/<id>.webp`. Prédio e cartão somem quando o admin desliga a ferramenta.
+- `city-square` é a arte da home e só existe no app. O Nimbo, os pombos, a fonte e as nuvens são vivos: ficam por cima da arte e reagem ao cursor, ao clique e ao caminho do Nimbo.
+- Prédios, frases do Nimbo e áreas clicáveis em % da arte ficam em `STREET_BUILDINGS` (`home-places.ts`), com coordenadas próprias para o celular. Lampiões, pombos e pétalas ficam no topo de `StreetScene.tsx`.
+- Prédio, cartão e sugestão somem quando o admin desliga a ferramenta ou quando não há o que fazer nela, como o desafio semanal fechado.
+- A Jornada do Herói tem seção própria (`JornadaBanner`), fora da grade de modos.
+
+## Arte dedicada por modo
+
+Todo modo de estudo tem uma arte só dele. Ela é a capa da tela (`PlaceCover`) e a ilustração do cartão na home.
+
+- Um modo novo entra em `PLACE_NAMES` e em `public/town/modes/<id>.webp` no mesmo PR. O teste `app-places.test.tsx` falha se a arte faltar.
+- Não recorte outra cena nem repita a arte de outro modo. Siga as regras e os prompts de `docs/artes/lote-14-lugares-do-app.md`.
+- Para trocar uma arte, salve com outro nome de arquivo. O navegador guarda as imagens otimizadas por um ano, e o nome antigo continuaria mostrando a arte velha.
+- O assunto fica à direita e os 40% da esquerda são calmos, porque o Nimbo e o nome do lugar ficam ali.
+- Com questão na tela (`data-study-session`), a capa vira uma faixa baixa. A leitura vem primeiro.
+
 - `pickNextSteps` escolhe os próximos passos só com dados reais: quiz do dia, cards vencidos, sequência e destaques.
 
 ## Regras de produção de arte

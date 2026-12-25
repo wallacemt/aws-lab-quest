@@ -10,7 +10,6 @@ import { FlashcardManager } from "@/features/retention/components/FlashcardManag
 import { FlashcardGradeLegend } from "@/features/retention/components/FlashcardGradeLegend";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useFlashcardQueue } from "@/features/retention/hooks/useFlashcardQueue";
-import { useRouter } from "next/navigation";
 
 /**
  * Main flashcard review screen.
@@ -35,7 +34,6 @@ export function FlashcardsScreen() {
     retrySubmit,
   } = useFlashcardQueue();
   const [mode, setMode] = useState<"review" | "manage">("review");
-  const router = useRouter();
   useEffect(() => {
     void load();
   }, [load]);
@@ -90,12 +88,11 @@ export function FlashcardsScreen() {
   return (
     <AppLayout>
       <div className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-6">
-        <PixelButton variant="ghost" onClick={() => router.back()}>
-          ← Voltar
-        </PixelButton>
         <PixelCard className="flex flex-col items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <h1 className="font-mono text-sm uppercase tracking-wide text-[var(--pixel-text)] ">Flashcards</h1>
+            <h1 className="font-mono text-sm uppercase tracking-wide text-[var(--pixel-text)] ">
+              Flashcards
+            </h1>
             <FeatureHelpButton
               title="Flashcards"
               description="Revise conceitos AWS com repetição espaçada: cada carta que você avalia reaparece em um intervalo calculado com base na sua nota, priorizando o que você mais precisa reforçar."
@@ -108,7 +105,10 @@ export function FlashcardsScreen() {
                 <PopoverTrigger asChild>
                   <PixelButton variant="ghost">Como avaliar?</PixelButton>
                 </PopoverTrigger>
-                <PopoverContent className="w-80 border-0 bg-transparent p-0 shadow-none ring-0" align="end">
+                <PopoverContent
+                  className="w-80 border-0 bg-transparent p-0 shadow-none ring-0"
+                  align="end"
+                >
                   <FlashcardGradeLegend />
                 </PopoverContent>
               </Popover>
@@ -122,8 +122,8 @@ export function FlashcardsScreen() {
           <PixelCard className="mx-auto mt-16 flex max-w-lg flex-col items-center gap-4 text-center">
             <p className="font-mono text-lg text-[var(--pixel-accent)]">Sessão concluída!</p>
             <p className="font-mono text-sm text-[var(--pixel-text)]">
-              Ótimo trabalho! Você manteve seu ritmo de revisão em dia. Continue praticando diariamente para fortalecer
-              a memória de longo prazo.
+              Ótimo trabalho! Você manteve seu ritmo de revisão em dia. Continue praticando
+              diariamente para fortalecer a memória de longo prazo.
             </p>
             {dueTotal > cards.length && (
               <p className="font-mono text-sm text-[var(--pixel-subtext)]">
@@ -151,8 +151,8 @@ export function FlashcardsScreen() {
         {cards.length === 0 && !isDone && (
           <PixelCard className="mx-auto mt-16 flex max-w-lg flex-col items-center gap-4 text-center">
             <p className="font-mono text-sm text-[var(--pixel-subtext)]">
-              Nenhum flashcard pendente para hoje. Continue estudando e os cards aparecerão aqui conforme você responder
-              questões no KC ou Revisão.
+              Nenhum flashcard pendente para hoje. Continue estudando e os cards aparecerão aqui
+              conforme você responder questões no KC ou Revisão.
             </p>
             <div className="flex gap-2">
               <PixelButton variant="ghost" onClick={() => void load()}>

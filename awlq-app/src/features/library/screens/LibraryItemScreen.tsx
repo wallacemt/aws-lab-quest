@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { AuthorCredit } from "@/features/library/components/AuthorCredit";
 import { MarkdownViewer } from "@/features/library/components/MarkdownViewer";
 import type { LibraryContentWithUrl } from "@/features/library/types";
@@ -9,12 +8,22 @@ import type { LibraryContentWithUrl } from "@/features/library/types";
 // PdfViewer and ImageViewer are loaded lazily with SSR disabled (browser-only APIs).
 const PdfViewer = dynamic(
   () => import("@/features/library/components/PdfViewer").then((m) => m.PdfViewer),
-  { ssr: false, loading: () => <p className="font-mono text-xs text-[var(--pixel-muted)]">Carregando visualizador...</p> },
+  {
+    ssr: false,
+    loading: () => (
+      <p className="font-mono text-xs text-[var(--pixel-muted)]">Carregando visualizador...</p>
+    ),
+  },
 );
 
 const ImageViewer = dynamic(
   () => import("@/features/library/components/ImageViewer").then((m) => m.ImageViewer),
-  { ssr: false, loading: () => <p className="font-mono text-xs text-[var(--pixel-muted)]">Carregando imagem...</p> },
+  {
+    ssr: false,
+    loading: () => (
+      <p className="font-mono text-xs text-[var(--pixel-muted)]">Carregando imagem...</p>
+    ),
+  },
 );
 
 interface LibraryItemScreenProps {
@@ -24,14 +33,6 @@ interface LibraryItemScreenProps {
 export function LibraryItemScreen({ content }: LibraryItemScreenProps) {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6">
-      {/* Back nav */}
-      <Link
-        href="/biblioteca"
-        className="font-mono text-xs text-[var(--pixel-text)] hover:text-[var(--pixel-accent)] transition-colors"
-      >
-        ← Voltar à Biblioteca
-      </Link>
-
       {/* Title */}
       <div>
         <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--pixel-subtext)]">
@@ -41,7 +42,9 @@ export function LibraryItemScreen({ content }: LibraryItemScreenProps) {
           {content.title}
         </h1>
         {content.description && (
-          <p className="mt-1 font-mono text-xs text-[var(--pixel-subtext)]">{content.description}</p>
+          <p className="mt-1 font-mono text-xs text-[var(--pixel-subtext)]">
+            {content.description}
+          </p>
         )}
       </div>
 

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { findUnique } = vi.hoisted(() => ({ findUnique: vi.fn() }));
@@ -57,6 +57,23 @@ describe("rua principal", () => {
     expect(screen.getByText("A coruja sabe por onde ir.")).toBeTruthy();
     fireEvent.blur(links[1]);
     expect(screen.getByText("Por onde começamos?")).toBeTruthy();
+  });
+
+  it("os pombos voam quando o Nimbo cruza a praça e depois voltam", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<StreetScene enabled={["arena"]} greeting="Oi" />);
+      const state = () => container.querySelector(".home-dove")?.getAttribute("data-state");
+      expect(state()).toBe("ground");
+      fireEvent.focus(screen.getByRole("link"));
+      expect(state()).toBe("away");
+      act(() => vi.advanceTimersByTime(6000));
+      expect(state()).toBe("back");
+      act(() => vi.advanceTimersByTime(1500));
+      expect(state()).toBe("ground");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("toda ferramenta tem um lugar na cidade", () => {

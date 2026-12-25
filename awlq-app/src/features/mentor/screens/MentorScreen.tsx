@@ -21,7 +21,6 @@ import {
 } from "@/features/mentor/services/mentor-api";
 import { MESTRE_AVATAR_URL } from "@/lib/mentor-assets";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 
 function MentorAnswer({
   question,
@@ -37,7 +36,9 @@ function MentorAnswer({
       className={`border rounded-sm ${isHistory ? "border-green-700/20 bg-green-900/5" : "border-green-700/40 bg-green-900/10"}`}
     >
       {isHistory && (
-        <p className="font-mono text-[9px] uppercase text-green-600 tracking-widest px-5 pt-3">Última consulta</p>
+        <p className="font-mono text-[9px] uppercase text-green-600 tracking-widest px-5 pt-3">
+          Última consulta
+        </p>
       )}
       {question && (
         <p className="font-mono text-[11px] text-[var(--pixel-subtext)] px-5 pt-3 pb-2 italic border-b border-green-700/20">
@@ -64,8 +65,6 @@ function MentorAnswer({
     </div>
   );
 }
-
-
 
 const SMOKE_PARTICLES = [
   { left: "20%", delay: 0, size: "w-20 h-20" },
@@ -95,7 +94,6 @@ export function MentorScreen() {
   const [answer, setAnswer] = useState<string | null>(null);
   const [askedQuestion, setAskedQuestion] = useState<string | null>(null);
   const [askError, setAskError] = useState<string | null>(null);
-  const router = useRouter();
   const load = useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -159,9 +157,6 @@ export function MentorScreen() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-lg px-4 pt-8 pb-4 space-y-6">
-        <PixelButton variant="ghost" onClick={() => router.back()}>
-          ← Voltar
-        </PixelButton>
         {/* Yoda avatar card with smoke effect */}
         <PixelCard className="relative overflow-hidden border-green-700/60">
           {/* Smoke particles (behind content) */}
@@ -188,22 +183,30 @@ export function MentorScreen() {
           {/* Avatar + info */}
           <div className="relative z-10 flex items-center gap-5">
             <div className="shrink-0 w-42 h-42 border-2 border-green-500 bg-green-900/40 flex items-center justify-center text-5xl shadow-[0_0_20px_rgba(34,197,94,0.2)]">
-              <Image src={MESTRE_AVATAR_URL} height={200} width={200} className=" object-cover" alt="Ai Mentor" />
+              <Image
+                src={MESTRE_AVATAR_URL}
+                height={200}
+                width={200}
+                className=" object-cover"
+                alt="Ai Mentor"
+              />
             </div>
             <div>
               <p className="font-mono text-[8px] uppercase text-[var(--pixel-subtext)] tracking-widest mb-1">
                 Mestre AWS — IA Mentor
               </p>
               <div className="flex items-center gap-2">
-                <h1 className="font-mono text-md font-bold uppercase text-[var(--pixel-text)]">Guia do Jedi AWS</h1>
+                <h1 className="font-mono text-md font-bold uppercase text-[var(--pixel-text)]">
+                  Guia do Jedi AWS
+                </h1>
                 <FeatureHelpButton
                   title="Mentor IA"
                   description="Converse com o Mestre AWS, um mentor de IA que responde dúvidas sobre serviços e conceitos AWS e sugere recomendações de estudo personalizadas com base no seu histórico."
                 />
               </div>
               <p className="font-mono text-[11px] text-[var(--pixel-subtext)] mt-1 italic">
-                &ldquo;Forte na Cloud, você deve ser. O caminho da certificação, longo é — mas começar, o mais
-                importante.&rdquo;
+                &ldquo;Forte na Cloud, você deve ser. O caminho da certificação, longo é — mas
+                começar, o mais importante.&rdquo;
               </p>
             </div>
           </div>
@@ -220,7 +223,8 @@ export function MentorScreen() {
         {error && !isLoading && (
           <PixelCard className="border-red-500/40">
             <p className="font-mono text-xs text-red-400">
-              &ldquo;Carregar suas recomendações, não consegui. Tentar novamente, você deve: {error}&rdquo;
+              &ldquo;Carregar suas recomendações, não consegui. Tentar novamente, você deve: {error}
+              &rdquo;
             </p>
             <PixelButton variant="ghost" className="mt-3 text-xs" onClick={() => void load()}>
               Tentar novamente
@@ -233,25 +237,33 @@ export function MentorScreen() {
           <p className="font-mono text-xs uppercase text-[var(--pixel-text)] tracking-widest">
             Suas prioridades de hoje
           </p>
-          <MentorActionList recommendations={isLoading ? null : (recommendations ?? [])} isLoading={isLoading} />
+          <MentorActionList
+            recommendations={isLoading ? null : (recommendations ?? [])}
+            isLoading={isLoading}
+          />
         </PixelCard>
       </div>
 
       {/* Pergunta ao Mestre — container mais largo para melhor leitura */}
       <div className="mx-auto max-w-2xl px-4 pb-8">
         <PixelCard className="space-y-4">
-          <p className="font-mono text-xs uppercase text-pixel-text tracking-widest">Pergunta ao Mestre</p>
+          <p className="font-mono text-xs uppercase text-pixel-text tracking-widest">
+            Pergunta ao Mestre
+          </p>
 
           {/* Loading: waiting for status check */}
           {askStatus === null && (
-            <p className="font-mono text-xs text-pixel-subtext italic">Verificando disponibilidade do Mestre...</p>
+            <p className="font-mono text-xs text-pixel-subtext italic">
+              Verificando disponibilidade do Mestre...
+            </p>
           )}
 
           {/* Locked: daily limit reached */}
           {askStatus !== null && !askStatus.canAsk && (
             <div className="space-y-3">
               <p className="font-mono text-xs text-pixel-subtext italic">
-                &ldquo;Sua pergunta diária já foi usada. O Mestre responderá novamente {resetLabel}.&rdquo;
+                &ldquo;Sua pergunta diária já foi usada. O Mestre responderá novamente {resetLabel}
+                .&rdquo;
               </p>
               {answer && <MentorAnswer question={askedQuestion} answer={answer} />}
             </div>
@@ -261,7 +273,9 @@ export function MentorScreen() {
           {askStatus !== null && askStatus.canAsk && (
             <div className="space-y-3">
               {/* Show last session's Q&A if it exists and user hasn't asked yet this session */}
-              {answer && !isAsking && <MentorAnswer question={askedQuestion} answer={answer} isHistory />}
+              {answer && !isAsking && (
+                <MentorAnswer question={askedQuestion} answer={answer} isHistory />
+              )}
 
               <textarea
                 className="w-full bg-transparent border border-pixel-border font-mono text-xs text-pixel-text p-2 resize-none focus:outline-none focus:border-green-500 placeholder:text-pixel-subtext"
@@ -273,7 +287,9 @@ export function MentorScreen() {
                 disabled={isAsking}
               />
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] text-pixel-subtext">{question.length}/500</span>
+                <span className="font-mono text-[10px] text-pixel-subtext">
+                  {question.length}/500
+                </span>
                 <PixelButton
                   onClick={() => void handleAsk()}
                   disabled={isAsking || !question.trim()}
@@ -283,7 +299,9 @@ export function MentorScreen() {
                 </PixelButton>
               </div>
 
-              {askError && <p className="font-mono text-xs text-red-400">&ldquo;{askError}&rdquo;</p>}
+              {askError && (
+                <p className="font-mono text-xs text-red-400">&ldquo;{askError}&rdquo;</p>
+              )}
             </div>
           )}
         </PixelCard>

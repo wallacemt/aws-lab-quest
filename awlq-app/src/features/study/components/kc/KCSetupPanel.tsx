@@ -68,28 +68,37 @@ export function KCSetupPanel({
           <span
             key={step}
             className={cn(
-              `font-mono text-[10px] uppercase` + (activeStep === step ? "text-primary" : " text-pixel-subtext"),
+              `font-mono text-[10px] uppercase` +
+                (activeStep === step ? "text-primary" : " text-pixel-subtext"),
             )}
           >
-            {step === 1 ? "1. Quantidade" : step === 2 ? "2. Servicos" : "3. Resumo"}
+            {step === 1 ? "1. Quantidade" : step === 2 ? "2. Serviços" : "3. Resumo"}
             {step < 3 && <span className="ml-2 text-pixel-border">›</span>}
           </span>
         ))}
       </div>
 
       {completionMessage && (
-        <p className="font-[var(--font-body)] text-sm text-[var(--pixel-accent)]">{completionMessage}</p>
+        <p className="font-[var(--font-body)] text-sm text-[var(--pixel-accent)]">
+          {completionMessage}
+        </p>
       )}
 
       {/* ── Step 1: Quantity ─────────────────────────────────────── */}
       {activeStep === 1 && (
         <div className="space-y-4">
-          <h2 className="font-mono text-xs uppercase text-[var(--pixel-primary)]">Quantas questoes?</h2>
+          <h2 className="font-mono text-xs uppercase text-[var(--pixel-primary)]">
+            Quantas questões?
+          </h2>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Questoes</p>
-              <span className="font-mono text-[10px] text-[var(--pixel-primary)]">{questionCount} questoes</span>
+              <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">
+                Questões
+              </p>
+              <span className="font-mono text-[10px] text-[var(--pixel-primary)]">
+                {questionCount} questões
+              </span>
             </div>
             <input
               type="range"
@@ -101,28 +110,33 @@ export function KCSetupPanel({
               className="w-full accent-[var(--pixel-primary)]"
             />
             <p className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">
-              Com {questionCount} questoes, voce pode selecionar ate {maxTopics} servico(s).
+              Com {questionCount} questões, você pode selecionar até {maxTopics} serviço(s).
             </p>
           </div>
 
           {/* Gap preview: inform the user which areas need attention before they pick services */}
           {weakServices.length > 0 && (
             <div className="space-y-1 border border-[var(--pixel-accent)]/30 p-3">
-              <p className="font-mono text-[9px] uppercase text-[var(--pixel-accent)]">Gaps identificados</p>
+              <p className="font-mono text-[9px] uppercase text-[var(--pixel-accent)]">
+                Gaps identificados
+              </p>
               {weakServices.slice(0, 3).map((item) => (
-                <p key={`${item.serviceCode}-${item.topic}`} className="font-mono text-[10px] text-[var(--pixel-text)]">
+                <p
+                  key={`${item.serviceCode}-${item.topic}`}
+                  className="font-mono text-[10px] text-[var(--pixel-text)]"
+                >
                   {item.serviceName || item.topic}
                   <span className="ml-2 text-red-400">{item.errorRate}% erro</span>
                 </p>
               ))}
               <p className="font-[var(--font-body)] text-[10px] text-[var(--pixel-subtext)]">
-                Questoes de gap serao selecionadas com maior dificuldade automaticamente.
+                Questões de gap serão selecionadas com maior dificuldade automaticamente.
               </p>
             </div>
           )}
 
           <div className="flex justify-end">
-            <PixelButton onClick={onStepNext}>Proximo</PixelButton>
+            <PixelButton onClick={onStepNext}>Próximo</PixelButton>
           </div>
         </div>
       )}
@@ -130,13 +144,15 @@ export function KCSetupPanel({
       {/* ── Step 2: Services ─────────────────────────────────────── */}
       {activeStep === 2 && (
         <div className="space-y-4">
-          <h2 className="font-mono text-xs uppercase text-primary">Quais servicos?</h2>
+          <h2 className="font-mono text-xs uppercase text-primary">Quais serviços?</h2>
           <p className="font-mono text-[10px] text-pixel-subtext">
             Selecionados: {selectedTopics.length}/{maxTopics}
           </p>
 
-          {servicesLoading && <p className="font-mono text-sm">Carregando servicos...</p>}
-          {servicesError && <p className="font-mono text-sm text-red-300">{servicesError}</p>}
+          {servicesLoading && <p className="font-mono text-sm">Carregando serviços...</p>}
+          {servicesError && (
+            <p className="font-mono text-sm text-[var(--pixel-danger)]">{servicesError}</p>
+          )}
 
           {!servicesLoading && !servicesError && (
             <div className="space-y-3">
@@ -144,7 +160,7 @@ export function KCSetupPanel({
                 type="search"
                 value={searchTopic}
                 onChange={(e) => onSearchTopicChange(e.target.value)}
-                placeholder="Buscar por nome ou codigo do servico"
+                placeholder="Buscar por nome ou código do serviço"
                 className="w-full border border-pixel-border bg-[var(--pixel-bg)] px-3 py-2 font-[var(--font-body)] text-sm"
               />
 
@@ -168,7 +184,9 @@ export function KCSetupPanel({
                       } ${blockedByLimit ? "cursor-not-allowed opacity-45" : ""}`}
                     >
                       <p className="font-sans text-sm">{service.name}</p>
-                      <p className="font-mono text-[9px] uppercase text-[var(--pixel-subtext)]">{service.code}</p>
+                      <p className="font-mono text-[9px] uppercase text-[var(--pixel-subtext)]">
+                        {service.code}
+                      </p>
                       <div className="mt-1 flex items-center gap-1">
                         <span className="font-mono text-[8px] text-[var(--pixel-subtext)]">
                           {"█".repeat(barFill)}
@@ -182,7 +200,7 @@ export function KCSetupPanel({
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">
-                  Pag. {currentServicesPage}/{servicePageCount} · {filteredServices.length} servicos
+                  Pág. {currentServicesPage}/{servicePageCount} · {filteredServices.length} serviços
                 </p>
                 <div className="flex gap-2">
                   <PixelButton
@@ -194,24 +212,30 @@ export function KCSetupPanel({
                   </PixelButton>
                   <PixelButton
                     variant="ghost"
-                    onClick={() => onServicesPageChange(Math.min(servicePageCount, currentServicesPage + 1))}
+                    onClick={() =>
+                      onServicesPageChange(Math.min(servicePageCount, currentServicesPage + 1))
+                    }
                     disabled={currentServicesPage >= servicePageCount}
                   >
-                    Proxima
+                    Próxima
                   </PixelButton>
                 </div>
               </div>
             </div>
           )}
 
-          {flowError && <p className="font-[var(--font-body)] text-sm text-red-300">{flowError}</p>}
+          {flowError && (
+            <p className="font-[var(--font-body)] text-sm text-[var(--pixel-danger)]">
+              {flowError}
+            </p>
+          )}
 
           <div className="flex justify-between">
             <PixelButton variant="ghost" onClick={onStepBack}>
               Voltar
             </PixelButton>
             <PixelButton onClick={onStepNext} disabled={selectedTopics.length === 0}>
-              Proximo
+              Próximo
             </PixelButton>
           </div>
         </div>
@@ -224,20 +248,34 @@ export function KCSetupPanel({
 
           <div className="space-y-2 border border-[var(--pixel-border)] p-3">
             <div className="flex justify-between">
-              <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Questoes</p>
+              <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">
+                Questões
+              </p>
               <p className="font-mono text-[10px] text-[var(--pixel-text)]">{questionCount}</p>
             </div>
             <div className="flex justify-between">
-              <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Servicos</p>
-              <p className="font-mono text-[10px] text-[var(--pixel-text)]">{selectedTopics.join(", ")}</p>
+              <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">
+                Serviços
+              </p>
+              <p className="font-mono text-[10px] text-[var(--pixel-text)]">
+                {selectedTopics.join(", ")}
+              </p>
             </div>
             <div className="flex justify-between">
-              <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Dificuldade</p>
-              <p className="font-mono text-[10px] text-[var(--pixel-text)]">Automatica (baseada em gaps)</p>
+              <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">
+                Dificuldade
+              </p>
+              <p className="font-mono text-[10px] text-[var(--pixel-text)]">
+                Automatica (baseada em gaps)
+              </p>
             </div>
           </div>
 
-          {flowError && <p className="font-[var(--font-body)] text-sm text-red-300">{flowError}</p>}
+          {flowError && (
+            <p className="font-[var(--font-body)] text-sm text-[var(--pixel-danger)]">
+              {flowError}
+            </p>
+          )}
 
           <div className="flex justify-between">
             <PixelButton variant="ghost" onClick={onStepBack}>

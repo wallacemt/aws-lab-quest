@@ -9,7 +9,7 @@ export function PlaceCard({ mode, badge }: { mode: GameMode; badge?: string }) {
     <Link href={`/${mode.id}`} className="home-card">
       <span className="home-card-art">
         <Image
-          src={`/town/places/${mode.id}.webp`}
+          src={`/town/modes/${mode.id}.webp`}
           alt=""
           fill
           sizes="(max-width: 600px) 120px, (max-width: 1000px) 50vw, 400px"

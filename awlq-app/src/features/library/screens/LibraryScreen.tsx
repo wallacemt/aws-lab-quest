@@ -7,7 +7,6 @@ import { FeatureHelpButton } from "@/components/ui/feature-help-button";
 import { ContentCard } from "@/features/library/components/ContentCard";
 import type { LibraryContentLite } from "@/features/library/types";
 import type { LibraryContentType } from "@prisma/client";
-import { useRouter } from "next/navigation";
 import { useUserProfile } from "@/hooks/useUserProfile";
 
 const CATEGORIES = [
@@ -53,7 +52,6 @@ export function LibraryScreen({ initialContent }: LibraryScreenProps) {
   const [activeCategory, setActiveCategory] = useState<string>("Todos");
   const [activeType, setActiveType] = useState<LibraryContentType | "Todos">("Todos");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const router = useRouter();
   const appliedDefaultCategory = useRef(false);
 
   // Pre-select the category matching the user's target certification, once — after
@@ -69,7 +67,10 @@ export function LibraryScreen({ initialContent }: LibraryScreenProps) {
     return initialContent.filter((item) => {
       if (activeCategory !== "Todos" && item.category !== activeCategory) return false;
       if (activeType !== "Todos" && item.type !== activeType) return false;
-      if (searchQuery.trim() && !item.title.toLowerCase().includes(searchQuery.trim().toLowerCase())) {
+      if (
+        searchQuery.trim() &&
+        !item.title.toLowerCase().includes(searchQuery.trim().toLowerCase())
+      ) {
         return false;
       }
       return true;
@@ -84,7 +85,8 @@ export function LibraryScreen({ initialContent }: LibraryScreenProps) {
     setActiveType(type);
   }, []);
 
-  const hasActiveFilters = activeCategory !== "Todos" || activeType !== "Todos" || searchQuery.trim().length > 0;
+  const hasActiveFilters =
+    activeCategory !== "Todos" || activeType !== "Todos" || searchQuery.trim().length > 0;
 
   function clearFilters() {
     setActiveCategory("Todos");
@@ -94,10 +96,6 @@ export function LibraryScreen({ initialContent }: LibraryScreenProps) {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6">
-      <PixelButton variant="ghost" onClick={() => router.back()}>
-        ← Voltar
-      </PixelButton>
-
       {/* Header */}
       <PixelCard>
         <div className="flex items-center gap-2">
@@ -115,7 +113,9 @@ export function LibraryScreen({ initialContent }: LibraryScreenProps) {
       {/* Filters */}
       <PixelCard className="space-y-4">
         <div className="flex items-center justify-between">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--pixel-accent)]">Filtros</p>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--pixel-accent)]">
+            Filtros
+          </p>
           {hasActiveFilters && (
             <PixelButton variant="ghost" className="text-[10px]" onClick={clearFilters}>
               Limpar filtros
@@ -135,7 +135,9 @@ export function LibraryScreen({ initialContent }: LibraryScreenProps) {
 
         {/* Category filter */}
         <div>
-          <p className="mb-2 font-mono text-[10px] text-[var(--pixel-accent)] uppercase">Categoria</p>
+          <p className="mb-2 font-mono text-[10px] text-[var(--pixel-accent)] uppercase">
+            Categoria
+          </p>
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((cat) => (
               <button

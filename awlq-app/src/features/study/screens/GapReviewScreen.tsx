@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, GraduationCap, Maximize2, MessageCircle, Minimize2 } from "lucide-react";
+import { GraduationCap, Maximize2, MessageCircle, Minimize2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -77,7 +77,11 @@ function GapChatPanel({ serviceCode, questionId }: GapChatPanelProps) {
       });
       setChatMessages([...nextHistory, { role: "assistant", content: answer }]);
     } catch (chatSendError) {
-      setChatError(chatSendError instanceof Error ? chatSendError.message : "Falha ao conversar com o especialista.");
+      setChatError(
+        chatSendError instanceof Error
+          ? chatSendError.message
+          : "Falha ao conversar com o especialista.",
+      );
     } finally {
       setChatLoading(false);
     }
@@ -103,7 +107,10 @@ function GapChatPanel({ serviceCode, questionId }: GapChatPanelProps) {
       </Tooltip>
 
       <SheetContent
-        className={cn("flex w-full flex-col gap-0 p-0", fullscreen ? "data-[side=right]:sm:max-w-full" : "sm:max-w-md")}
+        className={cn(
+          "flex w-full flex-col gap-0 p-0",
+          fullscreen ? "data-[side=right]:sm:max-w-full" : "sm:max-w-md",
+        )}
       >
         <SheetHeader className="flex-row items-center justify-between gap-2 border-b border-[var(--pixel-border)] pr-14">
           <div className="min-w-0">
@@ -151,19 +158,23 @@ function GapChatPanel({ serviceCode, questionId }: GapChatPanelProps) {
             )}
             {chatMessages.map((turn, index) => (
               <Message key={index} align={turn.role === "user" ? "end" : "start"}>
-                <Avatar   className="mb-5  lg:min-h-14 lg:min-w-14">
+                <Avatar className="mb-5  lg:min-h-14 lg:min-w-14">
                   {turn.role === "user" ? (
                     avatarUrl ? (
                       <AvatarImage src={avatarUrl} alt="Você" />
                     ) : (
-                      <AvatarFallback>{(profile.name || "V").charAt(0).toUpperCase()}</AvatarFallback>
+                      <AvatarFallback>
+                        {(profile.name || "V").charAt(0).toUpperCase()}
+                      </AvatarFallback>
                     )
                   ) : (
                     <AvatarImage src={MESTRE_AVATAR_URL} alt={`Mestre ${serviceCode}`} />
                   )}
                 </Avatar>
                 <MessageContent>
-                  <MessageHeader>{turn.role === "user" ? "Você" : `Mestre ${serviceCode}`}</MessageHeader>
+                  <MessageHeader>
+                    {turn.role === "user" ? "Você" : `Mestre ${serviceCode}`}
+                  </MessageHeader>
                   <div
                     className={cn(
                       "  rounded-2xl px-4 py-2.5 text-sm",
@@ -195,7 +206,7 @@ function GapChatPanel({ serviceCode, questionId }: GapChatPanelProps) {
                 </MessageContent>
               </Message>
             )}
-            {chatError && <p className="text-sm text-red-300">{chatError}</p>}
+            {chatError && <p className="text-sm text-[var(--pixel-danger)]">{chatError}</p>}
             <div ref={chatEndRef} />
           </MessageGroup>
         </ScrollArea>
@@ -210,7 +221,10 @@ function GapChatPanel({ serviceCode, questionId }: GapChatPanelProps) {
             placeholder="Digite sua dúvida..."
             className="flex-1 rounded-full border border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-4 py-2 text-sm outline-none focus:border-[var(--pixel-primary)]"
           />
-          <PixelButton onClick={() => void handleSendChat()} disabled={chatLoading || !chatInput.trim()}>
+          <PixelButton
+            onClick={() => void handleSendChat()}
+            disabled={chatLoading || !chatInput.trim()}
+          >
             Enviar
           </PixelButton>
         </div>
@@ -259,7 +273,11 @@ export function GapReviewScreen({ serviceCode, topic, awsServiceId }: GapReviewS
         }
       } catch (requestError) {
         if (!cancelled) {
-          setError(requestError instanceof Error ? requestError.message : "Falha ao carregar questões do gap.");
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Falha ao carregar questões do gap.",
+          );
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -310,19 +328,11 @@ export function GapReviewScreen({ serviceCode, topic, awsServiceId }: GapReviewS
 
   return (
     <AppLayout>
-      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 xl:px-8">
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 xl:px-8" data-study-session>
         <TooltipProvider>
           <PixelCard className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <PixelButton variant="ghost" aria-label="Voltar" onClick={() => router.back()}>
-                      <ArrowLeft className="h-4 w-4" />
-                    </PixelButton>
-                  </TooltipTrigger>
-                  <TooltipContent>Voltar para a tela anterior</TooltipContent>
-                </Tooltip>
                 <div>
                   <p className="font-mono text-[10px] uppercase text-primary">Fechando gap</p>
                   <h1 className="font-[var(--font-body)] text-2xl">{serviceCode}</h1>
@@ -340,7 +350,11 @@ export function GapReviewScreen({ serviceCode, topic, awsServiceId }: GapReviewS
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <span tabIndex={0}>
-                        <PixelButton variant="secondary" disabled aria-label="Chat com especialista">
+                        <PixelButton
+                          variant="secondary"
+                          disabled
+                          aria-label="Chat com especialista"
+                        >
                           <MessageCircle className="h-4 w-4" />
                         </PixelButton>
                       </span>
@@ -351,12 +365,16 @@ export function GapReviewScreen({ serviceCode, topic, awsServiceId }: GapReviewS
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <PixelButton
-                      onClick={() => router.push(`/kc?topics=${encodeURIComponent(toTopicCode(serviceCode))}`)}
+                      onClick={() =>
+                        router.push(`/kc?topics=${encodeURIComponent(toTopicCode(serviceCode))}`)
+                      }
                     >
                       <GraduationCap className="h-4 w-4" />
                     </PixelButton>
                   </TooltipTrigger>
-                  <TooltipContent>Iniciar um Knowledge Check focado em {serviceCode}</TooltipContent>
+                  <TooltipContent>
+                    Iniciar um Knowledge Check focado em {serviceCode}
+                  </TooltipContent>
                 </Tooltip>
               </div>
             </div>
@@ -386,10 +404,16 @@ export function GapReviewScreen({ serviceCode, topic, awsServiceId }: GapReviewS
 
         {relatedChains.length > 0 && (
           <PixelCard className="space-y-2">
-            <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Trilhas relacionadas</p>
+            <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">
+              Trilhas relacionadas
+            </p>
             <div className="flex flex-wrap gap-2">
               {relatedChains.map((chain) => (
-                <PixelButton key={chain.id} variant="ghost" onClick={() => router.push(`/trilhas?chain=${chain.id}`)}>
+                <PixelButton
+                  key={chain.id}
+                  variant="ghost"
+                  onClick={() => router.push(`/trilhas?chain=${chain.id}`)}
+                >
                   {chain.name}
                 </PixelButton>
               ))}
@@ -404,13 +428,15 @@ export function GapReviewScreen({ serviceCode, topic, awsServiceId }: GapReviewS
 
         {loading && (
           <PixelCard>
-            <p className="font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">Carregando questões...</p>
+            <p className="font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">
+              Carregando questões...
+            </p>
           </PixelCard>
         )}
 
         {!loading && error && (
           <PixelCard>
-            <p className="font-[var(--font-body)] text-sm text-red-300">{error}</p>
+            <p className="font-[var(--font-body)] text-sm text-[var(--pixel-danger)]">{error}</p>
           </PixelCard>
         )}
 
@@ -434,7 +460,15 @@ export function GapReviewScreen({ serviceCode, topic, awsServiceId }: GapReviewS
                     questionStatement={selectedQuestion.statement}
                     questionIndex={selectedIndex + 1}
                     questionCount={questions.length}
-                    flashcardSeed={{ questionId: selectedQuestion.questionId, statement: selectedQuestion.statement, correctOptionsText: reviewOptions.filter((item) => item.isCorrect).map((item) => item.text), correctExplanation: reviewOptions.find((item) => item.isCorrect)?.explanation, topic }}
+                    flashcardSeed={{
+                      questionId: selectedQuestion.questionId,
+                      statement: selectedQuestion.statement,
+                      correctOptionsText: reviewOptions
+                        .filter((item) => item.isCorrect)
+                        .map((item) => item.text),
+                      correctExplanation: reviewOptions.find((item) => item.isCorrect)?.explanation,
+                      topic,
+                    }}
                   />
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -448,7 +482,9 @@ export function GapReviewScreen({ serviceCode, topic, awsServiceId }: GapReviewS
                       </PixelButton>
                       <PixelButton
                         disabled={selectedIndex >= questions.length - 1}
-                        onClick={() => setSelectedIndex((i) => Math.min(questions.length - 1, i + 1))}
+                        onClick={() =>
+                          setSelectedIndex((i) => Math.min(questions.length - 1, i + 1))
+                        }
                       >
                         Próxima
                       </PixelButton>
@@ -460,7 +496,9 @@ export function GapReviewScreen({ serviceCode, topic, awsServiceId }: GapReviewS
 
             <aside className="space-y-2 xl:sticky xl:top-24 xl:self-start">
               <PixelCard className="space-y-2">
-                <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Questões</p>
+                <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">
+                  Questões
+                </p>
                 <div className="grid grid-cols-5 gap-2 xl:grid-cols-4">
                   {questions.map((q, index) => (
                     <button

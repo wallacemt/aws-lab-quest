@@ -53,25 +53,31 @@ export function SimuladoResultOverview({
               <span className="h-10 w-10 animate-spin rounded-full border-2 border-[var(--pixel-accent)] border-r-transparent" />
             </div>
             <div className="space-y-1">
-              <p className="font-mono text-sm uppercase text-[var(--pixel-primary)]">Calculando resultado</p>
+              <p className="font-mono text-sm uppercase text-[var(--pixel-primary)]">
+                Calculando resultado
+              </p>
               <p className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">
                 Processando suas respostas e calculando a pontuacao final...
               </p>
             </div>
           </div>
           <div className="mx-auto flex max-w-xs flex-col gap-2">
-            {["Verificando respostas", "Calculando score", "Gerando overview de desempenho"].map((step, i) => (
-              <motion.div
-                key={step}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.18, duration: 0.25 }}
-                className="flex items-center gap-2 text-left"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--pixel-accent)]" />
-                <span className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">{step}</span>
-              </motion.div>
-            ))}
+            {["Verificando respostas", "Calculando score", "Gerando overview de desempenho"].map(
+              (step, i) => (
+                <motion.div
+                  key={step}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.18, duration: 0.25 }}
+                  className="flex items-center gap-2 text-left"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--pixel-accent)]" />
+                  <span className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">
+                    {step}
+                  </span>
+                </motion.div>
+              ),
+            )}
           </div>
         </PixelCard>
       </motion.div>
@@ -87,7 +93,9 @@ export function SimuladoResultOverview({
       <PixelCard className="space-y-5 border-[var(--pixel-accent)] bg-[var(--pixel-card)]">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]">Score do Simulado</p>
+            <p className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]">
+              Score do Simulado
+            </p>
             <h2 className="mt-1 font-sans text-2xl">Overview de Desempenho</h2>
           </div>
           {onHideOverview && (
@@ -108,9 +116,11 @@ export function SimuladoResultOverview({
             transition={{ duration: 0.35, ease: "easeOut" }}
             className="border-2 border-green-500 bg-green-900/25 px-4 py-3 text-center"
           >
-            <p className="font-mono text-sm uppercase text-green-300">🎉 Parabens, voce foi aprovado! 🎉</p>
-            <p className="mt-1 font-[var(--font-body)] text-xs text-green-200">
-              Voce atingiu a nota necessaria para a certificacao. Continue nesse ritmo!
+            <p className="font-mono text-sm uppercase text-[var(--pixel-accent)]">
+              🎉 Parabéns, você foi aprovado! 🎉
+            </p>
+            <p className="mt-1 font-[var(--font-body)] text-xs text-[var(--pixel-accent)]">
+              Você atingiu a nota necessária para a certificação. Continue nesse ritmo!
             </p>
           </motion.div>
         )}
@@ -123,19 +133,24 @@ export function SimuladoResultOverview({
 
         <div className="grid gap-3 md:grid-cols-2">
           <div className="border border-[#14532d] bg-green-900/20 p-3">
-            <p className="font-mono text-[10px] uppercase text-green-300">Area com maior acerto</p>
+            <p className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]">
+              Área com maior acerto
+            </p>
             <p className="mt-1 font-[var(--font-body)] text-sm text-[var(--pixel-text)]">
               {overview.bestArea?.topic ?? "Sem dados"}
             </p>
             {overview.bestArea && (
               <p className="font-[var(--font-body)] text-xs text-[var(--pixel-subtext)]">
-                {overview.bestArea.correct}/{overview.bestArea.attempts} corretas ({overview.bestArea.accuracyPercent}%)
+                {overview.bestArea.correct}/{overview.bestArea.attempts} corretas (
+                {overview.bestArea.accuracyPercent}%)
               </p>
             )}
           </div>
 
           <div className="border border-[#7f1d1d] bg-red-900/20 p-3">
-            <p className="font-mono text-[10px] uppercase text-red-300">Area com menor acerto</p>
+            <p className="font-mono text-[10px] uppercase text-[var(--pixel-danger)]">
+              Área com menor acerto
+            </p>
             <p className="mt-1 font-[var(--font-body)] text-sm text-[var(--pixel-text)]">
               {overview.weakestArea?.topic ?? "Sem dados"}
             </p>
@@ -157,7 +172,9 @@ export function SimuladoResultOverview({
               passed ? "border-[#14532d] bg-green-900/15" : "border-[#1d4ed8] bg-blue-900/15"
             }`}
           >
-            <p className={`font-mono text-[10px] uppercase ${passed ? "text-green-400" : "text-blue-400"}`}>
+            <p
+              className={`font-mono text-[10px] uppercase ${passed ? "text-green-400" : "text-blue-400"}`}
+            >
               Mensagem do AWSLQ
             </p>
             {loadingMotivationalMessage ? (

@@ -8,7 +8,10 @@ import { ErrorForScreens } from "@/components/ui/error-screens";
 import { LoadingForScreens } from "@/components/ui/loading-screens";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { PixelCard } from "@/components/ui/pixel-card";
-import { QuestionCardQuestion, QuestionOptionsCard } from "@/features/study/components/QuestionOptionsCard";
+import {
+  QuestionCardQuestion,
+  QuestionOptionsCard,
+} from "@/features/study/components/QuestionOptionsCard";
 import { QuestionSideNav } from "@/features/study/components/QuestionSideNav";
 import { useDailyQuiz } from "@/features/daily-quiz/hooks/useDailyQuiz";
 import { DailyQuizQuestion } from "@/features/daily-quiz/services/daily-quiz-api";
@@ -39,7 +42,8 @@ function toCardQuestion(question: DailyQuizQuestion): QuestionCardQuestion {
  */
 export function DailyQuizScreen() {
   const router = useRouter();
-  const { state, answers, currentIndex, isSubmitting, selectAnswer, goToQuestion, submit, reload } = useDailyQuiz();
+  const { state, answers, currentIndex, isSubmitting, selectAnswer, goToQuestion, submit, reload } =
+    useDailyQuiz();
 
   const confettiFiredRef = useRef(false);
   useEffect(() => {
@@ -70,13 +74,10 @@ export function DailyQuizScreen() {
     const { score, totalCount, gainedXp } = state;
     return (
       <AppLayout>
-        <div className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-4">
-          <PixelButton variant="ghost" onClick={() => router.back()}>
-            ← Voltar
-          </PixelButton>
-        </div>
         <div className="mx-auto flex max-w-lg flex-col items-center gap-6 px-4 py-12">
-          <h1 className="font-mono text-lg uppercase tracking-wide text-[#f97316]">Quiz Diario Concluido!</h1>
+          <h1 className="font-mono text-lg uppercase tracking-wide text-[#f97316]">
+            Quiz Diario Concluido!
+          </h1>
           <PixelCard className="w-full flex flex-col gap-3 text-center border-[#f97316]">
             <p className="font-mono text-2xl text-[var(--pixel-text)]">
               {score} / {totalCount}
@@ -114,7 +115,9 @@ export function DailyQuizScreen() {
           >
             Revisar respostas
           </PixelButton>
-          <p className="font-mono text-xs text-pixel-subtext text-center">Volte amanha para um novo quiz!</p>
+          <p className="font-mono text-xs text-pixel-subtext text-center">
+            Volte amanha para um novo quiz!
+          </p>
         </div>
       </AppLayout>
     );
@@ -129,11 +132,6 @@ export function DailyQuizScreen() {
 
   return (
     <AppLayout>
-      <div className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-4">
-        <PixelButton variant="ghost" onClick={() => router.back()}>
-          ← Voltar
-        </PixelButton>
-      </div>
       <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
         <PixelCard className="flex flex-wrap items-center justify-between gap-2 border-[#f97316] bg-[#f97316]/10">
           <p className="font-mono text-[10px] uppercase text-[#f97316]">
@@ -145,7 +143,9 @@ export function DailyQuizScreen() {
           <QuestionOptionsCard
             question={currentQuestion}
             answer={answers[currentQuestion.id]}
-            onSelect={(value) => selectAnswer(currentQuestion.id, Array.isArray(value) ? value[0] : value)}
+            onSelect={(value) =>
+              selectAnswer(currentQuestion.id, Array.isArray(value) ? value[0] : value)
+            }
             submitted={false}
             disabled={isSubmitting}
             questionLabel={`Questao ${currentIndex + 1} de ${state.questions.length}`}

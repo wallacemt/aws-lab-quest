@@ -7,7 +7,10 @@ import { ErrorForScreens } from "@/components/ui/error-screens";
 import { LoadingForScreens } from "@/components/ui/loading-screens";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { PixelCard } from "@/components/ui/pixel-card";
-import { QuestionCardQuestion, QuestionOptionsCard } from "@/features/study/components/QuestionOptionsCard";
+import {
+  QuestionCardQuestion,
+  QuestionOptionsCard,
+} from "@/features/study/components/QuestionOptionsCard";
 import { QuestionSideNav } from "@/features/study/components/QuestionSideNav";
 import { useSprint } from "@/features/retention/hooks/useSprint";
 import { SprintQuestion } from "@/features/retention/services/retention-api";
@@ -107,7 +110,9 @@ export function SprintScreen() {
               ))}
             </div>
           )}
-          <PixelButton onClick={() => router.push(`/history?tab=SPRINT&reviewId=${result.historyId}`)}>
+          <PixelButton
+            onClick={() => router.push(`/history?tab=SPRINT&reviewId=${result.historyId}`)}
+          >
             Revisar respostas
           </PixelButton>
           <div className="flex gap-3 flex-wrap justify-center">
@@ -130,16 +135,13 @@ export function SprintScreen() {
     // Mode selection screen.
     return (
       <AppLayout>
-        <div className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-4">
-          <PixelButton variant="ghost" onClick={() => router.back()}>
-            ← Voltar
-          </PixelButton>
-        </div>
         <PixelCard className="mx-auto mt-4 max-w-lg px-2 py-3">
           <div className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-12">
             <div className="flex items-center gap-2">
               <SparklesIcon size={36} />
-              <h1 className="font-mono text-sm uppercase tracking-wide text-pixel-text">Sprint Mode</h1>
+              <h1 className="font-mono text-sm uppercase tracking-wide text-pixel-text">
+                Sprint Mode
+              </h1>
               <FeatureHelpButton
                 title="Sprint Mode"
                 description="Sessões ultra-rápidas de questões para manter o ritmo de estudo em poucos minutos. Escolha o modo de sprint que melhor se encaixa no tempo que você tem disponível agora."
@@ -190,7 +192,8 @@ export function SprintScreen() {
               variant="ghost"
               className="text-red-400"
               onClick={() => {
-                if (window.confirm("Cancelar o sprint atual? Nenhuma resposta será salva.")) cancel();
+                if (window.confirm("Cancelar o sprint atual? Nenhuma resposta será salva."))
+                  cancel();
               }}
             >
               Cancelar
@@ -202,7 +205,9 @@ export function SprintScreen() {
           <QuestionOptionsCard
             question={currentQuestion}
             answer={answers[currentQuestion.id]}
-            onSelect={(value) => selectAnswer(currentQuestion.id, Array.isArray(value) ? value[0] : value)}
+            onSelect={(value) =>
+              selectAnswer(currentQuestion.id, Array.isArray(value) ? value[0] : value)
+            }
             submitted={submitted}
             disabled={isSubmitting}
             questionLabel={`Questão ${currentIndex + 1} de ${data.questions.length}`}

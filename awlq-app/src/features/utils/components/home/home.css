@@ -19,11 +19,11 @@
   color: var(--pixel-subtext);
 }
 
-/* A rua passa por trás da placa do topo. */
+/* A praça passa por trás da placa do topo. */
 .home-street {
   position: relative;
   width: 100%;
-  aspect-ratio: 3840 / 1632;
+  aspect-ratio: 2752 / 1380;
   max-height: calc(100svh - 110px);
   margin-top: -76px;
   overflow: hidden;
@@ -32,11 +32,18 @@
 /* Caixa na proporção da arte: o que fica por cima é posicionado em % dela. */
 .home-stage {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  aspect-ratio: 3840 / 1632;
+  bottom: -5.5vw;
+  left: -1%;
+  width: 102%;
+  aspect-ratio: 2752 / 1536;
   container-type: inline-size;
+  transform: translate(calc(var(--px, 0) * -1.4%), calc(var(--py, 0) * -1%));
+  transition: transform 700ms var(--ease);
+}
+.home-spot {
+  position: absolute;
+  top: var(--t);
+  left: var(--l);
 }
 .home-art img {
   position: absolute;
@@ -52,7 +59,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  mask-image: linear-gradient(90deg, #000 34%, transparent 40%, transparent 75%, #000 80%);
+  mask-image: linear-gradient(90deg, #000 38%, transparent 44%, transparent 72%, #000 77%);
 }
 .home-cloud {
   position: absolute;
@@ -75,8 +82,6 @@
   opacity: 0.3;
 }
 .home-lamp {
-  position: absolute;
-  top: 54.5%;
   width: 9cqw;
   aspect-ratio: 1;
   translate: -50% -50%;
@@ -135,9 +140,110 @@
   opacity: 1;
 }
 
+/* Bando que cruza o céu e pombos da praça: 3 quadros (parado, asa em cima, asa embaixo). */
+.home-flock {
+  position: absolute;
+  top: 16%;
+  left: 100%;
+  animation: home-drift 46s linear -30s infinite;
+}
+.home-flock i,
+.home-dove i {
+  display: block;
+  width: 1.7cqw;
+  aspect-ratio: 1;
+  background: url("/town/sprites/dove.svg") 50% 0 / 300% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.home-flock i {
+  position: absolute;
+  animation: home-flap 420ms steps(1) infinite;
+}
+.home-flock i:nth-child(2) {
+  top: 1.4cqw;
+  left: 2.4cqw;
+  animation-delay: -150ms;
+}
+.home-flock i:nth-child(3) {
+  top: -0.8cqw;
+  left: 3.6cqw;
+  animation-delay: -290ms;
+}
+.home-life {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.home-dove {
+  padding: 1cqw;
+  translate: -50% -50%;
+  pointer-events: auto;
+  transition: transform 1500ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+.home-dove i {
+  background-position: 0 0;
+  transform-origin: 50% 90%;
+  animation: home-peck 5s steps(1) infinite;
+}
+.home-dove i[data-flip="true"] {
+  scale: -1 1;
+}
+.home-dove[data-state="away"] {
+  transform: translate(calc(var(--fly) * 1cqw), -46cqw);
+}
+.home-dove:not([data-state="ground"]) i {
+  animation: home-flap 240ms steps(1) infinite;
+}
+.home-petal {
+  position: absolute;
+  top: -3%;
+  width: 0.8cqw;
+  aspect-ratio: 1.3;
+  border-radius: 70% 0;
+  background: #f7c4e3;
+  opacity: 0.9;
+  animation: home-petal linear infinite;
+}
+.home-firefly {
+  position: absolute;
+  display: none;
+  width: 1.1cqw;
+  aspect-ratio: 1;
+  background: url("/town/sprites/firefly.webp") center / contain no-repeat;
+  animation: home-firefly 6s ease-in-out infinite alternate;
+}
+.dark .home-petal {
+  display: none;
+}
+.dark .home-firefly {
+  display: block;
+}
+.home-fountain {
+  position: absolute;
+  top: 57.5%;
+  left: 38.5%;
+  width: 24.5%;
+  height: 17.5%;
+  border-radius: 50%;
+}
+.home-fountain i {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  width: 0.45cqw;
+  aspect-ratio: 1;
+  background: #e8f7ff;
+  opacity: 0;
+  animation: home-drop 1.9s linear infinite;
+}
+.home-splash i {
+  width: 0.7cqw;
+  animation: home-splash 1100ms ease-out both;
+}
+
 .home-nimbo {
   position: absolute;
-  bottom: 14%;
+  bottom: 20.5%;
   left: 0;
   width: 7.4cqw;
   margin-left: -3.7cqw;
@@ -311,6 +417,89 @@
   margin-top: 20px;
 }
 
+/* Jornada do Herói: seção especial, fora da grade de modos */
+.home-quest {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: clamp(340px, 40vw, 480px);
+  overflow: hidden;
+  border: 3px solid #ff9900;
+  border-radius: 24px;
+  background: #1d1233;
+  box-shadow:
+    0 5px 0 #a85f00,
+    0 18px 44px rgb(18 10 42 / 0.3);
+  color: #fffaf0;
+  transition:
+    transform 320ms var(--ease),
+    box-shadow 320ms var(--ease);
+}
+.home-quest img {
+  object-fit: cover;
+  object-position: 78% 8%;
+  transition: scale 1200ms var(--ease);
+}
+.home-quest::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    80deg,
+    rgb(20 11 46 / 0.94) 12%,
+    rgb(20 11 46 / 0.6) 44%,
+    transparent 72%
+  );
+}
+.home-quest-sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle 3px at 58% 92%, #ffd678 98%, transparent),
+    radial-gradient(circle 2px at 69% 78%, #ffb84d 98%, transparent),
+    radial-gradient(circle 3px at 81% 96%, #ffd678 98%, transparent),
+    radial-gradient(circle 2px at 92% 84%, #ffb84d 98%, transparent);
+  animation: home-spark 4.5s ease-in infinite;
+}
+.home-quest-text {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: 30rem;
+  padding: clamp(20px, 3.4vw, 40px);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.home-quest h2 {
+  font-size: clamp(34px, 4.6vw, 54px);
+  line-height: 1;
+}
+.home-quest .home-place,
+.home-quest-count {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffd678;
+}
+.home-quest-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  margin-top: 6px;
+  padding: 0 24px;
+  border-bottom: 4px solid #a85f00;
+  border-radius: 16px;
+  background: #ff9900;
+  font-weight: 800;
+  color: #1d1233;
+}
+.home-quest-cta svg {
+  transition: transform 320ms var(--ease);
+}
+
 /* Lugares da cidade */
 .home-places {
   display: grid;
@@ -339,6 +528,7 @@
 }
 .home-card-art img {
   object-fit: cover;
+  object-position: 74% 50%;
   transition: scale 700ms var(--ease);
 }
 .dark .home-card-art img {
@@ -415,23 +605,56 @@
   .home-step:hover {
     transform: translateY(-2px);
   }
-  :is(.home-card, .home-step):hover svg {
+  .home-quest:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 9px 0 #a85f00,
+      0 24px 50px rgb(18 10 42 / 0.36);
+  }
+  .home-quest:hover img {
+    scale: 1.04;
+  }
+  :is(.home-card, .home-step, .home-quest):hover svg {
     transform: translateX(4px);
   }
 }
 
 @media (max-width: 860px) {
   .home-street {
-    aspect-ratio: 1440 / 1580;
+    aspect-ratio: 1536 / 1680;
     max-height: 70svh;
   }
   .home-stage {
-    aspect-ratio: 1440 / 2560;
+    bottom: -45vw;
+    aspect-ratio: 1536 / 2752;
   }
-  .home-sky,
-  .home-lamp,
-  .home-building[data-mobile="false"] {
+  .home-spot {
+    top: var(--mt);
+    left: var(--ml);
+  }
+  .home-cloud,
+  .home-petal,
+  :is(.home-building, .home-dove)[data-mobile="false"] {
     display: none;
+  }
+  .home-flock {
+    top: 22%;
+  }
+  :is(.home-flock, .home-dove) i {
+    width: 5cqw;
+  }
+  .home-lamp,
+  .dark .home-lamp {
+    width: 22cqw;
+  }
+  .home-fountain {
+    top: 53%;
+    left: 24%;
+    width: 52%;
+    height: 11.5%;
+  }
+  .home-fountain i {
+    width: 1cqw;
   }
   .home-building {
     top: var(--mt);
@@ -439,11 +662,15 @@
     width: var(--mw);
     height: var(--mh);
   }
+  .home-building[data-high="true"] {
+    align-items: flex-start;
+  }
   .home-sign {
-    font-size: 14px;
+    padding: 5px 7px;
+    font-size: 13px;
   }
   .home-nimbo {
-    bottom: 5.5%;
+    bottom: 28%;
     width: 21cqw;
     margin-left: -10.5cqw;
     transform: translateX(calc(var(--mx) * 1cqw));
@@ -457,6 +684,15 @@
   }
 }
 @media (max-width: 600px) {
+  .home-quest {
+    min-height: 520px;
+  }
+  .home-quest img {
+    object-position: 76% 0;
+  }
+  .home-quest::after {
+    background: linear-gradient(transparent 14%, rgb(20 11 46 / 0.92) 52%);
+  }
   .home-places {
     gap: 14px;
   }
@@ -482,9 +718,72 @@
     transform: translateX(-125cqw);
   }
 }
+@keyframes home-flap {
+  50% {
+    background-position: 100% 0;
+  }
+}
+@keyframes home-peck {
+  62%,
+  74% {
+    transform: rotate(-22deg);
+  }
+  68%,
+  80% {
+    transform: none;
+  }
+}
+@keyframes home-petal {
+  to {
+    transform: translate(-14cqw, 52cqw) rotate(520deg);
+  }
+}
+@keyframes home-firefly {
+  from {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.3;
+    transform: translate(3cqw, -4cqw);
+  }
+}
+@keyframes home-drop {
+  15% {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 1cqw), 6cqw);
+  }
+}
+@keyframes home-splash {
+  45% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.6cqw), -7cqw);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 1cqw), 5cqw);
+  }
+}
 @keyframes home-lamp {
   50% {
     opacity: 0.55;
+  }
+}
+@keyframes home-spark {
+  from {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-45%);
   }
 }
 @keyframes home-bob {
@@ -510,10 +809,23 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-cloud {
+  :is(.home-cloud, .home-flock, .home-petal, .home-fountain i, .home-quest-sparks) {
     display: none;
   }
-  .home :is(.home-lamp, .home-nimbo-body, .home-bubble, .home-meter span, .home-bone) {
+  .home-stage,
+  .home .home-dove {
+    transform: none;
+  }
+  .home
+    :is(
+      .home-lamp,
+      .home-dove i,
+      .home-firefly,
+      .home-nimbo-body,
+      .home-bubble,
+      .home-meter span,
+      .home-bone
+    ) {
     animation: none;
   }
   .home *,

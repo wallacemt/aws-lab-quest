@@ -81,27 +81,14 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "AWS Quest",
     description: "Estude AWS em formato de jogo com quests, XP e leaderboard.",
-    images: ["/icon.png"],
+    images: ["/town/brand/lq-icon-512.png"],
   },
   icons: {
     icon: [
-      {
-        url: "/android-chrome-512x512.png",
-        sizes: "512x512",
-        type: "image/png",
-      },
-      {
-        url: "/favicon.ico",
-      },
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/town/brand/lq-favicon.svg", type: "image/svg+xml" },
     ],
-    apple: [
-      {
-        url: "/icon.png",
-        sizes: "180x180",
-        type: "image/png",
-      },
-    ],
-    shortcut: "/favicon.ico",
+    apple: "/town/brand/lq-apple-touch-icon.png",
   },
   manifest: "/manifest.webmanifest",
   alternates: {

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PixelCard } from "@/components/ui/pixel-card";
-import {  StudyAnswerMap, StudyExplanationResult } from "@/features/study";
+import { StudyAnswerMap, StudyExplanationResult } from "@/features/study";
 import { SimuladoExamFlow } from "@/features/study/components/simulado/SimuladoExamFlow";
 import { SimuladoExamGuide } from "@/features/study/components/simulado/SimuladoExamGuide";
 import { SimuladoPacksGrid } from "@/features/study/components/simulado/SimuladoPacksGrid";
@@ -33,13 +33,26 @@ import { useUserProfile } from "@/hooks/useUserProfile";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { getTaskXpByDifficulty } from "@/lib/levels";
 import { normalizeOptionText } from "@/lib/study-option-text";
-import { STORAGE_KEYS, safeLocalStorageGet, safeLocalStorageRemove, safeLocalStorageSet } from "@/lib/storage";
-import {  SimuladoDraft, StudyQuestion, TaskDifficulty } from "@/lib/types";
+import type { QuestionHighlight } from "@/lib/question-highlights";
+import {
+  STORAGE_KEYS,
+  safeLocalStorageGet,
+  safeLocalStorageRemove,
+  safeLocalStorageSet,
+} from "@/lib/storage";
+import { SimuladoDraft, StudyQuestion, TaskDifficulty } from "@/lib/types";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { FeatureHelpButton } from "@/components/ui/feature-help-button";
 import { GAP_TOP_N, OPTIONS, ScoreOverviewData, SimuladoPackListItem } from "@/types/questions";
-import { buildScoreOverview, buildTopicPerformance, formatTime, hasSubstantialStaticExplanation, playAlarmBeep, playSuccessSound, triggerConfetti } from "@/features/utils/funcs/simulado-utils";
-
+import {
+  buildScoreOverview,
+  buildTopicPerformance,
+  formatTime,
+  hasSubstantialStaticExplanation,
+  playAlarmBeep,
+  playSuccessSound,
+  triggerConfetti,
+} from "@/features/utils/funcs/simulado-utils";
 
 export function SimuladoScreen() {
   const router = useRouter();
@@ -67,8 +80,12 @@ export function SimuladoScreen() {
   const [timeSpentByQuestion, setTimeSpentByQuestion] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [reviewByQuestion, setReviewByQuestion] = useState<Record<string, StudyExplanationResult>>({});
-  const [loadingReviewByQuestion, setLoadingReviewByQuestion] = useState<Record<string, boolean>>({});
+  const [reviewByQuestion, setReviewByQuestion] = useState<Record<string, StudyExplanationResult>>(
+    {},
+  );
+  const [loadingReviewByQuestion, setLoadingReviewByQuestion] = useState<Record<string, boolean>>(
+    {},
+  );
   const [error, setError] = useState<string | null>(null);
 
   const [examGuideInfo, setExamGuideInfo] = useState<{
@@ -89,10 +106,15 @@ export function SimuladoScreen() {
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportMessage, setReportMessage] = useState<string | null>(null);
   const [markedForReview, setMarkedForReview] = useState<Set<string>>(new Set());
+  const [highlightsByQuestion, setHighlightsByQuestion] = useState<
+    Record<string, QuestionHighlight[]>
+  >({});
   const [confirmedAnswers, setConfirmedAnswers] = useState<Set<string>>(new Set());
   // Confidence rating per question, captured via a non-blocking prompt on "Proxima"/"Enviar"
   // (RF-09, ADR-05) — feeds the false-belief-aggregator worker same as the KC flow.
-  const [confidenceByQuestion, setConfidenceByQuestion] = useState<Record<string, AnswerConfidence>>({});
+  const [confidenceByQuestion, setConfidenceByQuestion] = useState<
+    Record<string, AnswerConfidence>
+  >({});
   const [showPreSubmitSummary, setShowPreSubmitSummary] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [calculating, setCalculating] = useState(false);
@@ -105,18 +127,26 @@ export function SimuladoScreen() {
   const [packs, setPacks] = useState<SimuladoPackListItem[]>([]);
   const [packsLoading, setPacksLoading] = useState(false);
   const [packsFilter, setPacksFilter] = useState<"all" | "todo" | "done" | "skill-builder">("all");
-  const [packsDifficultyFilter, setPacksDifficultyFilter] = useState<"all" | "easy" | "medium" | "hard" | "boss">(
-    "all",
-  );
+  const [packsDifficultyFilter, setPacksDifficultyFilter] = useState<
+    "all" | "easy" | "medium" | "hard" | "boss"
+  >("all");
   const [packsRefreshKey, setPacksRefreshKey] = useState(0);
   const [packsSearch, setPacksSearch] = useState("");
-  const [packsSort, setPacksSort] = useState<"newest" | "oldest" | "name_az" | "score_desc">("newest");
+  const [packsSort, setPacksSort] = useState<"newest" | "oldest" | "name_az" | "score_desc">(
+    "newest",
+  );
   const { value: packsView, setValue: setPacksView } = useLocalStorage<"grid" | "list">(
     STORAGE_KEYS.simuladoPacksView,
     "grid",
   );
-  const [certInfo, setCertInfo] = useState<{ code: string; name: string; passingScorePercent: number } | null>(null);
-  const [certifications, setCertifications] = useState<{ id: string; code: string; name: string }[]>([]);
+  const [certInfo, setCertInfo] = useState<{
+    code: string;
+    name: string;
+    passingScorePercent: number;
+  } | null>(null);
+  const [certifications, setCertifications] = useState<
+    { id: string; code: string; name: string }[]
+  >([]);
   const [guestCertCode, setGuestCertCode] = useState("");
   const effectiveCertCode = profile.certificationPresetCode?.trim() || guestCertCode;
   const deepLinkPackId = searchParams.get("packId");
@@ -152,7 +182,8 @@ export function SimuladoScreen() {
   }
 
   const answeredCount = useMemo(
-    () => questions.filter((question) => normalizeAnswerValue(answers[question.id]).length > 0).length,
+    () =>
+      questions.filter((question) => normalizeAnswerValue(answers[question.id]).length > 0).length,
     [answers, questions],
   );
   const timerLabel = useMemo(() => formatTime(remainingSeconds), [remainingSeconds]);
@@ -224,7 +255,8 @@ export function SimuladoScreen() {
   }, []);
 
   const strongestGapTopics = useMemo(() => {
-    const source = historicalWeakServices.length > 0 ? historicalWeakServices : weakServicesCurrentExam;
+    const source =
+      historicalWeakServices.length > 0 ? historicalWeakServices : weakServicesCurrentExam;
     return source
       .map((item) => item.topic.trim())
       .filter(Boolean)
@@ -250,7 +282,9 @@ export function SimuladoScreen() {
         option,
         text,
         explanation:
-          currentReview?.options[option] ?? currentQuestion.explanations[option] ?? "Sem explicacao adicional.",
+          currentReview?.options[option] ??
+          currentQuestion.explanations[option] ??
+          "Sem explicação adicional.",
         isCorrect: correctOptions.includes(option),
         isSelected: selectedOptions.includes(option),
       };
@@ -266,7 +300,7 @@ export function SimuladoScreen() {
   }
 
   function buildGapLabSeed(topics: string[]): string {
-    const heading = `Revisao focada nos gaps do simulado (${session?.certificationCode ?? "AWS"})`;
+    const heading = `Revisão focada nos gaps do simulado (${session?.certificationCode ?? "AWS"})`;
     const bullets = topics.map((topic, index) => `${index + 1}. ${topic}`).join("\n");
     return [
       heading,
@@ -299,16 +333,29 @@ export function SimuladoScreen() {
     if (!hydrated) return;
 
     if (isActive && questions.length === 0 && !submitted && !loading) {
-      const draft = persistedDraft ?? safeLocalStorageGet<SimuladoDraft | null>(STORAGE_KEYS.simuladoDraft, null);
+      const draft =
+        persistedDraft ??
+        safeLocalStorageGet<SimuladoDraft | null>(STORAGE_KEYS.simuladoDraft, null);
       if (draft && session && draft.sessionId === session.id && draft.questions.length > 0) {
         setResumeDraft(draft);
         setShowResumeModal(true);
         return;
       }
       clearSession();
-      setError("Sessao anterior de simulado expirada ou incompleta. Inicie um novo simulado para continuar.");
+      setError(
+        "Sessão anterior de simulado expirada ou incompleta. Inicie um novo simulado para continuar.",
+      );
     }
-  }, [clearSession, hydrated, isActive, loading, questions.length, session, submitted, persistedDraft]);
+  }, [
+    clearSession,
+    hydrated,
+    isActive,
+    loading,
+    questions.length,
+    session,
+    submitted,
+    persistedDraft,
+  ]);
 
   useEffect(() => {
     if (!hydrated || inExamFlow || inReviewFlow) {
@@ -330,7 +377,9 @@ export function SimuladoScreen() {
         if (!cancelled) {
           setExamGuideInfo(null);
           setExamGuideError(
-            requestError instanceof Error ? requestError.message : "Nao foi possivel carregar o Exam Guide.",
+            requestError instanceof Error
+              ? requestError.message
+              : "Não foi possível carregar o Exam Guide.",
           );
         }
       } finally {
@@ -354,7 +403,9 @@ export function SimuladoScreen() {
     async function loadPacks() {
       setPacksLoading(true);
       try {
-        const certQuery = effectiveCertCode ? `&certCode=${encodeURIComponent(effectiveCertCode)}` : "";
+        const certQuery = effectiveCertCode
+          ? `&certCode=${encodeURIComponent(effectiveCertCode)}`
+          : "";
         const res = await fetch(`/api/study/simulado-packs?filter=${packsFilter}${certQuery}`);
         if (!res.ok || cancelled) return;
         const json = (await res.json()) as {
@@ -366,7 +417,11 @@ export function SimuladoScreen() {
         if (!cancelled) {
           setPacks(json.packs ?? []);
           if (json.certificationCode) {
-            setCertInfo({ code: json.certificationCode, name: json.certificationName ?? json.certificationCode, passingScorePercent: json.passingScorePercent ?? 70 });
+            setCertInfo({
+              code: json.certificationCode,
+              name: json.certificationName ?? json.certificationCode,
+              passingScorePercent: json.passingScorePercent ?? 70,
+            });
           }
         }
       } catch {
@@ -383,7 +438,13 @@ export function SimuladoScreen() {
   }, [hydrated, inExamFlow, inReviewFlow, packsFilter, packsRefreshKey, effectiveCertCode]);
 
   useEffect(() => {
-    if (!deepLinkPackId || !packs.length || isActive || handledDeepLinkRef.current === deepLinkPackId) return;
+    if (
+      !deepLinkPackId ||
+      !packs.length ||
+      isActive ||
+      handledDeepLinkRef.current === deepLinkPackId
+    )
+      return;
     const pack = packs.find((item) => item.id === deepLinkPackId);
     if (pack) {
       handledDeepLinkRef.current = deepLinkPackId;
@@ -392,7 +453,12 @@ export function SimuladoScreen() {
   }, [deepLinkPackId, packs, isActive]);
 
   useEffect(() => {
-    if (session?.timerMode === "COUNTDOWN_LOCK" && prevRemainingRef.current > 0 && remainingSeconds <= 0 && inExamFlow) {
+    if (
+      session?.timerMode === "COUNTDOWN_LOCK" &&
+      prevRemainingRef.current > 0 &&
+      remainingSeconds <= 0 &&
+      inExamFlow
+    ) {
       playAlarmBeep();
       void handleSubmitExam();
     }
@@ -403,7 +469,8 @@ export function SimuladoScreen() {
   // not when the submit click happens — the "calculando resultado" loading
   // state sits in between and was swallowing the confetti/sound before.
   useEffect(() => {
-    const passed = !!activeOverview && activeOverview.points >= activeOverview.minimumCertificationPoints;
+    const passed =
+      !!activeOverview && activeOverview.points >= activeOverview.minimumCertificationPoints;
     if (activeOverview && passed && !confettiFiredRef.current) {
       confettiFiredRef.current = true;
       playSuccessSound();
@@ -431,11 +498,23 @@ export function SimuladoScreen() {
       answers,
       currentIndex,
       markedForReview: Array.from(markedForReview),
+      highlights: highlightsByQuestion,
     };
     safeLocalStorageSet(STORAGE_KEYS.simuladoDraft, draft);
     const timeout = window.setTimeout(() => setPersistedDraft(draft), 400);
     return () => window.clearTimeout(timeout);
-  }, [inExamFlow, questions, answers, currentIndex, markedForReview, session, currentPackId, currentPackName, setPersistedDraft]);
+  }, [
+    inExamFlow,
+    questions,
+    answers,
+    currentIndex,
+    markedForReview,
+    highlightsByQuestion,
+    session,
+    currentPackId,
+    currentPackName,
+    setPersistedDraft,
+  ]);
 
   // Auto-pause when tab goes hidden (crash / browser close recovery)
   useEffect(() => {
@@ -501,6 +580,7 @@ export function SimuladoScreen() {
     setMotivationalMessage(null);
     setLoadingMotivationalMessage(false);
     setMarkedForReview(new Set());
+    setHighlightsByQuestion({});
     setConfirmedAnswers(new Set());
     setShowPreSubmitSummary(false);
     confettiFiredRef.current = false;
@@ -526,6 +606,7 @@ export function SimuladoScreen() {
       setCurrentIndex(0);
       setTimeSpentByQuestion({});
       setMarkedForReview(new Set());
+      setHighlightsByQuestion({});
       setConfirmedAnswers(new Set());
       setSubmitted(false);
       setSavedHistoryId(null);
@@ -624,7 +705,7 @@ export function SimuladoScreen() {
       }
     } catch {
       const nextReview: StudyExplanationResult = {
-        summary: "Revisao local baseada no gabarito da questao.",
+        summary: "Revisão local baseada no gabarito da questão.",
         options: question.explanations,
       };
 
@@ -674,7 +755,9 @@ export function SimuladoScreen() {
         reason: input.reason,
         description: input.description,
       });
-      setReportMessage("Denuncia enviada com sucesso. Obrigado por ajudar a melhorar o banco de questoes.");
+      setReportMessage(
+        "Denúncia enviada com sucesso. Obrigado por ajudar a melhorar o banco de questões.",
+      );
     } finally {
       setReportSubmitting(false);
     }
@@ -711,11 +794,16 @@ export function SimuladoScreen() {
 
     const totalDurationSeconds = Math.max(
       0,
-      Math.floor((new Date(session.endsAt).getTime() - new Date(session.startedAt).getTime()) / 1000),
+      Math.floor(
+        (new Date(session.endsAt).getTime() - new Date(session.startedAt).getTime()) / 1000,
+      ),
     );
-    const usedDurationSeconds = session.timerMode === "COUNTUP_FREE"
-      ? Math.max(0, Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000))
-      : session.timerMode === "NONE" ? 0 : Math.max(0, totalDurationSeconds - remainingSeconds);
+    const usedDurationSeconds =
+      session.timerMode === "COUNTUP_FREE"
+        ? Math.max(0, Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000))
+        : session.timerMode === "NONE"
+          ? 0
+          : Math.max(0, totalDurationSeconds - remainingSeconds);
 
     safeLocalStorageRemove(STORAGE_KEYS.simuladoDraft);
     submitSession();
@@ -752,6 +840,8 @@ export function SimuladoScreen() {
           }),
           // Confidence snapshot for the false-belief-aggregator worker (RF-09, ADR-05).
           confidence: confidenceByQuestion[question.id] ?? null,
+          markedForReview: markedForReview.has(question.id),
+          highlights: highlightsByQuestion[question.id],
           timeSpentSeconds:
             (timeSpentByQuestion[question.id] ?? 0) +
             (question.id === currentQuestion?.id && !isPaused
@@ -761,11 +851,26 @@ export function SimuladoScreen() {
           optionMapping: question.optionMapping,
           explanationSummary: reviewByQuestion[question.id]?.summary,
           explanations: {
-            A: reviewByQuestion[question.id]?.options.A ?? question.explanations.A ?? "Sem explicacao.",
-            B: reviewByQuestion[question.id]?.options.B ?? question.explanations.B ?? "Sem explicacao.",
-            C: reviewByQuestion[question.id]?.options.C ?? question.explanations.C ?? "Sem explicacao.",
-            D: reviewByQuestion[question.id]?.options.D ?? question.explanations.D ?? "Sem explicacao.",
-            E: reviewByQuestion[question.id]?.options.E ?? question.explanations.E ?? "Nao aplicavel.",
+            A:
+              reviewByQuestion[question.id]?.options.A ??
+              question.explanations.A ??
+              "Sem explicação.",
+            B:
+              reviewByQuestion[question.id]?.options.B ??
+              question.explanations.B ??
+              "Sem explicação.",
+            C:
+              reviewByQuestion[question.id]?.options.C ??
+              question.explanations.C ??
+              "Sem explicação.",
+            D:
+              reviewByQuestion[question.id]?.options.D ??
+              question.explanations.D ??
+              "Sem explicação.",
+            E:
+              reviewByQuestion[question.id]?.options.E ??
+              question.explanations.E ??
+              "Não aplicável.",
           },
         })),
       });
@@ -795,14 +900,22 @@ export function SimuladoScreen() {
     setShowPreSubmitSummary(false);
     setCurrentIndex(0);
     const performance = buildTopicPerformance(questions, answers);
-    const overview = buildScoreOverview(correctAnswers, totalQuestions, performance, passingScorePercent);
+    const overview = buildScoreOverview(
+      correctAnswers,
+      totalQuestions,
+      performance,
+      passingScorePercent,
+    );
     setScoreOverview(overview);
     setShowScoreOverview(true);
     setCalculating(false);
 
-    setMotivationalMessage(savedMotivationalMessage ?? (passed
-      ? "Excelente trabalho! Sua dedicacao esta valendo a pena. Continue praticando para a certificacao. Nos acreditamos em voce!"
-      : "Nao desanime! Cada simulado te deixa mais preparado. Analise seus pontos fracos e continue praticando. Eu acredito em voce!"));
+    setMotivationalMessage(
+      savedMotivationalMessage ??
+        (passed
+          ? "Excelente trabalho! Sua dedicação está valendo a pena. Continue praticando para a certificação. Nós acreditamos em você!"
+          : "Não desanime! Cada simulado te deixa mais preparado. Analise seus pontos fracos e continue praticando. Eu acredito em você!"),
+    );
     setLoadingMotivationalMessage(false);
 
     setLoadingWeakServices(true);
@@ -824,11 +937,7 @@ export function SimuladoScreen() {
     }
 
     if (questions[0] && answers[questions[0].id] !== undefined) {
-      await fetchReviewForQuestion(
-        questions[0],
-        answers[questions[0].id],
-        savedHistoryIdValue,
-      );
+      await fetchReviewForQuestion(questions[0], answers[questions[0].id], savedHistoryIdValue);
     }
   }
 
@@ -858,6 +967,7 @@ export function SimuladoScreen() {
     setShowScoreOverview(false);
     setError(null);
     setMarkedForReview(new Set());
+    setHighlightsByQuestion({});
     setConfirmedAnswers(new Set());
     setShowPreSubmitSummary(false);
     setFocusMode(false);
@@ -879,6 +989,10 @@ export function SimuladoScreen() {
       }
       return next;
     });
+  }
+
+  function setQuestionHighlights(questionId: string, highlights: QuestionHighlight[]) {
+    setHighlightsByQuestion((prev) => ({ ...prev, [questionId]: highlights }));
   }
 
   function confirmAnswer(questionId: string) {
@@ -907,7 +1021,11 @@ export function SimuladoScreen() {
     if (submitted || confirmedAnswers.has(questions[clamped]?.id ?? "")) {
       const target = questions[clamped];
       if (target) {
-        await fetchReviewForQuestion(target, answers[target.id] ?? target.correctOption, savedHistoryId);
+        await fetchReviewForQuestion(
+          target,
+          answers[target.id] ?? target.correctOption,
+          savedHistoryId,
+        );
       }
     }
   }
@@ -951,7 +1069,14 @@ export function SimuladoScreen() {
     currentQuestion,
     answeredCount,
     timerLabel,
-    session: session as { id: string; certificationCode: string; startedAt: string; endsAt: string; timerMode?: "COUNTDOWN_LOCK" | "COUNTUP_FREE" | "NONE"; examStyle?: "EXAM" | "EXPLAIN_EACH" } | null,
+    session: session as {
+      id: string;
+      certificationCode: string;
+      startedAt: string;
+      endsAt: string;
+      timerMode?: "COUNTDOWN_LOCK" | "COUNTUP_FREE" | "NONE";
+      examStyle?: "EXAM" | "EXPLAIN_EACH";
+    } | null,
     certificationName: certInfo?.name ?? null,
     packName: currentPackName,
     packId: currentPackId,
@@ -959,10 +1084,18 @@ export function SimuladoScreen() {
       ? 0
       : session.timerMode === "COUNTUP_FREE"
         ? Math.max(0, Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000))
-        : session.timerMode === "NONE" ? 0 : Math.max(0, Math.floor((new Date(session.endsAt).getTime() - new Date(session.startedAt).getTime()) / 1000) - remainingSeconds),
+        : session.timerMode === "NONE"
+          ? 0
+          : Math.max(
+              0,
+              Math.floor(
+                (new Date(session.endsAt).getTime() - new Date(session.startedAt).getTime()) / 1000,
+              ) - remainingSeconds,
+            ),
     focusMode,
     isPaused,
     markedForReview,
+    highlightsByQuestion,
     confirmedAnswers,
     allQuestionsAnswered,
     confidenceByQuestion,
@@ -983,6 +1116,7 @@ export function SimuladoScreen() {
     setShowPreSubmitSummary,
     goToQuestion,
     toggleMarkForReview,
+    setQuestionHighlights,
     confirmAnswer,
     confirmAnswerAndReview,
     setConfidenceForQuestion,
@@ -1049,14 +1183,17 @@ export function SimuladoScreen() {
           >
             <PixelCard>
               <div className="flex items-center gap-2">
-                <h1 className="font-mono text-sm uppercase text-[var(--pixel-primary)]">Modo Simulado AWS</h1>
+                <h1 className="font-mono text-sm uppercase text-[var(--pixel-primary)]">
+                  Modo Simulado AWS
+                </h1>
                 <FeatureHelpButton
                   title="Modo Simulado AWS"
                   description="Prova cronometrada e fiel ao exam guide oficial da sua certificação, com 65 questões e 90 minutos. Você pode marcar questões para revisão, ver uma tela de revisão antes de enviar e, ao final, conferir seus pontos fracos por serviço."
                 />
               </div>
               <p className="mt-2 font-[var(--font-body)] text-sm text-[var(--pixel-subtext)]">
-                Simulado aderente a sua certificacao alvo, com 65 questoes e cronometro de 90 minutos.
+                Simulado aderente à sua certificação alvo, com 65 questões e cronômetro de 90
+                minutos.
               </p>
             </PixelCard>
           </motion.div>
@@ -1076,7 +1213,11 @@ export function SimuladoScreen() {
               submitted={submitted}
               loadingMotivationalMessage={loadingMotivationalMessage}
               motivationalMessage={motivationalMessage}
-              onHideOverview={process.env.NODE_ENV !== "production" ? () => setShowScoreOverview(false) : undefined}
+              onHideOverview={
+                process.env.NODE_ENV !== "production"
+                  ? () => setShowScoreOverview(false)
+                  : undefined
+              }
             />
           )}
 
@@ -1090,7 +1231,10 @@ export function SimuladoScreen() {
               {/* Certification header */}
               {!profile.certificationPresetCode?.trim() && (
                 <PixelCard className="space-y-2">
-                  <label htmlFor="guest-certification" className="font-mono text-[10px] uppercase text-[var(--pixel-primary)]">
+                  <label
+                    htmlFor="guest-certification"
+                    className="font-mono text-[10px] uppercase text-[var(--pixel-primary)]"
+                  >
                     Escolha sua certificação alvo
                   </label>
                   <select
@@ -1105,7 +1249,9 @@ export function SimuladoScreen() {
                   >
                     <option value="">Selecione uma certificação</option>
                     {certifications.map((certification) => (
-                      <option key={certification.id} value={certification.code}>{certification.code} — {certification.name}</option>
+                      <option key={certification.id} value={certification.code}>
+                        {certification.code} — {certification.name}
+                      </option>
                     ))}
                   </select>
                 </PixelCard>
@@ -1113,7 +1259,9 @@ export function SimuladoScreen() {
               {certInfo && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-4 py-3">
                   <div>
-                    <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">Certificacao alvo</p>
+                    <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">
+                      Certificação alvo
+                    </p>
                     <p className="mt-0.5 font-mono text-sm text-[var(--pixel-primary)]">
                       {certInfo.code} — {certInfo.name}
                     </p>
@@ -1174,7 +1322,10 @@ export function SimuladoScreen() {
                       onSharePack={handleSharePack}
                     />
                     {shareMessage && (
-                      <p role="status" className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]">
+                      <p
+                        role="status"
+                        className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]"
+                      >
                         {shareMessage}
                       </p>
                     )}
@@ -1209,6 +1360,7 @@ export function SimuladoScreen() {
               setAnswers(resumeDraft.answers as StudyAnswerMap);
               setCurrentIndex(resumeDraft.currentIndex);
               setMarkedForReview(new Set(resumeDraft.markedForReview));
+              setHighlightsByQuestion(resumeDraft.highlights ?? {});
               if (isPaused) resumeSession();
               setShowResumeModal(false);
               setResumeDraft(null);
