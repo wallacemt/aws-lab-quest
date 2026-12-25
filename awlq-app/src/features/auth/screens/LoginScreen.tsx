@@ -29,6 +29,7 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [socialPending, setSocialPending] = useState(false);
   const [entered, setEntered] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaKey, setCaptchaKey] = useState(0);
@@ -148,7 +149,7 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
           ? "Acesso restrito a administradores."
           : "Entre para continuar seus estudos de onde parou."
       }
-      status={authStatus({ loading, error, success: entered })}
+      status={authStatus({ loading: loading || socialPending, error, success: entered })}
     >
       <form onSubmit={handleSubmit} className="auth-form">
         <TownField
@@ -189,7 +190,12 @@ function LoginScreenBase({ mode }: { mode: "user" | "admin" }) {
           {loading ? "Entrando..." : "Entrar na cidade"}
         </TownButton>
         {!isAdminMode && (
-          <SocialLoginButtons disabled={loading} onError={setError} callbackURL={safeTarget} />
+          <SocialLoginButtons
+            disabled={loading || socialPending}
+            onError={setError}
+            onPendingChange={setSocialPending}
+            callbackURL={safeTarget}
+          />
         )}
       </form>
       {!isAdminMode && (

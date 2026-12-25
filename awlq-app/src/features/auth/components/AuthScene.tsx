@@ -12,7 +12,7 @@ import {
 import Link from "next/link";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { Nimbo, type NimboPose } from "@/components/town/Nimbo";
-import { AuthStatusContext, type AuthStatus } from "./auth-status";
+import { AuthStatusContext, IDLE_REPORT, type AuthStatus } from "./auth-status";
 import "@/components/town/town.css";
 import "./auth-scene.css";
 
@@ -90,8 +90,8 @@ function moodOf(status: AuthStatus, field: Field, poked: boolean, hello: Mood): 
   if (status === "success") return { pose: "cheer", line: "Tudo certo!" };
   if (status === "busy") return { pose: "walk1", line: "Só um instante…" };
   if (poked) return { pose: "surprise", line: "Ei, faz cócegas!" };
-  if (field === "password") return { pose: "blink", line: "Prometo não olhar." };
   if (status === "error") return { pose: "think", line: "Hmm, algo não bateu." };
+  if (field === "password") return { pose: "blink", line: "Prometo não olhar." };
   if (field === "email") return { pose: "point", line: "Seu e-mail vai aqui." };
   if (field === "text") return { pose: "read", line: "Anotando no livro…" };
   return hello;
@@ -114,7 +114,7 @@ export function AuthScene({ children }: { children: ReactNode }) {
 
   const root = useRef<HTMLDivElement>(null);
   const pokeTimer = useRef(0);
-  const [status, setStatus] = useState<AuthStatus>("idle");
+  const [{ status }, setReport] = useState(IDLE_REPORT);
   const [field, setField] = useState<Field>(null);
   const [poked, setPoked] = useState(false);
 
@@ -220,7 +220,7 @@ export function AuthScene({ children }: { children: ReactNode }) {
         onFocus={(event: FocusEvent) => setField(fieldOf(event.target))}
         onBlur={() => setField(null)}
       >
-        <AuthStatusContext value={setStatus}>{children}</AuthStatusContext>
+        <AuthStatusContext value={setReport}>{children}</AuthStatusContext>
       </main>
     </div>
   );

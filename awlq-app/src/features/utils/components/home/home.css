@@ -1,0 +1,512 @@
+/* Home: rua principal da cidade. Usa os tokens --pixel-*, para os temas do usuário continuarem valendo. */
+.home {
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  font-family: var(--font-body), system-ui, sans-serif;
+  color: var(--pixel-text);
+}
+.home :is(h1, h2) {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.home-tag {
+  font:
+    10px/1.6 var(--font-pixel),
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pixel-subtext);
+}
+
+/* A rua passa por trás da placa do topo. */
+.home-street {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3840 / 1632;
+  max-height: calc(100svh - 110px);
+  margin-top: -76px;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 84%, transparent);
+}
+/* Caixa na proporção da arte: o que fica por cima é posicionado em % dela. */
+.home-stage {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 3840 / 1632;
+  container-type: inline-size;
+}
+.home-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dark .home-art img {
+  filter: brightness(0.6) saturate(0.95);
+}
+/* As nuvens somem atrás da cúpula e da torre. */
+.home-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, #000 34%, transparent 40%, transparent 75%, #000 80%);
+}
+.home-cloud {
+  position: absolute;
+  left: 100%;
+  aspect-ratio: 285 / 105;
+  background: center / contain no-repeat;
+  opacity: 0.85;
+  animation: home-drift linear infinite;
+}
+.home-cloud[data-art="a"] {
+  background-image: url("/town/sprites/cloud-a.webp");
+}
+.home-cloud[data-art="b"] {
+  background-image: url("/town/sprites/cloud-b.webp");
+}
+.home-cloud[data-art="c"] {
+  background-image: url("/town/sprites/cloud-c.webp");
+}
+.dark .home-cloud {
+  opacity: 0.3;
+}
+.home-lamp {
+  position: absolute;
+  top: 54.5%;
+  width: 9cqw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 214 120 / 0.65), transparent 66%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: home-lamp 4.2s ease-in-out infinite;
+}
+.dark .home-lamp {
+  width: 14cqw;
+}
+
+.home-building {
+  position: absolute;
+  top: var(--t);
+  left: var(--l);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: var(--w);
+  height: var(--h);
+  border-radius: 16px;
+}
+.home-building::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgb(255 226 150 / 0.6), transparent);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 320ms var(--ease);
+}
+.home-sign {
+  position: relative;
+  padding: 7px clamp(8px, 1cqw, 16px);
+  border: 2px solid var(--pixel-border);
+  border-radius: 999px;
+  background: var(--pixel-card);
+  box-shadow: 0 3px 0 var(--pixel-shadow);
+  font-size: clamp(13px, 1.15cqw, 18px);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    transform 320ms var(--ease),
+    background-color 220ms var(--ease),
+    color 220ms var(--ease);
+}
+.home-building:focus-visible .home-sign {
+  background: var(--pixel-primary);
+  color: var(--pixel-on-primary);
+  transform: translateY(-6px);
+}
+.home-building:focus-visible::before {
+  opacity: 1;
+}
+
+.home-nimbo {
+  position: absolute;
+  bottom: 14%;
+  left: 0;
+  width: 7.4cqw;
+  margin-left: -3.7cqw;
+  transform: translateX(calc(var(--x) * 1cqw));
+  transition: transform linear;
+}
+.home-nimbo-body {
+  display: block;
+  animation: home-bob 2.6s ease-in-out infinite;
+}
+.home-nimbo-body[data-flip="true"] {
+  scale: -1 1;
+}
+.home-bubble {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  width: max-content;
+  max-width: 260px;
+  padding: 7px 13px;
+  border-radius: 16px;
+  background: #fffaf0;
+  box-shadow: 0 6px 18px rgb(27 16 51 / 0.22);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #1d1233;
+  transform: translateX(-50%);
+  animation: home-pop 320ms var(--ease);
+}
+.home-bubble[data-hidden="true"] {
+  visibility: hidden;
+}
+
+/* Sem espaço, a saudação cobriria as placas: o balão só aparece quando o Nimbo tem o que dizer. */
+@media (max-width: 1180px) {
+  .home-bubble[data-idle="true"] {
+    display: none;
+  }
+}
+
+/* Painel de boas-vindas */
+.home-body {
+  position: relative;
+  display: grid;
+  gap: 48px;
+  width: min(1160px, 100% - 32px);
+  margin: -6vw auto 0;
+  padding-bottom: 24px;
+}
+.home-board {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 24px 40px;
+  padding: clamp(20px, 3vw, 36px);
+  border: 2px solid var(--pixel-border);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--pixel-card) 95%, transparent);
+  box-shadow:
+    0 4px 0 var(--pixel-shadow),
+    0 14px 36px rgb(18 10 42 / 0.18);
+  backdrop-filter: blur(6px);
+}
+.home-hello,
+.home-steps {
+  min-width: 0;
+}
+.home h1 {
+  margin-top: 6px;
+  font-size: clamp(34px, 4.4vw, 50px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.home h2 {
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.1;
+}
+.home-lead {
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--pixel-subtext);
+}
+.home-level {
+  margin-top: 20px;
+}
+.home-stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.home-stat span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.home-level ~ .home-stat {
+  margin-top: 12px;
+}
+.home-meter {
+  height: 14px;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 2px solid var(--pixel-border);
+  border-radius: 999px;
+  background: var(--pixel-muted);
+}
+.home-meter span {
+  display: block;
+  height: 100%;
+  background: var(--pixel-primary);
+  transform-origin: left;
+  animation: home-fill 900ms var(--ease);
+}
+.home-hint {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--pixel-subtext);
+}
+.home-steps ol {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.home-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: var(--pixel-muted);
+  font-size: 15px;
+  line-height: 1.4;
+  transition: transform 220ms var(--ease);
+}
+.home-step strong {
+  display: block;
+  font-size: 16px;
+}
+.home-step[data-first="true"] {
+  border-bottom: 4px solid color-mix(in srgb, var(--pixel-primary) 62%, #000);
+  background: var(--pixel-primary);
+  color: var(--pixel-on-primary);
+}
+.home-step svg {
+  flex: none;
+}
+.home-bone {
+  display: block;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--pixel-muted);
+  animation: home-bone 1.4s ease-in-out infinite alternate;
+}
+.home-hello .home-bone {
+  margin-top: 20px;
+}
+
+/* Lugares da cidade */
+.home-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 20px;
+  margin-top: 18px;
+}
+.home-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid var(--pixel-border);
+  border-radius: 20px;
+  background: var(--pixel-card);
+  box-shadow: 0 4px 0 var(--pixel-shadow);
+  transition:
+    transform 320ms var(--ease),
+    box-shadow 320ms var(--ease);
+}
+.home-card-art {
+  position: relative;
+  display: block;
+  height: 168px;
+  overflow: hidden;
+  background: var(--pixel-muted);
+}
+.home-card-art img {
+  object-fit: cover;
+  transition: scale 700ms var(--ease);
+}
+.dark .home-card-art img {
+  filter: brightness(0.82);
+}
+.home-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--pixel-primary);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--pixel-on-primary);
+}
+.home-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 18px 18px;
+}
+.home-place {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pixel-subtext);
+}
+.home-card strong {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.home-card-lead {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--pixel-subtext);
+}
+.home-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--pixel-primary);
+}
+.home-card-cta svg,
+.home-step svg {
+  transition: transform 320ms var(--ease);
+}
+
+@media (hover: hover) {
+  .home-building:hover .home-sign {
+    background: var(--pixel-primary);
+    color: var(--pixel-on-primary);
+    transform: translateY(-6px);
+  }
+  .home-building:hover::before {
+    opacity: 1;
+  }
+  .home-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 8px 0 var(--pixel-shadow),
+      0 18px 30px rgb(18 10 42 / 0.18);
+  }
+  .home-card:hover .home-card-art img {
+    scale: 1.06;
+  }
+  .home-step:hover {
+    transform: translateY(-2px);
+  }
+  :is(.home-card, .home-step):hover svg {
+    transform: translateX(4px);
+  }
+}
+
+@media (max-width: 860px) {
+  .home-street {
+    aspect-ratio: 1440 / 1580;
+    max-height: 70svh;
+  }
+  .home-stage {
+    aspect-ratio: 1440 / 2560;
+  }
+  .home-sky,
+  .home-lamp,
+  .home-building[data-mobile="false"] {
+    display: none;
+  }
+  .home-building {
+    top: var(--mt);
+    left: var(--ml);
+    width: var(--mw);
+    height: var(--mh);
+  }
+  .home-sign {
+    font-size: 14px;
+  }
+  .home-nimbo {
+    bottom: 5.5%;
+    width: 21cqw;
+    margin-left: -10.5cqw;
+    transform: translateX(calc(var(--mx) * 1cqw));
+  }
+  .home-body {
+    gap: 40px;
+    margin-top: -20px;
+  }
+  .home-board {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .home-places {
+    gap: 14px;
+  }
+  .home-card {
+    flex-direction: row;
+  }
+  .home-card-art {
+    flex: 0 0 108px;
+    height: auto;
+  }
+  .home-card-text {
+    padding: 14px;
+  }
+  .home-badge {
+    inset: auto 6px 6px;
+    padding: 4px 6px;
+    text-align: center;
+  }
+}
+
+@keyframes home-drift {
+  to {
+    transform: translateX(-125cqw);
+  }
+}
+@keyframes home-lamp {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes home-bob {
+  50% {
+    transform: translateY(-5%);
+  }
+}
+@keyframes home-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px) scale(0.9);
+  }
+}
+@keyframes home-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes home-bone {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-cloud {
+    display: none;
+  }
+  .home :is(.home-lamp, .home-nimbo-body, .home-bubble, .home-meter span, .home-bone) {
+    animation: none;
+  }
+  .home *,
+  .home *::before {
+    transition: none !important;
+  }
+}

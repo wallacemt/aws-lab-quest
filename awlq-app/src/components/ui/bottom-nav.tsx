@@ -13,7 +13,9 @@ const NAV_ITEMS = [
 export default function BottomNav() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(true);
-  const current = NAV_ITEMS.findIndex(({ href }) => href === pathname);
+  const current = NAV_ITEMS.findIndex(
+    ({ href }) => pathname === href || pathname?.startsWith(`${href}/`),
+  );
   const toggleLabel = isOpen ? "Ocultar menu" : "Mostrar menu";
 
   return (
