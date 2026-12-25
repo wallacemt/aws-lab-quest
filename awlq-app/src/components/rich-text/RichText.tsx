@@ -8,10 +8,11 @@ import { ExternalLink } from "@/components/rich-text/ExternalLink";
 import { CodeBlock } from "@/components/rich-text/CodeBlock";
 import { BlobToken } from "@/components/rich-text/BlobToken";
 
+/** Asterisco solto é texto, não itálico. As barras antes dele também são escapadas. */
 function escapeAsterisks(text: string) {
   return text
     .replace(/\*\*([\s\S]+?)\*\*/g, (_, bold) => `\u0000${bold}\u0000`)
-    .replace(/\*/g, "\\*")
+    .replace(/\\+\*?|\*/g, (run) => (run.endsWith("*") ? run.replace(/[\\*]/g, "\\$&") : run))
     .replace(/\u0000/g, "**");
 }
 /** Memorizado: o cronômetro redesenha a tela a cada segundo, e refazer o texto apagaria a seleção do usuário. */
