@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { AppEntry, HomeConfig } from "@/app/api/admin/home-config/route";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { AppEntry } from "@/app/api/admin/home-config/route";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { fetchDailyQuiz } from "@/features/daily-quiz/services/daily-quiz-api";
 import { HomeBoard } from "@/features/utils/components/home/HomeBoard";
 import { PlaceCard } from "@/features/utils/components/home/PlaceCard";
 import { StreetScene } from "@/features/utils/components/home/StreetScene";
@@ -16,6 +15,12 @@ import {
   type GameMode,
 } from "@/features/utils/home-apps";
 import { DAILY_QUIZ_MODE, JORNADA_MODE, pickNextSteps } from "@/features/utils/home-places";
+import {
+  fetchHomeApps,
+  fetchJornadaCount,
+  fetchToday,
+  type Today,
+} from "@/features/utils/services/home-api";
 import { useRealtimeChannel } from "@/hooks/useRealtimeLeaderboard";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { HOME_CONFIG_REALTIME_CHANNEL, HOME_CONFIG_REALTIME_EVENT } from "@/lib/realtime-constants";
@@ -36,40 +41,15 @@ function getVisible(modes: GameMode[], config: AppEntry[]): VisibleCard[] {
     .map((m) => ({ mode: m, highlighted: entryMap.get(m.id)?.highlighted ?? false }));
 }
 
-async function getJson<T>(url: string): Promise<T | null> {
-  try {
-    const response = await fetch(url, { credentials: "include" });
-    return response.ok ? ((await response.json()) as T) : null;
-  } catch {
-    return null;
-  }
-}
-
-type Today = {
-  // "hidden" enquanto o usuário não tem badge de certificação (regra do servidor).
-  quiz: "hidden" | "available" | "done";
-  flashcardsDue: number;
-  streak: { streakDays: number; studiedToday: boolean } | null;
-};
-
-async function fetchToday(): Promise<Today> {
-  const [quiz, flashcards, streak] = await Promise.all([
-    fetchDailyQuiz().catch(() => null),
-    getJson<{ dueTotal?: number }>("/api/retention/flashcards"),
-    getJson<{ streakDays: number; studiedToday: boolean }>("/api/study/streak"),
-  ]);
-  return {
-    quiz: !quiz || quiz.locked ? "hidden" : quiz.completed ? "done" : "available",
-    flashcardsDue: flashcards?.dueTotal ?? 0,
-    streak,
-  };
-}
-
 export function HomeScreen() {
   const { profile, hydrated } = useUserProfile();
   const [showJornada, setShowJornada] = useState(false);
   const [config, setConfig] = useState<AppEntry[]>([]);
   const [today, setToday] = useState<Today | null>(null);
+  // Só a consulta mais recente vale: uma resposta atrasada não sobrescreve dados novos.
+  const configRun = useRef(0);
+  const todayRun = useRef(0);
+  const lastToday = useRef<Today | null>(null);
 
   const headline = useMemo(
     () => getCertWelcomeHeadline(profile.certificationPresetCode),
@@ -77,8 +57,9 @@ export function HomeScreen() {
   );
 
   const fetchConfig = useCallback(() => {
-    void getJson<HomeConfig>("/api/admin/home-config").then((data) => {
-      if (data?.apps) setConfig(data.apps);
+    const run = ++configRun.current;
+    void fetchHomeApps().then((apps) => {
+      if (apps && run === configRun.current) setConfig(apps);
     });
   }, []);
 
@@ -90,19 +71,27 @@ export function HomeScreen() {
   useRealtimeChannel(HOME_CONFIG_REALTIME_CHANNEL, HOME_CONFIG_REALTIME_EVENT, fetchConfig);
 
   useEffect(() => {
-    void getJson<{ totalCount?: number }>("/api/study/jornada?count=true").then((data) => {
-      if ((data?.totalCount ?? 0) >= 5) setShowJornada(true);
+    void fetchJornadaCount().then((count) => {
+      if (count >= 5) setShowJornada(true);
+    });
+  }, []);
+
+  const refreshToday = useCallback(() => {
+    const run = ++todayRun.current;
+    void fetchToday(lastToday.current).then((next) => {
+      if (run !== todayRun.current) return;
+      lastToday.current = next;
+      setToday(next);
     });
   }, []);
 
   // Refetch on focus too — otherwise completing the quiz and navigating back
   // (without a full remount) leaves the home showing stale "available" state.
   useEffect(() => {
-    const refresh = () => void fetchToday().then(setToday);
-    refresh();
-    window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
-  }, []);
+    refreshToday();
+    window.addEventListener("focus", refreshToday);
+    return () => window.removeEventListener("focus", refreshToday);
+  }, [refreshToday]);
 
   const study = getVisible(STUDY_MODES, config);
   const retention = getVisible(RETENTION_MODES, config);
@@ -134,9 +123,13 @@ export function HomeScreen() {
           <HomeBoard
             name={profile.name}
             headline={headline}
-            totalXp={hydrated ? (profile.totalXp ?? 0) : null}
+            loading={!hydrated}
+            // Perfil carregado sempre tem username. Sem ele, o XP 0 é só o valor inicial.
+            totalXp={profile.username ? profile.totalXp : undefined}
             streakDays={today?.streak?.streakDays ?? null}
             steps={steps}
+            failed={today?.failed ?? false}
+            onRetry={refreshToday}
           />
           <Places title="Modos de estudo" cards={study} />
           <Places title="Retenção de conhecimento" cards={retention} />
@@ -148,7 +141,7 @@ export function HomeScreen() {
   );
 }
 
-function Places({ title, cards }: { title: ReactNode; cards: VisibleCard[] }) {
+function Places({ title, cards }: { title: string; cards: VisibleCard[] }) {
   if (cards.length === 0) return null;
   return (
     <section>

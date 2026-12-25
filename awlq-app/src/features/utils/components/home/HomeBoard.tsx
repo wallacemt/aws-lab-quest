@@ -7,22 +7,36 @@ import { getLevel, getLevelProgressPercent } from "@/lib/levels";
 type HomeBoardProps = {
   name: string;
   headline: string;
-  /** `null` enquanto o perfil carrega. */
-  totalXp: number | null;
+  loading: boolean;
+  /** `undefined` quando não deu para carregar: melhor omitir do que mostrar 0. */
+  totalXp: number | undefined;
   streakDays: number | null;
   /** `null` enquanto os dados do dia carregam. */
   steps: NextStep[] | null;
+  /** Alguma consulta do dia falhou. */
+  failed: boolean;
+  onRetry: () => void;
 };
 
 /** Painel de boas-vindas: nível, XP, sequência e o que fazer agora. */
-export function HomeBoard({ name, headline, totalXp, streakDays, steps }: HomeBoardProps) {
+export function HomeBoard({
+  name,
+  headline,
+  loading,
+  totalXp,
+  streakDays,
+  steps,
+  failed,
+  onRetry,
+}: HomeBoardProps) {
   return (
     <section className="home-board" aria-labelledby="home-title">
       <div className="home-hello">
         <p className="home-tag">Rua principal</p>
         <h1 id="home-title">{name ? `Olá, ${name}!` : "Olá!"}</h1>
         <p className="home-lead">{headline}</p>
-        {totalXp === null ? <span className="home-bone" /> : <LevelMeter xp={totalXp} />}
+        {loading && <span className="home-bone" />}
+        {!loading && totalXp !== undefined && <LevelMeter xp={totalXp} />}
         {streakDays !== null && (
           <p className="home-stat">
             <Image src="/town/sprites/icon-streak.webp" alt="" width={32} height={32} />
@@ -31,29 +45,39 @@ export function HomeBoard({ name, headline, totalXp, streakDays, steps }: HomeBo
               : "Estude hoje para começar uma sequência"}
           </p>
         )}
+        {failed && (
+          <p className="home-hint" role="status">
+            Não deu para carregar tudo de hoje.{" "}
+            <button type="button" className="home-retry" onClick={onRetry}>
+              Tentar de novo
+            </button>
+          </p>
+        )}
       </div>
-      <div className="home-steps" aria-busy={steps === null}>
-        <h2>Próximos passos</h2>
-        <ol>
-          {steps === null
-            ? [0, 1, 2].map((item) => (
-                <li key={item}>
-                  <span className="home-bone" />
-                </li>
-              ))
-            : steps.map(({ id, title, reason }, index) => (
-                <li key={id}>
-                  <Link href={`/${id}`} className="home-step" data-first={index === 0}>
-                    <span>
-                      <strong>{title}</strong>
-                      {reason}
-                    </span>
-                    <ArrowRight size={20} aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-        </ol>
-      </div>
+      {steps?.length !== 0 && (
+        <div className="home-steps" aria-busy={steps === null}>
+          <h2>Próximos passos</h2>
+          <ol>
+            {steps === null
+              ? [0, 1, 2].map((item) => (
+                  <li key={item}>
+                    <span className="home-bone" />
+                  </li>
+                ))
+              : steps.map(({ id, title, reason }, index) => (
+                  <li key={id}>
+                    <Link href={`/${id}`} className="home-step" data-first={index === 0}>
+                      <span>
+                        <strong>{title}</strong>
+                        {reason}
+                      </span>
+                      <ArrowRight size={20} aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+          </ol>
+        </div>
+      )}
     </section>
   );
 }

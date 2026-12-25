@@ -31,6 +31,7 @@ versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Texto sobre botões coloridos mantém contraste nos temas personalizados.
 - Nimbo reage ao erro de login com o cursor no campo de senha e ao login com Google ou GitHub.
 - Navegação marca "Histórico" ao abrir um item do histórico.
+- Tela inicial não recomenda quiz em dia sem quiz, não mostra 0 XP quando o perfil falha e avisa quando algum dado do dia não carrega.
 - Aviso de cookies não causa mais erro de hidratação na primeira visita.
 
 ### Removido

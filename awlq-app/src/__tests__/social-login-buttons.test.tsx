@@ -108,12 +108,15 @@ describe("TC-006 — SocialLoginButtons: a rejected promise still surfaces an er
 
 describe("SocialLoginButtons: avisa a cena enquanto o provedor responde", () => {
   it("fica pendente no clique e libera quando dá erro", async () => {
-    mockSignInSocial.mockResolvedValue({ error: { message: "Falhou" } });
+    let settle: (value: unknown) => void = () => undefined;
+    mockSignInSocial.mockReturnValue(new Promise((resolve) => (settle = resolve)));
     const onPendingChange = vi.fn();
     render(<SocialLoginButtons onError={vi.fn()} onPendingChange={onPendingChange} />);
     fireEvent.click(screen.getByRole("button", { name: /google/i }));
 
-    expect(onPendingChange).toHaveBeenLastCalledWith(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(onPendingChange.mock.calls).toEqual([[true]]);
+    settle({ error: { message: "Falhou" } });
     await vi.waitFor(() => expect(onPendingChange).toHaveBeenLastCalledWith(false));
   });
 });

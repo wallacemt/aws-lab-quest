@@ -69,7 +69,7 @@ export function ThemeApplier() {
       }
       for (const [onVar, colorVar] of Object.entries(ON_COLOR_MAP)) {
         const color = vars[colorVar];
-        if (color) root.style.setProperty(onVar, readableTextOn(color));
+        if (color) root.style.setProperty(onVar, readableTextOn(color, vars["--pixel-card"]));
       }
     } else {
       // Default preset: remove all inline overrides so CSS class vars take over
