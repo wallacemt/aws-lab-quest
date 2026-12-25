@@ -79,8 +79,12 @@ describe("TC-004 — SocialLoginButtons: surfaces provider errors", () => {
 describe("TC-005 — SocialLoginButtons: disabled state", () => {
   it("disables both buttons when disabled=true", () => {
     render(<SocialLoginButtons onError={vi.fn()} disabled />);
-    expect((screen.getByRole("button", { name: /google/i }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole("button", { name: /github/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /google/i }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    expect((screen.getByRole("button", { name: /github/i }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
   });
 });
 
@@ -99,5 +103,17 @@ describe("TC-006 — SocialLoginButtons: a rejected promise still surfaces an er
     fireEvent.click(screen.getByRole("button", { name: /google/i }));
 
     await vi.waitFor(() => expect(onError).toHaveBeenCalledWith("Network request failed"));
+  });
+});
+
+describe("SocialLoginButtons: avisa a cena enquanto o provedor responde", () => {
+  it("fica pendente no clique e libera quando dá erro", async () => {
+    mockSignInSocial.mockResolvedValue({ error: { message: "Falhou" } });
+    const onPendingChange = vi.fn();
+    render(<SocialLoginButtons onError={vi.fn()} onPendingChange={onPendingChange} />);
+    fireEvent.click(screen.getByRole("button", { name: /google/i }));
+
+    expect(onPendingChange).toHaveBeenLastCalledWith(true);
+    await vi.waitFor(() => expect(onPendingChange).toHaveBeenLastCalledWith(false));
   });
 });

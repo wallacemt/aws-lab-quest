@@ -166,13 +166,15 @@ export function isValidColorMap(value: unknown): value is Record<string, string>
   );
 }
 
-/** Tinta ou branco, o que contrastar mais com a cor de fundo (hex de 6 dígitos). */
+/** Tinta ou branco, o que contrastar mais com a cor de fundo (hex de 3, 4, 6 ou 8 dígitos). */
 export function readableTextOn(background: string): string {
-  const channels = [1, 3, 5].map((start) => {
-    const value = parseInt(background.slice(start, start + 2), 16) / 255;
+  const digits = background.slice(1);
+  const hex = digits.length < 6 ? digits.replace(/./g, "$&$&") : digits;
+  const channels = [0, 2, 4].map((start) => {
+    const value = parseInt(hex.slice(start, start + 2), 16) / 255;
     return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   });
-  if (background.length !== 7 || channels.some(Number.isNaN)) return "#1d1233";
+  if (![6, 8].includes(hex.length) || channels.some(Number.isNaN)) return "#1d1233";
   const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
   // 0.01 é a luminância da tinta #1d1233.
   return 1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.06 ? "#ffffff" : "#1d1233";

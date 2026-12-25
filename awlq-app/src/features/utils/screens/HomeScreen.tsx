@@ -1,120 +1,25 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { AppEntry, HomeConfig } from "@/app/api/admin/home-config/route";
 import { AppLayout } from "@/components/layout/AppLayout";
-import GameCard from "../../../components/ui/game-card";
+import { fetchDailyQuiz } from "@/features/daily-quiz/services/daily-quiz-api";
+import { HomeBoard } from "@/features/utils/components/home/HomeBoard";
+import { PlaceCard } from "@/features/utils/components/home/PlaceCard";
+import { StreetScene } from "@/features/utils/components/home/StreetScene";
+import { getCertWelcomeHeadline } from "@/features/utils/data/cert-welcome-messages";
 import {
-  STUDY_MODES,
-  RETENTION_MODES,
   ADVENTURE_MODES,
+  RETENTION_MODES,
+  STUDY_MODES,
   TOOLS_MODES,
   type GameMode,
 } from "@/features/utils/home-apps";
-import type { AppEntry, HomeConfig } from "@/app/api/admin/home-config/route";
-import { fetchDailyQuiz } from "@/features/daily-quiz/services/daily-quiz-api";
+import { DAILY_QUIZ_MODE, JORNADA_MODE, pickNextSteps } from "@/features/utils/home-places";
 import { useRealtimeChannel } from "@/hooks/useRealtimeLeaderboard";
-import { HOME_CONFIG_REALTIME_CHANNEL, HOME_CONFIG_REALTIME_EVENT } from "@/lib/realtime-constants";
 import { useUserProfile } from "@/hooks/useUserProfile";
-import { getCertWelcomeHeadline } from "@/features/utils/data/cert-welcome-messages";
-
-const DAILY_QUIZ_MODE: GameMode = {
-  id: "quiz-diario",
-  title: "Quiz Diario",
-  description: "5 questoes rapidas por dia para manter o streak e ganhar XP extra.",
-  cta: "Responder Quiz",
-};
-
-function SectionDivider({ title }: { title: string }) {
-  return (
-    <div className="flex items-center gap-3 mb-6">
-      <h3 className="font-mono text-xl md:text-2xl font-bold text-pixel-text uppercase tracking-widest md:whitespace-nowrap">
-        {title}
-      </h3>
-      <div className="flex-1 h-1 bg-pixel-border/10 rounded-full" />
-    </div>
-  );
-}
-
-function JornadaCard({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group text-left w-full col-span-full bg-pixel-card border-4 border-yellow-600 retro-shadow relative overflow-hidden focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-400/50 hover:border-yellow-400 transition-colors"
-    >
-      <div className="absolute -right-8 -top-8 w-32 h-32 bg-yellow-500/10 rounded-full blur-2xl" />
-      <div className="absolute left-20 bottom-0 w-20 h-20 bg-yellow-400/5 rounded-full blur-xl" />
-
-      <div className="relative p-5 md:p-6 flex items-center gap-6">
-        <div className="shrink-0 flex items-center justify-center w-16 h-16 border-2 border-yellow-500 bg-yellow-900/30">
-          <span className="text-3xl">⚔</span>
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="font-mono text-[10px] uppercase text-yellow-400 font-bold tracking-widest">
-              ⚡ Modo Especial
-            </span>
-          </div>
-          <h3 className="font-mono text-xl md:text-2xl font-bold text-yellow-300 uppercase tracking-wide mb-1">
-            Jornada do Heroi
-          </h3>
-          <p className="text-pixel-subtext text-sm leading-relaxed">
-            Enfrente packs de simulado em ordem crescente de dificuldade. Derrote o BOSS e conquiste
-            a certificacao.
-          </p>
-        </div>
-
-        <div className="shrink-0 hidden md:flex flex-col items-end gap-1 font-mono text-[10px] uppercase text-yellow-600 group-hover:text-yellow-400 transition-colors">
-          <span>Entrar na</span>
-          <span className="text-lg font-bold text-yellow-400">Jornada ▶</span>
-        </div>
-      </div>
-    </button>
-  );
-}
-
-function DailyQuizBanner({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group text-left w-full bg-pixel-card border-4 border-[#f97316] retro-shadow relative overflow-hidden focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/50 hover:border-orange-300 transition-colors animate-pulse-slow"
-    >
-      <div className="absolute -right-10 -top-10 w-40 h-40 bg-[#f97316]/20 rounded-full blur-3xl" />
-      <div className="absolute left-24 bottom-0 w-24 h-24 bg-[#f97316]/10 rounded-full blur-2xl" />
-
-      <div className="relative p-5 md:p-7 flex items-center gap-6">
-        <div className="shrink-0 flex items-center justify-center w-16 h-16 md:w-20 md:h-20 border-2 border-[#f97316] bg-orange-900/30 text-4xl">
-          🔥
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="font-mono text-[10px] uppercase text-[#f97316] font-bold tracking-widest">
-              Disponivel hoje
-            </span>
-          </div>
-          <h3 className="font-mono text-xl md:text-2xl font-bold text-orange-300 uppercase tracking-wide mb-1">
-            Quiz Diario
-          </h3>
-          <p className="text-pixel-subtext text-sm leading-relaxed">
-            5 questoes rapidas. Responda antes da meia-noite para nao perder o XP de hoje.
-          </p>
-        </div>
-
-        <div className="shrink-0 hidden md:flex flex-col items-end gap-1 font-mono text-[10px] uppercase text-orange-500 group-hover:text-orange-300 transition-colors">
-          <span>Jogar agora</span>
-          <span className="text-lg font-bold text-[#f97316]">Entrar ▶</span>
-        </div>
-      </div>
-      <style>{`
-        @keyframes pulse-slow-border { 0%, 100% { border-color: #f97316; } 50% { border-color: #fdba74; } }
-        .animate-pulse-slow { animation: pulse-slow-border 2.4s ease-in-out infinite; }
-      `}</style>
-    </button>
-  );
-}
+import { HOME_CONFIG_REALTIME_CHANNEL, HOME_CONFIG_REALTIME_EVENT } from "@/lib/realtime-constants";
+import "@/features/utils/components/home/home.css";
 
 type VisibleCard = { mode: GameMode; highlighted: boolean };
 
@@ -131,25 +36,50 @@ function getVisible(modes: GameMode[], config: AppEntry[]): VisibleCard[] {
     .map((m) => ({ mode: m, highlighted: entryMap.get(m.id)?.highlighted ?? false }));
 }
 
-type DailyQuizHomeState = "hidden" | "available" | "done";
+async function getJson<T>(url: string): Promise<T | null> {
+  try {
+    const response = await fetch(url, { credentials: "include" });
+    return response.ok ? ((await response.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+type Today = {
+  // "hidden" enquanto o usuário não tem badge de certificação (regra do servidor).
+  quiz: "hidden" | "available" | "done";
+  flashcardsDue: number;
+  streak: { streakDays: number; studiedToday: boolean } | null;
+};
+
+async function fetchToday(): Promise<Today> {
+  const [quiz, flashcards, streak] = await Promise.all([
+    fetchDailyQuiz().catch(() => null),
+    getJson<{ dueTotal?: number }>("/api/retention/flashcards"),
+    getJson<{ streakDays: number; studiedToday: boolean }>("/api/study/streak"),
+  ]);
+  return {
+    quiz: !quiz || quiz.locked ? "hidden" : quiz.completed ? "done" : "available",
+    flashcardsDue: flashcards?.dueTotal ?? 0,
+    streak,
+  };
+}
 
 export function HomeScreen() {
-  const router = useRouter();
-  const { profile } = useUserProfile();
+  const { profile, hydrated } = useUserProfile();
   const [showJornada, setShowJornada] = useState(false);
   const [config, setConfig] = useState<AppEntry[]>([]);
-  const [dailyQuizState, setDailyQuizState] = useState<DailyQuizHomeState>("hidden");
+  const [today, setToday] = useState<Today | null>(null);
 
-  const welcomeHeadline = useMemo(
+  const headline = useMemo(
     () => getCertWelcomeHeadline(profile.certificationPresetCode),
     [profile.certificationPresetCode],
   );
 
   const fetchConfig = useCallback(() => {
-    void fetch("/api/admin/home-config")
-      .then((r) => r.json())
-      .then((data: HomeConfig) => setConfig(data.apps))
-      .catch(() => undefined);
+    void getJson<HomeConfig>("/api/admin/home-config").then((data) => {
+      if (data?.apps) setConfig(data.apps);
+    });
   }, []);
 
   // Pushed via Supabase Realtime instead of polled — the admin PATCH already
@@ -160,151 +90,78 @@ export function HomeScreen() {
   useRealtimeChannel(HOME_CONFIG_REALTIME_CHANNEL, HOME_CONFIG_REALTIME_EVENT, fetchConfig);
 
   useEffect(() => {
-    void fetch("/api/study/jornada?count=true", { credentials: "include" })
-      .then((r) => r.json())
-      .then((data: { totalCount?: number }) => {
-        if (typeof data.totalCount === "number" && data.totalCount >= 5) {
-          setShowJornada(true);
-        }
-      })
-      .catch(() => undefined);
-  }, []);
-
-  // Only visible when the user has a certification badge (server-gated) — hidden
-  // entirely until then. Highlighted banner until today's quiz is done, then a normal card.
-  const checkDailyQuiz = useCallback(() => {
-    void fetchDailyQuiz()
-      .then((data) => {
-        if (data.locked) {
-          setDailyQuizState("hidden");
-          return;
-        }
-        setDailyQuizState(data.completed ? "done" : "available");
-      })
-      .catch(() => setDailyQuizState("hidden"));
+    void getJson<{ totalCount?: number }>("/api/study/jornada?count=true").then((data) => {
+      if ((data?.totalCount ?? 0) >= 5) setShowJornada(true);
+    });
   }, []);
 
   // Refetch on focus too — otherwise completing the quiz and navigating back
-  // (without a full remount) leaves the banner showing stale "available" state.
+  // (without a full remount) leaves the home showing stale "available" state.
   useEffect(() => {
-    checkDailyQuiz();
-    window.addEventListener("focus", checkDailyQuiz);
-    return () => window.removeEventListener("focus", checkDailyQuiz);
-  }, [checkDailyQuiz]);
+    const refresh = () => void fetchToday().then(setToday);
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, []);
 
-  function handleClick(id: string) {
-    router.push(`/${id}`);
+  const study = getVisible(STUDY_MODES, config);
+  const retention = getVisible(RETENTION_MODES, config);
+  const adventure = getVisible(ADVENTURE_MODES, config);
+  const tools = getVisible(TOOLS_MODES, config);
+  const visible = [...study, ...retention, ...adventure, ...tools];
+  const enabled = visible.map(({ mode }) => mode.id);
+
+  if (today && today.quiz !== "hidden") {
+    retention.push({ mode: DAILY_QUIZ_MODE, highlighted: false });
   }
+  if (showJornada) adventure.push({ mode: JORNADA_MODE, highlighted: false });
 
-  const studyCards = getVisible(STUDY_MODES, config);
-  const retentionCards = getVisible(RETENTION_MODES, config);
-  const adventureCards = getVisible(ADVENTURE_MODES, config);
-  const toolCards = getVisible(TOOLS_MODES, config);
+  const steps =
+    today &&
+    pickNextSteps({
+      quizAvailable: today.quiz === "available",
+      flashcardsDue: today.flashcardsDue,
+      streak: today.streak,
+      enabled,
+      highlighted: visible.filter((card) => card.highlighted).map(({ mode }) => mode.id),
+    });
 
   return (
     <AppLayout credits>
-      <main className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8 xl:px-8">
-        {/* Daily Quiz — highest-priority banner, shown only when unlocked and not yet done today */}
-        {dailyQuizState === "available" && (
-          <DailyQuizBanner onClick={() => router.push("/quiz-diario")} />
-        )}
-
-        {/* Welcome */}
-        <section className="mb-8 md:mb-12 retro-border bg-pixel-card p-6 md:p-10 retro-shadow relative overflow-hidden">
-          <div className="absolute -right-10 -top-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />
-          <div className="absolute right-20 bottom-10 w-20 h-20 bg-accent/10 rounded-full blur-2xl" />
-
-          <div className="relative z-10">
-            <div className="inline-block px-3 py-1 border-2 border-green-900 bg-green-800/20 retro-shadow text-accent font-mono font-bold text-xs md:text-sm rounded-full mb-4 uppercase tracking-wider">
-              Subindo de level ate a certificação AWS
-            </div>
-            <h2 className="font-mono text-3xl md:text-4xl font-bold text-pixel-text mb-2 uppercase tracking-tight">
-              Bem-vindo{profile.name ? `, ${profile.name}` : ""}!
-            </h2>
-            <p className="font-mono text-lg md:text-xl font-bold text-primary mb-4">
-              {welcomeHeadline}
-            </p>
-            <p className="text-pixel-subtext text-base md:text-lg max-w-2xl">
-              Escolha um modo abaixo para iniciar seu treinamento. Ganhe XP, conquiste badges e
-              prepare-se para a certificação AWS.
-            </p>
-          </div>
-        </section>
-
-        {/* Core study modes */}
-        {studyCards.length > 0 && (
-          <section>
-            <SectionDivider title="Modos de Estudo" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-              {studyCards.map(({ mode, highlighted }) => (
-                <GameCard
-                  key={mode.id}
-                  {...mode}
-                  highlighted={highlighted}
-                  handleClick={() => handleClick(mode.id)}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Retention modes */}
-        {(retentionCards.length > 0 || dailyQuizState === "done") && (
-          <section>
-            <SectionDivider title="Retencao de Conhecimento" />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-              {retentionCards.map(({ mode, highlighted }) => (
-                <GameCard
-                  key={mode.id}
-                  {...mode}
-                  highlighted={highlighted}
-                  handleClick={() => handleClick(mode.id)}
-                />
-              ))}
-
-              {dailyQuizState === "done" && (
-                <GameCard {...DAILY_QUIZ_MODE} handleClick={() => router.push("/quiz-diario")} />
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* Adventure / challenge modes */}
-        {(adventureCards.length > 0 || showJornada) && (
-          <section>
-            <SectionDivider title="Aventura e Desafios" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-              {adventureCards.map(({ mode, highlighted }) => (
-                <GameCard
-                  key={mode.id}
-                  {...mode}
-                  highlighted={highlighted}
-                  handleClick={() => handleClick(mode.id)}
-                />
-              ))}
-
-              {showJornada && <JornadaCard onClick={() => router.push("/jornada")} />}
-            </div>
-          </section>
-        )}
-
-        {/* Tools */}
-        {toolCards.length > 0 && (
-          <section className="mb-12">
-            <SectionDivider title="Ferramentas" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-              {toolCards.map(({ mode, highlighted }) => (
-                <GameCard
-                  key={mode.id}
-                  {...mode}
-                  highlighted={highlighted}
-                  handleClick={() => handleClick(mode.id)}
-                />
-              ))}
-            </div>
-          </section>
-        )}
+      <main className="home">
+        <StreetScene enabled={enabled} greeting="Por onde começamos?" />
+        <div className="home-body">
+          <HomeBoard
+            name={profile.name}
+            headline={headline}
+            totalXp={hydrated ? (profile.totalXp ?? 0) : null}
+            streakDays={today?.streak?.streakDays ?? null}
+            steps={steps}
+          />
+          <Places title="Modos de estudo" cards={study} />
+          <Places title="Retenção de conhecimento" cards={retention} />
+          <Places title="Aventura e desafios" cards={adventure} />
+          <Places title="Ferramentas" cards={tools} />
+        </div>
       </main>
     </AppLayout>
+  );
+}
+
+function Places({ title, cards }: { title: ReactNode; cards: VisibleCard[] }) {
+  if (cards.length === 0) return null;
+  return (
+    <section>
+      <h2>{title}</h2>
+      <div className="home-places">
+        {cards.map(({ mode, highlighted }) => (
+          <PlaceCard
+            key={mode.id}
+            mode={mode}
+            badge={highlighted ? "Destaque" : mode.id === "simulado" ? "Popular" : undefined}
+          />
+        ))}
+      </div>
+    </section>
   );
 }

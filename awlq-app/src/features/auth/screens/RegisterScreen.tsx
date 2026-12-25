@@ -21,6 +21,7 @@ export function RegisterScreen() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [socialPending, setSocialPending] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
@@ -122,7 +123,7 @@ export function RegisterScreen() {
       place="Registro da cidade"
       title="Tire seu passaporte"
       lead="Crie sua conta para começar a estudar na cidade."
-      status={authStatus({ loading, error, success })}
+      status={authStatus({ loading: loading || socialPending, error, success })}
     >
       <form onSubmit={handleSubmit} className="auth-form">
         <TownField
@@ -206,7 +207,11 @@ export function RegisterScreen() {
         <TownButton type="submit" busy={loading} disabled={consentPending || captchaPending}>
           {loading ? "Criando conta..." : "Criar conta"}
         </TownButton>
-        <SocialLoginButtons disabled={loading || consentPending} onError={setError} />
+        <SocialLoginButtons
+          disabled={loading || consentPending || socialPending}
+          onError={setError}
+          onPendingChange={setSocialPending}
+        />
         {consentPending && (
           <p className="town-hint text-center">
             Marque as duas confirmações acima para criar a conta ou usar o login social.

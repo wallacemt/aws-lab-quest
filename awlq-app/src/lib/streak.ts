@@ -36,6 +36,25 @@ function isToday(date: Date, today: Date): boolean {
   return toCalendarDate(date) === toCalendarDate(today);
 }
 
+/** Reads the streak for display: a stored streak older than yesterday is already broken. */
+export async function getCurrentStreak(
+  userId: string,
+): Promise<{ streakDays: number; studiedToday: boolean }> {
+  const profile = await prisma.userBehaviorProfile.findUnique({
+    where: { userId },
+    select: { streakDays: true, lastStreakDate: true },
+  });
+  const last = profile?.lastStreakDate;
+  if (!profile || !last) return { streakDays: 0, studiedToday: false };
+
+  const now = new Date();
+  const studiedToday = isToday(last, now);
+  return {
+    streakDays: studiedToday || isYesterday(last, now) ? profile.streakDays : 0,
+    studiedToday,
+  };
+}
+
 /**
  * Records a study activity and updates the streak if eligibility thresholds are met.
  *

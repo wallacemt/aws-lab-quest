@@ -9,13 +9,13 @@ export const STUDY_MODES: GameMode[] = [
   {
     id: "simulado",
     title: "Modo Simulado",
-    description: "Simulacao de prova com 90 minutos e bloqueio de outras acoes.",
+    description: "Simulação de prova com 90 minutos e bloqueio de outras ações.",
     cta: "Iniciar Simulado",
   },
   {
     id: "lab",
     title: "Modo Lab",
-    description: "Gerar um quest hands-on a partir de um lab real da AWS.",
+    description: "Gere uma quest hands-on a partir de um lab real da AWS.",
     cta: "Jogar Lab",
   },
   {
@@ -26,9 +26,9 @@ export const STUDY_MODES: GameMode[] = [
   },
   {
     id: "revisao",
-    title: "Modo Revisao",
-    description: "Revisao guiada por lacunas de conhecimento.",
-    cta: "Abrir Revisao",
+    title: "Modo Revisão",
+    description: "Revisão guiada por lacunas de conhecimento.",
+    cta: "Abrir Revisão",
   },
 ];
 
@@ -36,13 +36,13 @@ export const RETENTION_MODES: GameMode[] = [
   {
     id: "flashcards",
     title: "Flashcards",
-    description: "Revisao espacada com SM-2. Mantenha o conhecimento ativo no longo prazo.",
+    description: "Revisão espaçada com SM-2. Mantenha o conhecimento ativo no longo prazo.",
     cta: "Revisar Cards",
   },
   {
     id: "sprint",
     title: "Sprint Mode",
-    description: "Sessoes ultra-rapidas de 3 a 10 questoes para manter o ritmo diario.",
+    description: "Sessões ultrarrápidas de 3 a 10 questões para manter o ritmo diário.",
     cta: "Iniciar Sprint",
   },
 ];
@@ -51,19 +51,19 @@ export const ADVENTURE_MODES: GameMode[] = [
   {
     id: "arena",
     title: "Arena de Batalha",
-    description: "Enfrente bosses respondendo questoes e reduza o HP do inimigo.",
+    description: "Enfrente bosses respondendo questões e reduza o HP do inimigo.",
     cta: "Entrar na Arena",
   },
   {
     id: "trilhas",
     title: "Trilhas",
-    description: "Percursos de aprendizagem por servico AWS com estagio a estagio.",
+    description: "Percursos de aprendizagem por serviço AWS, estágio a estágio.",
     cta: "Ver Trilhas",
   },
   {
     id: "desafio-semanal",
     title: "Desafio Semanal",
-    description: "Responda o desafio da semana e dispute o ranking com todos os usuarios.",
+    description: "Responda o desafio da semana e dispute o ranking com todos os usuários.",
     cta: "Encarar Desafio",
   },
 ];
@@ -78,14 +78,15 @@ export const TOOLS_MODES: GameMode[] = [
   {
     id: "mentor",
     title: "Mentor IA",
-    description: "Receba orientacao personalizada do Mestre AWS baseada nas suas lacunas de conhecimento.",
+    description:
+      "Receba orientação personalizada do Mestre AWS baseada nas suas lacunas de conhecimento.",
     cta: "Consultar Mentor",
   },
   {
     id: "noticias",
-    title: "Noticias AWS",
-    description: "Fique por dentro das ultimas novidades, lancamentos e atualizacoes da AWS.",
-    cta: "Ver Noticias",
+    title: "Notícias AWS",
+    description: "Fique por dentro das últimas novidades, lançamentos e atualizações da AWS.",
+    cta: "Ver Notícias",
   },
 ];
 
@@ -102,8 +103,8 @@ export const APP_SECTION_LABEL: Record<string, string> = {
   lab: "Estudo",
   kc: "Estudo",
   revisao: "Estudo",
-  flashcards: "Retencao",
-  sprint: "Retencao",
+  flashcards: "Retenção",
+  sprint: "Retenção",
   arena: "Aventura",
   trilhas: "Aventura",
   "desafio-semanal": "Aventura",

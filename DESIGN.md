@@ -59,20 +59,20 @@ Movimento: `--ease cubic-bezier(.2,.7,.2,1)`, durações `--d-1 220ms` (hover), 
 
 ## Mapa do app → cidade (proposta para o refactor)
 
-| Rota                                    | Lugar                         | Hora       | Cena existente                                          |
-| --------------------------------------- | ----------------------------- | ---------- | ------------------------------------------------------- |
-| `/login`, `/register`, `/admin/login`   | Portão e guichê de registro   | amanhecer  | `gate-dawn`, `registry-dawn` (no app)                   |
-| `/forgot-password`, `/reset-password`   | Chaveiro                      | crepúsculo | `keysmith-dusk` (no app)                                |
-| `/home`                                 | Rua principal / casa do Nimbo | amanhecer  | `hero-street`, `desk-dawn`                              |
-| `/lab`, `/quest`                        | Oficina dos Labs              | dia        | `labs-workshop`                                         |
-| `/simulado`, `/kc`, `/quiz-diario`      | Biblioteca                    | dia        | `library-hall`                                          |
-| `/biblioteca`, `/flashcards`, `/mentor` | Torre do Saber                | dourado    | `knowledge-tower`, `flashcard-*`, `nimbo-armchair-talk` |
-| `/arena`, `/desafio-semanal`            | Arena                         | dia        | `arena-day`                                             |
-| `/leaderboard`, `/players`              | Praça do Pódio                | dourado    | `podium-plaza`                                          |
-| `/achievements`, `/jornada`, `/profile` | Mural de troféus              | crepúsculo | `trophy-wall`                                           |
-| `/avaliar`, `/noticias`                 | Mural da cidade               | crepúsculo | `notice-board`                                          |
-| `/minha-conta`, `/help`                 | Café                          | noite      | `dusk-cafe`                                             |
-| Rodapé/estados vazios                   | Cidade dormindo               | noite      | `footer-night`, `nimbo-sleep-cloud`                     |
+| Rota                                    | Lugar                       | Hora       | Cena existente                                          |
+| --------------------------------------- | --------------------------- | ---------- | ------------------------------------------------------- |
+| `/login`, `/register`, `/admin/login`   | Portão e guichê de registro | amanhecer  | `gate-dawn`, `registry-dawn` (no app)                   |
+| `/forgot-password`, `/reset-password`   | Chaveiro                    | crepúsculo | `keysmith-dusk` (no app)                                |
+| `/home`                                 | Rua principal               | amanhecer  | `main-street` (no app)                                  |
+| `/lab`, `/quest`                        | Oficina dos Labs            | dia        | `labs-workshop`                                         |
+| `/simulado`, `/kc`, `/quiz-diario`      | Biblioteca                  | dia        | `library-hall`                                          |
+| `/biblioteca`, `/flashcards`, `/mentor` | Torre do Saber              | dourado    | `knowledge-tower`, `flashcard-*`, `nimbo-armchair-talk` |
+| `/arena`, `/desafio-semanal`            | Arena                       | dia        | `arena-day`                                             |
+| `/leaderboard`, `/players`              | Praça do Pódio              | dourado    | `podium-plaza`                                          |
+| `/achievements`, `/jornada`, `/profile` | Mural de troféus            | crepúsculo | `trophy-wall`                                           |
+| `/avaliar`, `/noticias`                 | Mural da cidade             | crepúsculo | `notice-board`                                          |
+| `/minha-conta`, `/help`                 | Café                        | noite      | `dusk-cafe`                                             |
+| Rodapé/estados vazios                   | Cidade dormindo             | noite      | `footer-night`, `nimbo-sleep-cloud`                     |
 
 Telas densas (questão, revisão, admin) usam a cena só como moldura/topo esmaecido; o miolo é um
 painel de papel largo com tipografia de leitura. Legibilidade > ilustração.
@@ -85,6 +85,13 @@ painel de papel largo com tipografia de leitura. Legibilidade > ilustração.
 - O cabeçalho some ao descer e volta ao subir, mas fica parado durante o simulado, com foco dentro dele ou com menu aberto.
 - `Nimbo` (`src/components/town/Nimbo.tsx`) tem 12 poses. Vazio usa `sleep`, erro usa `think`, por meio de `TownState`.
 - Nas cenas de login, a arte de desktop não leva personagem: o Nimbo e o brilho dos lampiões são posicionados em % da arte, no objeto `SCENES` de `AuthScene.tsx`. Ao trocar a arte, ajuste esses valores.
+
+## Rua principal (`awlq-app/src/features/utils/components/home/`)
+
+- `main-street` é a rua do hero da landing sem o Nimbo pintado, porque no app ele é vivo e anda pela rua.
+- Prédios, frases do Nimbo e áreas clicáveis em % da arte ficam em `STREET_BUILDINGS` (`home-places.ts`). A arte do celular só tem três prédios.
+- Toda ferramenta nova precisa de um lugar em `PLACE_NAMES` e de uma ilustração 16:9 em `public/town/places/<id>.webp`. Prédio e cartão somem quando o admin desliga a ferramenta.
+- `pickNextSteps` escolhe os próximos passos só com dados reais: quiz do dia, cards vencidos, sequência e destaques.
 
 ## Regras de produção de arte
 
