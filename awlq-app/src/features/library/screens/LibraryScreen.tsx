@@ -8,6 +8,7 @@ import { ContentCard } from "@/features/library/components/ContentCard";
 import type { LibraryContentLite } from "@/features/library/types";
 import type { LibraryContentType } from "@prisma/client";
 import { useUserProfile } from "@/hooks/useUserProfile";
+import { getCurrentCertificationCode } from "@/lib/certification-presets";
 
 const CATEGORIES = [
   "Todos",
@@ -26,11 +27,11 @@ const CATEGORIES = [
 const CERT_CODE_TO_CATEGORY: Record<string, (typeof CATEGORIES)[number]> = {
   "CLF-C02": "Practitioner",
   "SAA-C03": "SAA",
-  "SAP-C02": "SAA",
-  "DVA-C02": "Developer",
-  "SOA-C02": "SysOps",
+  "SAP-C03": "SAA",
+  "DVA-C03": "Developer",
+  "SOA-C03": "SysOps",
   "DOP-C02": "SysOps",
-  "SCS-C02": "Security",
+  "SCS-C03": "Security",
   "ANS-C01": "Networking",
   "DEA-C01": "Database",
 };
@@ -59,7 +60,8 @@ export function LibraryScreen({ initialContent }: LibraryScreenProps) {
   useEffect(() => {
     if (appliedDefaultCategory.current || !hydrated) return;
     appliedDefaultCategory.current = true;
-    const suggested = CERT_CODE_TO_CATEGORY[profile.certificationPresetCode];
+    const suggested =
+      CERT_CODE_TO_CATEGORY[getCurrentCertificationCode(profile.certificationPresetCode)];
     if (suggested) setActiveCategory(suggested);
   }, [hydrated, profile.certificationPresetCode]);
 
