@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireApprovedUser } from "@/lib/user-auth";
 import { inferCertificationCode } from "@/lib/certification-presets";
-import { listActiveCertificationPresets } from "@/lib/certification-service";
+import { findCertificationPresetByCode, listActiveCertificationPresets } from "@/lib/certification-service";
 import { cacheGetOrSet, cacheDel, CACHE_KEYS, CACHE_TTL } from "@/lib/cache";
 import { getProfileValidationError, sanitizeProfileInput } from "@/lib/input-validation";
 import { prisma } from "@/lib/prisma";
@@ -46,7 +46,7 @@ async function maybeMigrateCertificationPreset(userId: string) {
     };
   }
 
-  const preset = await prisma.certificationPreset.findUnique({ where: { code: inferredCode }, select: { id: true } });
+  const preset = await findCertificationPresetByCode(inferredCode);
   if (!preset) {
     return { migrated: false, needsReview: true };
   }
@@ -139,10 +139,7 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: validationError }, { status: 400 });
   }
 
-  const certificationPreset = await prisma.certificationPreset.findUnique({
-    where: { code: sanitizedProfile.certificationPresetCode },
-    select: { id: true, code: true, name: true },
-  });
+  const certificationPreset = await findCertificationPresetByCode(sanitizedProfile.certificationPresetCode);
 
   if (!certificationPreset) {
     return NextResponse.json({ error: "Certificacao selecionada nao encontrada." }, { status: 400 });

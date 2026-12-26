@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { syncAndGetNewAchievements } from "@/lib/achievements";
 import { getOrCreateActiveJourney, resolveJourneyFilter } from "@/lib/certification-journey";
+import { findCertificationPresetByCode } from "@/lib/certification-service";
 import { requireApprovedUser } from "@/lib/user-auth";
 import { cacheDel, cacheGetOrSet, CACHE_KEYS, CACHE_TTL } from "@/lib/cache";
 import { GapAnswerResult, updateGapProgress } from "@/lib/gap-progress";
@@ -273,7 +274,7 @@ export async function POST(request: NextRequest) {
   const totalQuestions = scoredQuestions;
   const scorePercent = Math.round((correctAnswers / totalQuestions) * 100);
   const preset = body.sessionType === "SIMULADO" && body.certificationCode
-    ? await prisma.certificationPreset.findUnique({ where: { code: body.certificationCode }, select: { passingScorePercent: true } })
+    ? await findCertificationPresetByCode(body.certificationCode)
     : null;
   const topicStats = new Map<string, { topic: string; attempts: number; correct: number; wrong: number; accuracyPercent: number }>();
   for (const answer of snapshot) {

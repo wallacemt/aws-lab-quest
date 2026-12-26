@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { AWS_CERTIFICATION_PRESETS } from "@/lib/certification-presets";
+import { AWS_CERTIFICATION_PRESETS, getEquivalentCertificationCodes } from "@/lib/certification-presets";
 import { createClient } from "@supabase/supabase-js";
 import { SeedAwsService } from "@/types/seeds";
 import { ACHIEVEMENT_DEFS } from "@/lib/achievement-catalog";
@@ -157,6 +157,20 @@ async function fetchAwsServicesFromSdkSource(): Promise<SeedAwsService[]> {
 
 async function seedCertifications() {
   console.log("Seeding certification presets...");
+
+  // Rename superseded versions in place, so their questions and users follow the new code.
+  for (const { code } of AWS_CERTIFICATION_PRESETS) {
+    const [, ...supersededCodes] = getEquivalentCertificationCodes(code);
+    if (supersededCodes.length === 0) continue;
+    if (await prisma.certificationPreset.findUnique({ where: { code }, select: { id: true } })) continue;
+    const superseded = await prisma.certificationPreset.findFirst({
+      where: { code: { in: supersededCodes } },
+      select: { id: true },
+    });
+    if (superseded) {
+      await prisma.certificationPreset.update({ where: { id: superseded.id }, data: { code } });
+    }
+  }
 
   await prisma.$transaction(
     AWS_CERTIFICATION_PRESETS.map((preset) =>

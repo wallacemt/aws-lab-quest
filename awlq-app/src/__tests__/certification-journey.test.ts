@@ -14,10 +14,15 @@ const { mockPrisma } = vi.hoisted(() => {
     certificationJourney: {
       findFirst: vi.fn(),
       update: vi.fn(),
+      updateMany: vi.fn(),
       create: vi.fn(),
+    },
+    certificationPreset: {
+      findUnique: vi.fn(),
     },
     userProfile: {
       findUnique: vi.fn(),
+      updateMany: vi.fn(),
     },
     $transaction: vi.fn((cb: (tx: typeof mockPrisma) => unknown) => cb(mockPrisma)),
   };
@@ -26,7 +31,7 @@ const { mockPrisma } = vi.hoisted(() => {
 
 vi.mock("@/lib/prisma", () => ({ prisma: mockPrisma }));
 
-import { getOrCreateActiveJourney } from "@/lib/certification-journey";
+import { getOrCreateActiveJourney, startNewJourney } from "@/lib/certification-journey";
 
 describe("getOrCreateActiveJourney", () => {
   beforeEach(() => {
@@ -42,6 +47,7 @@ describe("getOrCreateActiveJourney", () => {
       certificationPresetId: "preset-clf-c02",
       certification: "AWS Certified Cloud Practitioner (CLF-C02)",
     });
+    mockPrisma.certificationPreset.findUnique.mockResolvedValue({ code: "CLF-C02" });
     mockPrisma.certificationJourney.update.mockResolvedValue({ id: "archived-clf-c02", status: "ACTIVE" });
 
     const result = await getOrCreateActiveJourney("user-1");
@@ -49,7 +55,13 @@ describe("getOrCreateActiveJourney", () => {
     expect(mockPrisma.certificationJourney.create).not.toHaveBeenCalled();
     expect(mockPrisma.certificationJourney.update).toHaveBeenCalledWith({
       where: { id: "archived-clf-c02" },
-      data: { status: "ACTIVE", startedAt: expect.any(Date), endedAt: null },
+      data: {
+        status: "ACTIVE",
+        startedAt: expect.any(Date),
+        endedAt: null,
+        certificationPresetId: "preset-clf-c02",
+        certificationLabel: "AWS Certified Cloud Practitioner (CLF-C02)",
+      },
     });
     expect(result).toEqual({ id: "archived-clf-c02", status: "ACTIVE" });
   });
@@ -60,9 +72,10 @@ describe("getOrCreateActiveJourney", () => {
       .mockResolvedValueOnce(null) // re-check inside transaction
       .mockResolvedValueOnce(null); // no existing journey for this preset
     mockPrisma.userProfile.findUnique.mockResolvedValue({
-      certificationPresetId: "preset-dva-c02",
-      certification: "AWS Certified Developer - Associate (DVA-C02)",
+      certificationPresetId: "preset-dva-c03",
+      certification: "AWS Certified Developer - Associate (DVA-C03)",
     });
+    mockPrisma.certificationPreset.findUnique.mockResolvedValue({ code: "DVA-C03" });
     mockPrisma.certificationJourney.create.mockResolvedValue({ id: "new-journey" });
 
     const result = await getOrCreateActiveJourney("user-1");
@@ -71,10 +84,45 @@ describe("getOrCreateActiveJourney", () => {
     expect(mockPrisma.certificationJourney.create).toHaveBeenCalledWith({
       data: {
         userId: "user-1",
-        certificationPresetId: "preset-dva-c02",
-        certificationLabel: "AWS Certified Developer - Associate (DVA-C02)",
+        certificationPresetId: "preset-dva-c03",
+        certificationLabel: "AWS Certified Developer - Associate (DVA-C03)",
       },
     });
     expect(result).toEqual({ id: "new-journey" });
+  });
+});
+
+describe("startNewJourney", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("continues the SOA-C02 journey when the user moves to SOA-C03", async () => {
+    const label = "AWS Certified CloudOps Engineer - Associate (SOA-C03)";
+    mockPrisma.certificationPreset.findUnique.mockResolvedValue({ code: "SOA-C03" });
+    mockPrisma.certificationJourney.findFirst.mockResolvedValue({ id: "journey-soa-c02" });
+    mockPrisma.certificationJourney.update.mockResolvedValue({ id: "journey-soa-c02", status: "ACTIVE" });
+
+    const result = await startNewJourney("user-1", {
+      certificationPresetId: "preset-soa-c03",
+      certificationLabel: label,
+    });
+
+    expect(mockPrisma.certificationJourney.findFirst).toHaveBeenCalledWith({
+      where: { userId: "user-1", certificationPreset: { code: { in: ["SOA-C03", "SOA-C02"] } } },
+      orderBy: { startedAt: "desc" },
+    });
+    expect(mockPrisma.certificationJourney.create).not.toHaveBeenCalled();
+    expect(mockPrisma.certificationJourney.update).toHaveBeenCalledWith({
+      where: { id: "journey-soa-c02" },
+      data: {
+        status: "ACTIVE",
+        startedAt: expect.any(Date),
+        endedAt: null,
+        certificationPresetId: "preset-soa-c03",
+        certificationLabel: label,
+      },
+    });
+    expect(result.id).toBe("journey-soa-c02");
   });
 });

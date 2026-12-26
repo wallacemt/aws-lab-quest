@@ -4,6 +4,7 @@ import { getUserAchievementSummary } from "@/lib/achievements";
 import { requireAdmin } from "@/lib/admin-auth";
 import { devAuditLog } from "@/lib/dev-audit";
 import { getLevel } from "@/lib/levels";
+import { getCurrentCertificationCode } from "@/lib/certification-presets";
 import { prisma } from "@/lib/prisma";
 import { hydrateSnapshot } from "@/lib/study-snapshot";
 
@@ -118,7 +119,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   const certMap = new Map<string, { sessions: number; totalScore: number }>();
   for (const s of allStudySessions) {
-    const code = s.certificationCode ?? "outros";
+    const code = s.certificationCode ? getCurrentCertificationCode(s.certificationCode) : "outros";
     const entry = certMap.get(code) ?? { sessions: 0, totalScore: 0 };
     entry.sessions += 1;
     entry.totalScore += s.scorePercent;

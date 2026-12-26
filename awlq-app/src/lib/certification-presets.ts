@@ -20,14 +20,14 @@ export const AWS_CERTIFICATION_PRESETS: CertificationPresetSeed[] = [
     displayOrder: 20,
   },
   {
-    code: "DVA-C02",
-    name: "AWS Certified Developer - Associate (DVA-C02)",
+    code: "DVA-C03",
+    name: "AWS Certified Developer - Associate (DVA-C03)",
     description: "Desenvolvimento e troubleshooting de aplicações na AWS.",
     displayOrder: 30,
   },
   {
-    code: "SOA-C02",
-    name: "AWS Certified SysOps Administrator - Associate (SOA-C02)",
+    code: "SOA-C03",
+    name: "AWS Certified CloudOps Engineer - Associate (SOA-C03)",
     description: "Operações, observabilidade e automação de workloads AWS.",
     displayOrder: 40,
   },
@@ -44,8 +44,8 @@ export const AWS_CERTIFICATION_PRESETS: CertificationPresetSeed[] = [
     displayOrder: 60,
   },
   {
-    code: "SAP-C02",
-    name: "AWS Certified Solutions Architect - Professional (SAP-C02)",
+    code: "SAP-C03",
+    name: "AWS Certified Solutions Architect - Professional (SAP-C03)",
     description: "Arquitetura avançada multi-conta e cenários enterprise.",
     displayOrder: 70,
   },
@@ -62,8 +62,8 @@ export const AWS_CERTIFICATION_PRESETS: CertificationPresetSeed[] = [
     displayOrder: 90,
   },
   {
-    code: "SCS-C02",
-    name: "AWS Certified Security - Specialty (SCS-C02)",
+    code: "SCS-C03",
+    name: "AWS Certified Security - Specialty (SCS-C03)",
     description: "Segurança, identidade, proteção de dados e resposta a incidentes.",
     displayOrder: 100,
   },
@@ -75,19 +75,42 @@ export const AWS_CERTIFICATION_PRESETS: CertificationPresetSeed[] = [
   },
 ];
 
+// Exam versions AWS retired, mapped to the version that replaced them. Both
+// codes are the same certification: history and journeys recorded under the
+// old one must keep counting for the new one.
+const SUPERSEDED_CERTIFICATION_CODES: Record<string, string> = {
+  "DVA-C02": "DVA-C03",
+  "SAP-C02": "SAP-C03",
+  "SCS-C02": "SCS-C03",
+  "SOA-C02": "SOA-C03",
+};
+
+export function getCurrentCertificationCode(code: string): string {
+  return SUPERSEDED_CERTIFICATION_CODES[code] ?? code;
+}
+
+/** Every version of the same certification, current one first. */
+export function getEquivalentCertificationCodes(code: string): string[] {
+  const current = getCurrentCertificationCode(code);
+  const superseded = Object.keys(SUPERSEDED_CERTIFICATION_CODES).filter(
+    (oldCode) => SUPERSEDED_CERTIFICATION_CODES[oldCode] === current,
+  );
+  return [current, ...superseded];
+}
+
 export function inferCertificationCode(input: string): string | null {
   const normalized = input.toLowerCase();
 
   if (normalized.includes("practitioner") || normalized.includes("clf")) return "CLF-C02";
-  if (normalized.includes("solutions architect") && normalized.includes("professional")) return "SAP-C02";
+  if (normalized.includes("solutions architect") && normalized.includes("professional")) return "SAP-C03";
   if (normalized.includes("solutions architect") || normalized.includes("saa")) return "SAA-C03";
-  if (normalized.includes("developer") || normalized.includes("dva")) return "DVA-C02";
-  if (normalized.includes("sysops") || normalized.includes("soa")) return "SOA-C02";
+  if (normalized.includes("developer") || normalized.includes("dva")) return "DVA-C03";
+  if (normalized.includes("sysops") || normalized.includes("cloudops") || normalized.includes("soa")) return "SOA-C03";
   if (normalized.includes("data engineer") || normalized.includes("dea")) return "DEA-C01";
   if (normalized.includes("ai practitioner") || normalized.includes("aif")) return "AIF-C01";
   if (normalized.includes("devops") || normalized.includes("dop")) return "DOP-C02";
   if (normalized.includes("network") || normalized.includes("ans")) return "ANS-C01";
-  if (normalized.includes("security") || normalized.includes("scs")) return "SCS-C02";
+  if (normalized.includes("security") || normalized.includes("scs")) return "SCS-C03";
   if (normalized.includes("machine learning") || normalized.includes("mls")) return "MLS-C01";
 
   return null;

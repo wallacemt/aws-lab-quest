@@ -1,5 +1,45 @@
 import { prisma } from "@/lib/prisma";
-import type { CertificationJourney } from "@prisma/client";
+import { getEquivalentCertificationCodes } from "@/lib/certification-presets";
+import type { CertificationJourney, Prisma } from "@prisma/client";
+
+// Latest journey for the preset's certification, whatever the exam version:
+// someone who studied for SAP-C02 continues the same journey on SAP-C03.
+async function findJourneyForCertification(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  certificationPresetId: string
+): Promise<CertificationJourney | null> {
+  const preset = await tx.certificationPreset.findUnique({
+    where: { id: certificationPresetId },
+    select: { code: true },
+  });
+  if (!preset) return null;
+
+  return tx.certificationJourney.findFirst({
+    where: { userId, certificationPreset: { code: { in: getEquivalentCertificationCodes(preset.code) } } },
+    orderBy: { startedAt: "desc" },
+  });
+}
+
+// Moves the journey to the chosen preset too, so one reopened from a superseded
+// version stops showing the old code.
+function reopenJourney(
+  tx: Prisma.TransactionClient,
+  journey: CertificationJourney,
+  certificationPresetId: string,
+  certificationLabel: string | undefined
+): Promise<CertificationJourney> {
+  return tx.certificationJourney.update({
+    where: { id: journey.id },
+    data: {
+      status: "ACTIVE",
+      startedAt: new Date(),
+      endedAt: null,
+      certificationPresetId,
+      certificationLabel: certificationLabel || journey.certificationLabel,
+    },
+  });
+}
 
 export async function getActiveJourney(userId: string): Promise<CertificationJourney | null> {
   return prisma.certificationJourney.findFirst({
@@ -40,17 +80,11 @@ export async function getOrCreateActiveJourney(userId: string): Promise<Certific
     // journey for a certification the user may already have an archived one
     // for, instead of reopening it.
     const existingForPreset = profile?.certificationPresetId
-      ? await tx.certificationJourney.findFirst({
-          where: { userId, certificationPresetId: profile.certificationPresetId },
-          orderBy: { startedAt: "desc" },
-        })
+      ? await findJourneyForCertification(tx, userId, profile.certificationPresetId)
       : null;
 
-    if (existingForPreset) {
-      return tx.certificationJourney.update({
-        where: { id: existingForPreset.id },
-        data: { status: "ACTIVE", startedAt: new Date(), endedAt: null },
-      });
+    if (existingForPreset && profile?.certificationPresetId) {
+      return reopenJourney(tx, existingForPreset, profile.certificationPresetId, profile.certification);
     }
 
     return tx.certificationJourney.create({
@@ -96,21 +130,15 @@ export async function startNewJourney(
       data: { status: "ARCHIVED", endedAt: new Date() },
     });
 
-    // Reopen a previous journey for the same preset instead of creating a
-    // duplicate row — otherwise switching back to a certification you already
-    // studied splits its XP/history across two "DVA-C02"-looking entries.
+    // Reopen a previous journey for the same certification instead of creating a
+    // duplicate row — otherwise switching back to one you already studied, or
+    // moving to its new exam version, splits its XP/history across two entries.
     const existingForPreset = params.certificationPresetId
-      ? await tx.certificationJourney.findFirst({
-          where: { userId, certificationPresetId: params.certificationPresetId },
-          orderBy: { startedAt: "desc" },
-        })
+      ? await findJourneyForCertification(tx, userId, params.certificationPresetId)
       : null;
 
-    const journey = existingForPreset
-      ? await tx.certificationJourney.update({
-          where: { id: existingForPreset.id },
-          data: { status: "ACTIVE", startedAt: new Date(), endedAt: null },
-        })
+    const journey = existingForPreset && params.certificationPresetId
+      ? await reopenJourney(tx, existingForPreset, params.certificationPresetId, params.certificationLabel)
       : await tx.certificationJourney.create({
           data: {
             userId,
