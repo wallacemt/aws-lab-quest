@@ -60,7 +60,8 @@ export function LibraryScreen({ initialContent }: LibraryScreenProps) {
   useEffect(() => {
     if (appliedDefaultCategory.current || !hydrated) return;
     appliedDefaultCategory.current = true;
-    const suggested = CERT_CODE_TO_CATEGORY[getCurrentCertificationCode(profile.certificationPresetCode)];
+    const suggested =
+      CERT_CODE_TO_CATEGORY[getCurrentCertificationCode(profile.certificationPresetCode)];
     if (suggested) setActiveCategory(suggested);
   }, [hydrated, profile.certificationPresetCode]);
 

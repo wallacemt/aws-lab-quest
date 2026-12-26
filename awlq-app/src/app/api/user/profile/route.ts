@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireApprovedUser } from "@/lib/user-auth";
 import { inferCertificationCode } from "@/lib/certification-presets";
-import { findCertificationPresetByCode, listActiveCertificationPresets } from "@/lib/certification-service";
+import {
+  findCertificationPresetByCode,
+  listActiveCertificationPresets,
+} from "@/lib/certification-service";
 import { cacheGetOrSet, cacheDel, CACHE_KEYS, CACHE_TTL } from "@/lib/cache";
 import { getProfileValidationError, sanitizeProfileInput } from "@/lib/input-validation";
 import { prisma } from "@/lib/prisma";
@@ -97,7 +100,8 @@ export async function GET(request: NextRequest) {
 
       // getSignedAvatarUrl returns null on failure (fail-closed). We fall back
       // to a generic local placeholder so no public storage URL is exposed.
-      const resolvedAvatarUrl = await getSignedAvatarUrl(profile?.avatarUrl) ?? "/default-avatar.png";
+      const resolvedAvatarUrl =
+        (await getSignedAvatarUrl(profile?.avatarUrl)) ?? "/default-avatar.png";
 
       return {
         ...profile,
@@ -139,10 +143,15 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: validationError }, { status: 400 });
   }
 
-  const certificationPreset = await findCertificationPresetByCode(sanitizedProfile.certificationPresetCode);
+  const certificationPreset = await findCertificationPresetByCode(
+    sanitizedProfile.certificationPresetCode,
+  );
 
   if (!certificationPreset) {
-    return NextResponse.json({ error: "Certificacao selecionada nao encontrada." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Certificacao selecionada nao encontrada." },
+      { status: 400 },
+    );
   }
 
   // Once a certification is set, trocar de alvo tem que passar por
@@ -154,10 +163,13 @@ export async function PUT(request: NextRequest) {
     select: { certificationPresetId: true },
   });
 
-  if (existingProfile?.certificationPresetId && existingProfile.certificationPresetId !== certificationPreset.id) {
+  if (
+    existingProfile?.certificationPresetId &&
+    existingProfile.certificationPresetId !== certificationPreset.id
+  ) {
     return NextResponse.json(
       { error: "Para trocar de certificacao alvo, inicie uma nova jornada no seu perfil." },
-      { status: 409 }
+      { status: 409 },
     );
   }
 
@@ -206,10 +218,7 @@ export async function PUT(request: NextRequest) {
     }),
   ]);
 
-  await cacheDel(
-    CACHE_KEYS.userProfile(auth.user.id),
-    CACHE_KEYS.userPublicProfile(auth.user.id),
-  );
+  await cacheDel(CACHE_KEYS.userProfile(auth.user.id), CACHE_KEYS.userPublicProfile(auth.user.id));
 
   return NextResponse.json({
     ...updatedProfile,

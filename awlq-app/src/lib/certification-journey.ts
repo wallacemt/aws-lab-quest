@@ -7,7 +7,7 @@ import type { CertificationJourney, Prisma } from "@prisma/client";
 async function findJourneyForCertification(
   tx: Prisma.TransactionClient,
   userId: string,
-  certificationPresetId: string
+  certificationPresetId: string,
 ): Promise<CertificationJourney | null> {
   const preset = await tx.certificationPreset.findUnique({
     where: { id: certificationPresetId },
@@ -16,7 +16,10 @@ async function findJourneyForCertification(
   if (!preset) return null;
 
   return tx.certificationJourney.findFirst({
-    where: { userId, certificationPreset: { code: { in: getEquivalentCertificationCodes(preset.code) } } },
+    where: {
+      userId,
+      certificationPreset: { code: { in: getEquivalentCertificationCodes(preset.code) } },
+    },
     orderBy: { startedAt: "desc" },
   });
 }
@@ -27,7 +30,7 @@ function reopenJourney(
   tx: Prisma.TransactionClient,
   journey: CertificationJourney,
   certificationPresetId: string,
-  certificationLabel: string | undefined
+  certificationLabel: string | undefined,
 ): Promise<CertificationJourney> {
   return tx.certificationJourney.update({
     where: { id: journey.id },
@@ -65,7 +68,9 @@ export async function getOrCreateActiveJourney(userId: string): Promise<Certific
   return prisma.$transaction(async (tx) => {
     // Re-check inside the transaction: two concurrent callers can both pass
     // the check above, and without this we'd create two ACTIVE journeys.
-    const stillActive = await tx.certificationJourney.findFirst({ where: { userId, status: "ACTIVE" } });
+    const stillActive = await tx.certificationJourney.findFirst({
+      where: { userId, status: "ACTIVE" },
+    });
     if (stillActive) return stillActive;
 
     const profile = await tx.userProfile.findUnique({
@@ -84,7 +89,12 @@ export async function getOrCreateActiveJourney(userId: string): Promise<Certific
       : null;
 
     if (existingForPreset && profile?.certificationPresetId) {
-      return reopenJourney(tx, existingForPreset, profile.certificationPresetId, profile.certification);
+      return reopenJourney(
+        tx,
+        existingForPreset,
+        profile.certificationPresetId,
+        profile.certification,
+      );
     }
 
     return tx.certificationJourney.create({
@@ -106,7 +116,7 @@ export async function getOrCreateActiveJourney(userId: string): Promise<Certific
 // or a cert switch done outside startNewJourney, e.g. an admin preset edit).
 export async function resolveJourneyFilter(
   userId: string,
-  requestedJourneyId?: string | null
+  requestedJourneyId?: string | null,
 ): Promise<string> {
   if (requestedJourneyId) {
     const requested = await prisma.certificationJourney.findFirst({
@@ -122,7 +132,7 @@ export async function resolveJourneyFilter(
 
 export async function startNewJourney(
   userId: string,
-  params: { certificationPresetId?: string | null; certificationLabel?: string }
+  params: { certificationPresetId?: string | null; certificationLabel?: string },
 ): Promise<CertificationJourney> {
   return prisma.$transaction(async (tx) => {
     await tx.certificationJourney.updateMany({
@@ -137,15 +147,21 @@ export async function startNewJourney(
       ? await findJourneyForCertification(tx, userId, params.certificationPresetId)
       : null;
 
-    const journey = existingForPreset && params.certificationPresetId
-      ? await reopenJourney(tx, existingForPreset, params.certificationPresetId, params.certificationLabel)
-      : await tx.certificationJourney.create({
-          data: {
-            userId,
-            certificationPresetId: params.certificationPresetId ?? null,
-            certificationLabel: params.certificationLabel ?? "",
-          },
-        });
+    const journey =
+      existingForPreset && params.certificationPresetId
+        ? await reopenJourney(
+            tx,
+            existingForPreset,
+            params.certificationPresetId,
+            params.certificationLabel,
+          )
+        : await tx.certificationJourney.create({
+            data: {
+              userId,
+              certificationPresetId: params.certificationPresetId ?? null,
+              certificationLabel: params.certificationLabel ?? "",
+            },
+          });
 
     // Keep UserProfile.certification in sync so the rest of the app (which
     // reads it directly, e.g. the "Certificação alvo" field) shows the new

@@ -48,7 +48,10 @@ describe("getOrCreateActiveJourney", () => {
       certification: "AWS Certified Cloud Practitioner (CLF-C02)",
     });
     mockPrisma.certificationPreset.findUnique.mockResolvedValue({ code: "CLF-C02" });
-    mockPrisma.certificationJourney.update.mockResolvedValue({ id: "archived-clf-c02", status: "ACTIVE" });
+    mockPrisma.certificationJourney.update.mockResolvedValue({
+      id: "archived-clf-c02",
+      status: "ACTIVE",
+    });
 
     const result = await getOrCreateActiveJourney("user-1");
 
@@ -101,7 +104,10 @@ describe("startNewJourney", () => {
     const label = "AWS Certified CloudOps Engineer - Associate (SOA-C03)";
     mockPrisma.certificationPreset.findUnique.mockResolvedValue({ code: "SOA-C03" });
     mockPrisma.certificationJourney.findFirst.mockResolvedValue({ id: "journey-soa-c02" });
-    mockPrisma.certificationJourney.update.mockResolvedValue({ id: "journey-soa-c02", status: "ACTIVE" });
+    mockPrisma.certificationJourney.update.mockResolvedValue({
+      id: "journey-soa-c02",
+      status: "ACTIVE",
+    });
 
     const result = await startNewJourney("user-1", {
       certificationPresetId: "preset-soa-c03",

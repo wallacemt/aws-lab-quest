@@ -102,10 +102,16 @@ export function inferCertificationCode(input: string): string | null {
   const normalized = input.toLowerCase();
 
   if (normalized.includes("practitioner") || normalized.includes("clf")) return "CLF-C02";
-  if (normalized.includes("solutions architect") && normalized.includes("professional")) return "SAP-C03";
+  if (normalized.includes("solutions architect") && normalized.includes("professional"))
+    return "SAP-C03";
   if (normalized.includes("solutions architect") || normalized.includes("saa")) return "SAA-C03";
   if (normalized.includes("developer") || normalized.includes("dva")) return "DVA-C03";
-  if (normalized.includes("sysops") || normalized.includes("cloudops") || normalized.includes("soa")) return "SOA-C03";
+  if (
+    normalized.includes("sysops") ||
+    normalized.includes("cloudops") ||
+    normalized.includes("soa")
+  )
+    return "SOA-C03";
   if (normalized.includes("data engineer") || normalized.includes("dea")) return "DEA-C01";
   if (normalized.includes("ai practitioner") || normalized.includes("aif")) return "AIF-C01";
   if (normalized.includes("devops") || normalized.includes("dop")) return "DOP-C02";

@@ -10,7 +10,12 @@ import { prisma } from "@/lib/prisma";
 import { publishLeaderboardUpdatedEvent } from "@/lib/realtime-events";
 import { isCorrectAnswer, isOptionKey, normalizeQuestionType } from "@/lib/study-answer-utils";
 import { QuestionOption, QuestionOptionMapping } from "@/lib/types";
-import { applyWeightedXp, listXpWeightsByActivity, resolveXpWeight, XpActivityType } from "@/lib/xp-weights";
+import {
+  applyWeightedXp,
+  listXpWeightsByActivity,
+  resolveXpWeight,
+  XpActivityType,
+} from "@/lib/xp-weights";
 import { recordStudyActivity } from "@/lib/streak";
 import { readJsonWithBodyLimit, sanitizeSnapshotItem } from "@/lib/study-snapshot";
 import { generateSimuladoMessage } from "@/lib/simulado-message";
@@ -65,7 +70,10 @@ function toCanonicalOption(
   return mapping?.displayToOriginal?.[value] ?? value;
 }
 
-function toCanonicalOptions(value: unknown, mapping: QuestionOptionMapping | undefined): QuestionOption[] {
+function toCanonicalOptions(
+  value: unknown,
+  mapping: QuestionOptionMapping | undefined,
+): QuestionOption[] {
   if (!Array.isArray(value)) {
     return [];
   }
@@ -114,7 +122,12 @@ export async function POST(request: NextRequest) {
   if (parsed.error === "too-large") {
     return NextResponse.json({ error: "Request body exceeds 1 MB." }, { status: 413 });
   }
-  if (parsed.error || !parsed.body || typeof parsed.body !== "object" || Array.isArray(parsed.body)) {
+  if (
+    parsed.error ||
+    !parsed.body ||
+    typeof parsed.body !== "object" ||
+    Array.isArray(parsed.body)
+  ) {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
   const body = parsed.body as Body;
@@ -126,12 +139,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
   }
 
-  const receivedSnapshot = Array.isArray(body.answersSnapshot) ? body.answersSnapshot.slice(0, 120) : [];
+  const receivedSnapshot = Array.isArray(body.answersSnapshot)
+    ? body.answersSnapshot.slice(0, 120)
+    : [];
   const snapshot = [] as StudyHistoryItem[];
   for (const candidate of receivedSnapshot) {
     const sanitized = sanitizeSnapshotItem(candidate);
     if (sanitized.error) {
-      return NextResponse.json({ error: `Snapshot field exceeds its limit: ${sanitized.error}.` }, { status: 400 });
+      return NextResponse.json(
+        { error: `Snapshot field exceeds its limit: ${sanitized.error}.` },
+        { status: 400 },
+      );
     }
     if (sanitized.item) snapshot.push(sanitized.item as unknown as StudyHistoryItem);
   }
@@ -189,7 +207,9 @@ export async function POST(request: NextRequest) {
       return {
         questionId: answer.questionId,
         selectedOption: answer.selectedOption,
-        ...(Array.isArray(answer.selectedOptions) ? { selectedOptions: answer.selectedOptions } : {}),
+        ...(Array.isArray(answer.selectedOptions)
+          ? { selectedOptions: answer.selectedOptions }
+          : {}),
       };
     }
 
@@ -203,7 +223,8 @@ export async function POST(request: NextRequest) {
     const mapping = answer.optionMapping;
     const options = Object.fromEntries(
       Object.entries(canonicalOptions).map(([canonicalKey, text]) => {
-        const displayKey = mapping?.originalToDisplay?.[canonicalKey as QuestionOption] ?? canonicalKey;
+        const displayKey =
+          mapping?.originalToDisplay?.[canonicalKey as QuestionOption] ?? canonicalKey;
         return [displayKey, text];
       }),
     );
@@ -215,8 +236,12 @@ export async function POST(request: NextRequest) {
       ...answer,
       statement: question.statement,
       options,
-      correctOption: mapping?.originalToDisplay?.[question.correctOption as QuestionOption] ?? question.correctOption,
-      correctOptions: correctOptions.map((option) => mapping?.originalToDisplay?.[option as QuestionOption] ?? option),
+      correctOption:
+        mapping?.originalToDisplay?.[question.correctOption as QuestionOption] ??
+        question.correctOption,
+      correctOptions: correctOptions.map(
+        (option) => mapping?.originalToDisplay?.[option as QuestionOption] ?? option,
+      ),
       topic: question.topic?.trim() || "OUTROS",
     };
   });
@@ -241,7 +266,8 @@ export async function POST(request: NextRequest) {
 
     if (body.sessionType === "SIMULADO") {
       gapAnswers.push({
-        awsServiceId: question.questionAwsServices?.[0]?.service?.id ?? question.awsServiceId ?? null,
+        awsServiceId:
+          question.questionAwsServices?.[0]?.service?.id ?? question.awsServiceId ?? null,
         topic: question.topic,
         isCorrect,
       });
@@ -273,16 +299,26 @@ export async function POST(request: NextRequest) {
 
   const totalQuestions = scoredQuestions;
   const scorePercent = Math.round((correctAnswers / totalQuestions) * 100);
-  const preset = body.sessionType === "SIMULADO" && body.certificationCode
-    ? await findCertificationPresetByCode(body.certificationCode)
-    : null;
-  const topicStats = new Map<string, { topic: string; attempts: number; correct: number; wrong: number; accuracyPercent: number }>();
+  const preset =
+    body.sessionType === "SIMULADO" && body.certificationCode
+      ? await findCertificationPresetByCode(body.certificationCode)
+      : null;
+  const topicStats = new Map<
+    string,
+    { topic: string; attempts: number; correct: number; wrong: number; accuracyPercent: number }
+  >();
   for (const answer of snapshot) {
     const question = questionMap.get(answer.questionId);
     if (!question) continue;
     const topic = question.topic?.trim() || "OUTROS";
     const key = topic.toUpperCase();
-    const stat = topicStats.get(key) ?? { topic, attempts: 0, correct: 0, wrong: 0, accuracyPercent: 0 };
+    const stat = topicStats.get(key) ?? {
+      topic,
+      attempts: 0,
+      correct: 0,
+      wrong: 0,
+      accuracyPercent: 0,
+    };
     stat.attempts += 1;
     const correct = isCorrectAnswer({
       questionType: normalizeQuestionType(question.questionType),
@@ -295,28 +331,40 @@ export async function POST(request: NextRequest) {
     else stat.wrong += 1;
     topicStats.set(key, stat);
   }
-  const performance = [...topicStats.values()].map((item) => ({ ...item, accuracyPercent: Math.round((item.correct / item.attempts) * 100) }))
-    .sort((a, b) => b.accuracyPercent - a.accuracyPercent || b.correct - a.correct || b.attempts - a.attempts);
+  const performance = [...topicStats.values()]
+    .map((item) => ({ ...item, accuracyPercent: Math.round((item.correct / item.attempts) * 100) }))
+    .sort(
+      (a, b) =>
+        b.accuracyPercent - a.accuracyPercent || b.correct - a.correct || b.attempts - a.attempts,
+    );
   const bestArea = performance[0] ?? null;
-  const weakestArea = performance.length ? [...performance].sort((a, b) => a.accuracyPercent - b.accuracyPercent)[0] : null;
-  const resultSummary = body.sessionType === "SIMULADO" ? {
-    bestArea,
-    weakestArea,
-    motivationalMessage: await generateSimuladoMessage({
-      userName: auth.user.name ?? "estudante",
-      certificationCode: body.certificationCode,
-      scorePercent,
-      passed: correctAnswers / totalQuestions >= (preset?.passingScorePercent ?? 70) / 100,
-      correctAnswers,
-      totalQuestions,
-      bestArea: bestArea?.topic ?? null,
-      weakestArea: weakestArea?.topic ?? null,
-    }),
-  } : undefined;
+  const weakestArea = performance.length
+    ? [...performance].sort((a, b) => a.accuracyPercent - b.accuracyPercent)[0]
+    : null;
+  const resultSummary =
+    body.sessionType === "SIMULADO"
+      ? {
+          bestArea,
+          weakestArea,
+          motivationalMessage: await generateSimuladoMessage({
+            userName: auth.user.name ?? "estudante",
+            certificationCode: body.certificationCode,
+            scorePercent,
+            passed: correctAnswers / totalQuestions >= (preset?.passingScorePercent ?? 70) / 100,
+            correctAnswers,
+            totalQuestions,
+            bestArea: bestArea?.topic ?? null,
+            weakestArea: weakestArea?.topic ?? null,
+          }),
+        }
+      : undefined;
 
   const [prevQuestXp, prevStudyXp] = await Promise.all([
     prisma.questHistory.aggregate({ where: { userId: auth.user.id }, _sum: { xp: true } }),
-    prisma.studySessionHistory.aggregate({ where: { userId: auth.user.id }, _sum: { gainedXp: true } }),
+    prisma.studySessionHistory.aggregate({
+      where: { userId: auth.user.id },
+      _sum: { gainedXp: true },
+    }),
   ]);
   const prevXp = (prevQuestXp._sum.xp ?? 0) + (prevStudyXp._sum.gainedXp ?? 0);
 
@@ -332,7 +380,8 @@ export async function POST(request: NextRequest) {
       scorePercent,
       correctAnswers,
       totalQuestions,
-      durationSeconds: body.durationSeconds == null ? null : Math.max(0, Math.round(body.durationSeconds)),
+      durationSeconds:
+        body.durationSeconds == null ? null : Math.max(0, Math.round(body.durationSeconds)),
       answersSnapshot: persistedSnapshot,
       ...(resultSummary ? { resultSummary } : {}),
       packId: typeof body.packId === "string" && body.packId.length > 0 ? body.packId : null,

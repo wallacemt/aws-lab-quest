@@ -1,5 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { AWS_CERTIFICATION_PRESETS, getEquivalentCertificationCodes } from "@/lib/certification-presets";
+import {
+  AWS_CERTIFICATION_PRESETS,
+  getEquivalentCertificationCodes,
+} from "@/lib/certification-presets";
 import { cacheGetOrSet, cacheDel, CACHE_KEYS, CACHE_TTL } from "@/lib/cache";
 
 // Seeds certifications from the hardcoded list on first run only — the `update`
@@ -15,7 +18,8 @@ export async function ensureCertificationPresets() {
   const existing = await prisma.certificationPreset.findMany({ select: { code: true } });
   const existingCodes = new Set(existing.map(({ code }) => code));
   const missing = AWS_CERTIFICATION_PRESETS.filter(
-    (preset) => !getEquivalentCertificationCodes(preset.code).some((code) => existingCodes.has(code)),
+    (preset) =>
+      !getEquivalentCertificationCodes(preset.code).some((code) => existingCodes.has(code)),
   );
   if (missing.length === 0) return;
 

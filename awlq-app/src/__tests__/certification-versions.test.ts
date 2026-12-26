@@ -15,14 +15,20 @@ vi.mock("@/lib/cache", () => ({
   CACHE_TTL: {},
 }));
 
-import { CERT_WELCOME_MESSAGES, getCertWelcomeHeadline } from "@/features/utils/data/cert-welcome-messages";
+import {
+  CERT_WELCOME_MESSAGES,
+  getCertWelcomeHeadline,
+} from "@/features/utils/data/cert-welcome-messages";
 import {
   AWS_CERTIFICATION_PRESETS,
   getCurrentCertificationCode,
   getEquivalentCertificationCodes,
   inferCertificationCode,
 } from "@/lib/certification-presets";
-import { ensureCertificationPresets, findCertificationPresetByCode } from "@/lib/certification-service";
+import {
+  ensureCertificationPresets,
+  findCertificationPresetByCode,
+} from "@/lib/certification-service";
 
 const REPLACED = [
   ["SAP-C02", "SAP-C03"],
@@ -31,7 +37,8 @@ const REPLACED = [
   ["SCS-C02", "SCS-C03"],
 ];
 
-const createdCodes = () => mockPrisma.certificationPreset.upsert.mock.calls.map(([args]) => args.create.code);
+const createdCodes = () =>
+  mockPrisma.certificationPreset.upsert.mock.calls.map(([args]) => args.create.code);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -73,7 +80,10 @@ describe("ensureCertificationPresets", () => {
   });
 
   it("does not create a second row next to a superseded version", async () => {
-    mockPrisma.certificationPreset.findMany.mockResolvedValue([{ code: "SAP-C02" }, { code: "SOA-C03" }]);
+    mockPrisma.certificationPreset.findMany.mockResolvedValue([
+      { code: "SAP-C02" },
+      { code: "SOA-C03" },
+    ]);
     await ensureCertificationPresets();
     expect(createdCodes()).not.toContain("SAP-C03");
     expect(createdCodes()).not.toContain("SOA-C03");
