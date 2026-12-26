@@ -9,6 +9,10 @@ versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+---
+
+## [2.9.0] — 2026-12-26
+
 ### Adicionado
 
 - Tela de carregamento do app com o bonde do Nimbo e a transição de nuvens da landing ([#159](https://github.com/wallacemt/aws-lab-quest/issues/159)).
