@@ -1,3 +1,5 @@
+import { getCurrentCertificationCode } from "@/lib/certification-presets";
+
 export type CertWelcomeTheme = {
   code: string;
   headlines: string[];
@@ -23,7 +25,7 @@ export const CERT_WELCOME_MESSAGES: CertWelcomeTheme[] = [
     ],
   },
   {
-    code: "DVA-C02",
+    code: "DVA-C03",
     headlines: [
       "Compile conhecimento rumo à Developer Associate.",
       "Debugue suas dúvidas antes da prova.",
@@ -31,9 +33,9 @@ export const CERT_WELCOME_MESSAGES: CertWelcomeTheme[] = [
     ],
   },
   {
-    code: "SOA-C02",
+    code: "SOA-C03",
     headlines: [
-      "Mantenha tudo no ar rumo à SysOps Associate.",
+      "Mantenha tudo no ar rumo à CloudOps Associate.",
       "Automação, monitoramento e muito XP pela frente.",
       "O painel de controle da sua aprovação está aqui.",
     ],
@@ -55,7 +57,7 @@ export const CERT_WELCOME_MESSAGES: CertWelcomeTheme[] = [
     ],
   },
   {
-    code: "SAP-C02",
+    code: "SAP-C03",
     headlines: [
       "Arquiteturas complexas pedem preparo — vamos à Professional.",
       "Multi-conta, multi-região, multi-XP.",
@@ -79,7 +81,7 @@ export const CERT_WELCOME_MESSAGES: CertWelcomeTheme[] = [
     ],
   },
   {
-    code: "SCS-C02",
+    code: "SCS-C03",
     headlines: [
       "Fortaleça suas defesas rumo à Security Specialty.",
       "Todo bom guardião treina diariamente.",
@@ -102,7 +104,8 @@ const DEFAULT_WELCOME_HEADLINES = [
 ];
 
 export function getCertWelcomeHeadline(certificationPresetCode: string): string {
-  const theme = CERT_WELCOME_MESSAGES.find((t) => t.code === certificationPresetCode);
+  const currentCode = getCurrentCertificationCode(certificationPresetCode);
+  const theme = CERT_WELCOME_MESSAGES.find((t) => t.code === currentCode);
   const pool = theme?.headlines ?? DEFAULT_WELCOME_HEADLINES;
   return pool[Math.floor(Math.random() * pool.length)];
 }

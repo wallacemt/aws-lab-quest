@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { AWS_CERTIFICATION_PRESETS } from "@/lib/certification-presets";
+import {
+  AWS_CERTIFICATION_PRESETS,
+  getEquivalentCertificationCodes,
+} from "@/lib/certification-presets";
 import { createClient } from "@supabase/supabase-js";
 import { SeedAwsService } from "@/types/seeds";
 import { ACHIEVEMENT_DEFS } from "@/lib/achievement-catalog";
@@ -105,7 +108,8 @@ function humanizeServiceName(raw: string): string {
 }
 
 async function fetchAwsServicesFromSdkSource(): Promise<SeedAwsService[]> {
-  const sourceUrl = "https://raw.githubusercontent.com/aws/aws-sdk-go/main/models/endpoints/endpoints.json";
+  const sourceUrl =
+    "https://raw.githubusercontent.com/aws/aws-sdk-go/main/models/endpoints/endpoints.json";
 
   try {
     const response = await fetch(sourceUrl, { headers: { "User-Agent": "aws-lab-quest-seed" } });
@@ -150,13 +154,31 @@ async function fetchAwsServicesFromSdkSource(): Promise<SeedAwsService[]> {
 
     return Array.from(deduped.values());
   } catch (error) {
-    console.warn("Could not fetch AWS services from SDK metadata. Falling back to curated list.", error);
+    console.warn(
+      "Could not fetch AWS services from SDK metadata. Falling back to curated list.",
+      error,
+    );
     return SERVICE_FALLBACK;
   }
 }
 
 async function seedCertifications() {
   console.log("Seeding certification presets...");
+
+  // Rename superseded versions in place, so their questions and users follow the new code.
+  for (const { code } of AWS_CERTIFICATION_PRESETS) {
+    const [, ...supersededCodes] = getEquivalentCertificationCodes(code);
+    if (supersededCodes.length === 0) continue;
+    if (await prisma.certificationPreset.findUnique({ where: { code }, select: { id: true } }))
+      continue;
+    const superseded = await prisma.certificationPreset.findFirst({
+      where: { code: { in: supersededCodes } },
+      select: { id: true },
+    });
+    if (superseded) {
+      await prisma.certificationPreset.update({ where: { id: superseded.id }, data: { code } });
+    }
+  }
 
   await prisma.$transaction(
     AWS_CERTIFICATION_PRESETS.map((preset) =>
@@ -208,7 +230,12 @@ async function seedAwsServicesAndQuestions() {
 // Issue #23: default flashcard deck for the key AWS services every user should
 // know cold, regardless of their certification track. Materialized into each
 // user's own Flashcard rows on first access (see @/lib/flashcard-templates).
-const FLASHCARD_TEMPLATES: Array<{ serviceCode: string; front: string; back: string; hint?: string }> = [
+const FLASHCARD_TEMPLATES: Array<{
+  serviceCode: string;
+  front: string;
+  back: string;
+  hint?: string;
+}> = [
   {
     serviceCode: "EC2",
     front: "O que e uma instancia sob demanda (On-Demand) na EC2?",
@@ -340,7 +367,9 @@ async function seedBadgesIfConfigured() {
   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!supabaseUrl || !supabaseServiceKey) {
-    console.log("Skipping badge image seed (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not provided).");
+    console.log(
+      "Skipping badge image seed (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not provided).",
+    );
     return;
   }
 
@@ -572,9 +601,24 @@ async function seedArenaBosses() {
 // ─── Task 7b: News Sources ────────────────────────────────────────────────────
 
 const NEWS_SOURCES = [
-  { name: "AWS Blog", feedUrl: "https://aws.amazon.com/blogs/aws/feed/", category: "cloud", active: true },
-  { name: "AWS Security", feedUrl: "https://aws.amazon.com/blogs/security/feed/", category: "security", active: true },
-  { name: "dev.to AWS Tag", feedUrl: "https://dev.to/feed/tag/aws", category: "cloud", active: true },
+  {
+    name: "AWS Blog",
+    feedUrl: "https://aws.amazon.com/blogs/aws/feed/",
+    category: "cloud",
+    active: true,
+  },
+  {
+    name: "AWS Security",
+    feedUrl: "https://aws.amazon.com/blogs/security/feed/",
+    category: "security",
+    active: true,
+  },
+  {
+    name: "dev.to AWS Tag",
+    feedUrl: "https://dev.to/feed/tag/aws",
+    category: "cloud",
+    active: true,
+  },
 ] as const;
 
 async function seedNewsSources() {

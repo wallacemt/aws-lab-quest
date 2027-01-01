@@ -9,6 +9,10 @@ versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+---
+
+## [2.9.0] — 2026-12-26
+
 ### Adicionado
 
 - Tela de carregamento do app com o bonde do Nimbo e a transição de nuvens da landing ([#159](https://github.com/wallacemt/aws-lab-quest/issues/159)).
@@ -24,6 +28,7 @@ versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Alterado
 
+- Certificações SAP-C03, DVA-C03, SOA-C03 (agora CloudOps Engineer) e SCS-C03 no lugar das versões C02. Quem estudou a versão antiga continua na mesma jornada, com XP e histórico.
 - Praça da cidade no lugar da rua na tela inicial, com arte própria do app, pombos, fonte e profundidade que acompanha o cursor ([#163](https://github.com/wallacemt/aws-lab-quest/issues/163)).
 - Cabeçalho mais compacto, em vidro translúcido ([#163](https://github.com/wallacemt/aws-lab-quest/issues/163)).
 - Ícone do app e da aba com a marca do Lab Quest ([#163](https://github.com/wallacemt/aws-lab-quest/issues/163)).
