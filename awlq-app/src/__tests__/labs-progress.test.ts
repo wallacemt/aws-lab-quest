@@ -20,7 +20,8 @@ vi.mock("@/lib/xp-weights", async (original) => ({
   listXpWeightsByActivity: vi.fn().mockResolvedValue([]),
 }));
 
-import { completeLab, saveLabProgress } from "@/features/labs/server/lab-service";
+import { completeLab, isLabLocked, saveLabProgress } from "@/features/labs/server/lab-service";
+import { REQUIRED_LAB_SLUG } from "@/features/labs/lib/labs";
 
 const user = { id: "u1", name: "Ana" };
 const lab = {
@@ -33,7 +34,10 @@ const lab = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  prisma.lab.findFirst.mockResolvedValue(lab);
+  // Sem o lab obrigatório publicado, nada bloqueia.
+  prisma.lab.findFirst.mockImplementation(async ({ where }) =>
+    where.slug === REQUIRED_LAB_SLUG ? null : lab,
+  );
   prisma.labProgress.updateMany.mockResolvedValue({ count: 1 });
   prisma.questHistory.create.mockResolvedValue({ id: "h1", xp: 160 });
   prisma.$transaction.mockImplementation((run) => run(prisma));
@@ -86,5 +90,27 @@ describe("conclusão do lab", () => {
     expect(await completeLab(user, "lab")).toEqual({ status: "already-completed" });
     expect(prisma.questHistory.create).not.toHaveBeenCalled();
     expect(applyLabRewards).not.toHaveBeenCalled();
+  });
+});
+
+describe("lab obrigatório", () => {
+  beforeEach(() => prisma.lab.findFirst.mockResolvedValue(lab));
+
+  it("bloqueia os outros até ser concluído", async () => {
+    progress(["criar"]);
+    expect(await isLabLocked("lab", "u1")).toBe(true);
+    expect(await saveLabProgress("u1", "lab", ["criar"])).toBe("locked");
+    expect(await completeLab(user, "outro")).toEqual({ status: "locked" });
+    expect(prisma.labProgress.upsert).not.toHaveBeenCalled();
+  });
+
+  it("bloqueia visitante e nunca bloqueia o próprio obrigatório", async () => {
+    expect(await isLabLocked("lab")).toBe(true);
+    expect(await isLabLocked(REQUIRED_LAB_SLUG)).toBe(false);
+  });
+
+  it("libera depois da conclusão", async () => {
+    progress(["criar", "limpeza"], new Date());
+    expect(await isLabLocked("lab", "u1")).toBe(false);
   });
 });

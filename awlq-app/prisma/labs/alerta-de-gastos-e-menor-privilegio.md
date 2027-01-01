@@ -2,6 +2,8 @@
 
 Antes de criar qualquer recurso, você vai proteger a conta. O lab cria um orçamento que avisa por e-mail quando o gasto sobe e uma role do IAM que só consegue ler um bucket. No fim, você testa a role e vê o acesso negado acontecer.
 
+Este é o primeiro lab da oficina: os outros abrem quando você concluí-lo. Deixe o orçamento ativo, porque é ele que avisa se algum recurso ficar ligado.
+
 ## Pré-requisitos
 
 - Uma conta AWS e um usuário do IAM ou do IAM Identity Center com permissão de administrador. Não use o usuário raiz: ele não consegue assumir roles.
@@ -186,13 +188,12 @@ A leitura funciona e o envio falha com `AccessDenied`. Esse erro é o resultado 
 
 ## Limpeza
 
-O orçamento é gratuito e vale a pena manter. Se quiser continuar recebendo os avisos, apague só o bucket e a role.
+Apague só o bucket e a role. **Mantenha o orçamento:** ele é gratuito e protege sua conta nos próximos labs.
 
 ### Console
 
 1. No **S3**, selecione o bucket, clique em **Empty** e depois em **Delete**.
 2. No **IAM**, em **Roles**, apague a role `lab-leitor`.
-3. Opcional: em **Budgets**, apague `lab-orcamento-mensal`.
 
 ### CLI
 
@@ -200,9 +201,6 @@ O orçamento é gratuito e vale a pena manter. Se quiser continuar recebendo os 
 aws s3 rb "s3://$BUCKET" --force
 aws iam delete-role-policy --role-name lab-leitor --policy-name ler-um-bucket
 aws iam delete-role --role-name lab-leitor
-
-# Opcional: apaga também o orçamento
-aws budgets delete-budget --account-id "$ACCOUNT_ID" --budget-name lab-orcamento-mensal
 ```
 
 ## Fontes

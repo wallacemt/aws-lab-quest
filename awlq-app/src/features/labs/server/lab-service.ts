@@ -5,7 +5,7 @@ import type { Task } from "@/lib/types";
 import { applyWeightedXp, listXpWeightsByActivity, resolveXpWeight } from "@/lib/xp-weights";
 import { parseLabBody } from "../lib/lab-body";
 import { labDiagramSchema } from "../lib/lab-diagram";
-import { getLabXp, type LabCardData } from "../lib/labs";
+import { getLabXp, REQUIRED_LAB_SLUG, type LabCardData } from "../lib/labs";
 
 const LAB_THEME = "Oficina dos Labs";
 
@@ -18,12 +18,18 @@ export async function listPublishedLabs(userId?: string): Promise<LabCardData[]>
     userId ? prisma.labProgress.findMany({ where: { userId } }) : [],
   ]);
   const progressByLab = new Map(progress.map((item) => [item.labId, item]));
+  const required = labs.find((lab) => lab.slug === REQUIRED_LAB_SLUG);
+  const unlocked = !required || Boolean(progressByLab.get(required.id)?.completedAt);
+  // O obrigatório abre a lista, qualquer que seja a ordem definida pelo admin.
+  const ordered = required ? [required, ...labs.filter((lab) => lab !== required)] : labs;
 
-  return labs.map((lab) => {
+  return ordered.map((lab) => {
     const steps = parseLabBody(lab.body).steps;
     const mine = progressByLab.get(lab.id);
     return {
       slug: lab.slug,
+      required: lab === required,
+      locked: !unlocked && lab !== required,
       title: lab.title,
       summary: lab.summary,
       difficulty: lab.difficulty,
@@ -36,6 +42,22 @@ export async function listPublishedLabs(userId?: string): Promise<LabCardData[]>
       completed: Boolean(mine?.completedAt),
     };
   });
+}
+
+/** Sem o lab obrigatório publicado, nada fica bloqueado. */
+export async function isLabLocked(slug: string, userId?: string): Promise<boolean> {
+  if (slug === REQUIRED_LAB_SLUG) return false;
+  const required = await prisma.lab.findFirst({
+    where: { slug: REQUIRED_LAB_SLUG, status: "published" },
+    select: { id: true },
+  });
+  if (!required) return false;
+  if (!userId) return true;
+  const progress = await prisma.labProgress.findUnique({
+    where: { userId_labId: { userId, labId: required.id } },
+    select: { completedAt: true },
+  });
+  return !progress?.completedAt;
 }
 
 export async function getPublishedLab(slug: string, userId?: string) {
@@ -74,6 +96,7 @@ export async function saveLabProgress(userId: string, slug: string, steps: strin
     select: { id: true, body: true },
   });
   if (!lab) return null;
+  if (await isLabLocked(slug, userId)) return "locked" as const;
 
   const completedSteps = parseLabBody(lab.body)
     .steps.map((step) => step.id)
@@ -87,7 +110,7 @@ export async function saveLabProgress(userId: string, slug: string, steps: strin
 }
 
 type CompleteLabResult =
-  | { status: "not-found" | "incomplete" | "already-completed" }
+  | { status: "not-found" | "locked" | "incomplete" | "already-completed" }
   | ({ status: "completed"; xp: number } & Awaited<ReturnType<typeof applyLabRewards>>);
 
 /** Conclui o lab e dá o XP uma única vez, mesmo com pedidos repetidos ao mesmo tempo. */
@@ -97,6 +120,7 @@ export async function completeLab(
 ): Promise<CompleteLabResult> {
   const lab = await prisma.lab.findFirst({ where: { slug, status: "published" } });
   if (!lab) return { status: "not-found" };
+  if (await isLabLocked(slug, user.id)) return { status: "locked" };
 
   const { steps } = parseLabBody(lab.body);
   const progress = await prisma.labProgress.findUnique({

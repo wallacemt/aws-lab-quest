@@ -19,5 +19,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   if (!completedSteps) {
     return NextResponse.json({ error: "Lab não encontrado." }, { status: 404 });
   }
+  if (completedSteps === "locked") {
+    return NextResponse.json({ error: "Conclua primeiro o lab do orçamento." }, { status: 403 });
+  }
   return NextResponse.json({ completedSteps });
 }

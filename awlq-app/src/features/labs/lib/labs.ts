@@ -25,6 +25,9 @@ export const LAB_DIFFICULTY_LABEL: Record<LabDifficulty, string> = {
   hard: "Difícil",
 };
 
+/** Lab do orçamento: até concluí-lo, os outros ficam bloqueados, para a conta não gastar sem aviso. */
+export const REQUIRED_LAB_SLUG = "alerta-de-gastos-e-menor-privilegio";
+
 /** XP base do lab: o de uma tarefa da mesma dificuldade por etapa, limpeza incluída. */
 export function getLabXp(difficulty: LabDifficulty, stepCount: number): number {
   return getTaskXpByDifficulty(difficulty) * stepCount;
@@ -43,6 +46,8 @@ export function formatLabDuration(minutes: number): string {
 
 export type LabCardData = {
   slug: string;
+  required: boolean;
+  locked: boolean;
   title: string;
   summary: string;
   difficulty: LabDifficulty;

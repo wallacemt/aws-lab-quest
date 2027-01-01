@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, ClipboardPaste } from "lucide-react";
+import { Check, ClipboardPaste, Lock } from "lucide-react";
 import type { LabDifficulty } from "@prisma/client";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Nimbo } from "@/components/town/Nimbo";
@@ -17,6 +17,7 @@ import {
   getCertificationFamily,
   LAB_CERTIFICATIONS,
   LAB_DIFFICULTY_LABEL,
+  REQUIRED_LAB_SLUG,
   type LabCardData,
 } from "../lib/labs";
 import "../labs.css";
@@ -68,6 +69,18 @@ export function LabCatalogScreen({ labs }: { labs: LabCardData[] }) {
             </p>
             <Link href="/quest" className="lab-link">
               Continuar quest
+            </Link>
+          </PixelCard>
+        )}
+
+        {labs.some((lab) => lab.locked) && (
+          <PixelCard className="flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-2xl text-base">
+              <strong>Comece pelo orçamento.</strong> Os outros labs abrem quando você concluir o
+              alerta de gastos, que protege sua conta de cobranças inesperadas.
+            </p>
+            <Link href={`/lab/${REQUIRED_LAB_SLUG}`} className="lab-link">
+              Começar
             </Link>
           </PixelCard>
         )}
@@ -173,6 +186,14 @@ function LabCard({ lab }: { lab: LabCardData }) {
         <Link href={`/lab/${lab.slug}`}>{lab.title}</Link>
       </h3>
       <p className="text-base text-[var(--pixel-subtext)]">{lab.summary}</p>
+      {lab.required && !lab.completed && (
+        <span className="lab-chip self-start">Obrigatório, faça primeiro</span>
+      )}
+      {lab.locked && (
+        <span className="lab-chip self-start">
+          <Lock size={15} aria-hidden="true" /> Bloqueado
+        </span>
+      )}
       <p className="text-sm font-bold">{lab.services.join(" · ")}</p>
       <div className="mt-auto space-y-3">
         <LabFacts {...lab} />

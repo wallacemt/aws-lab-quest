@@ -14,6 +14,9 @@ export async function POST(
   if (result.status === "not-found") {
     return NextResponse.json({ error: "Lab não encontrado." }, { status: 404 });
   }
+  if (result.status === "locked") {
+    return NextResponse.json({ error: "Conclua primeiro o lab do orçamento." }, { status: 403 });
+  }
   if (result.status === "incomplete") {
     return NextResponse.json(
       { error: "Marque todas as etapas, incluindo a limpeza." },
