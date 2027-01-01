@@ -3,7 +3,7 @@ import { PLACE_NAMES } from "@/features/utils/home-places";
 /** Nome curto de cada tela no cabeçalho, pelo primeiro trecho da rota. */
 const SCREEN_NAMES: Record<string, string> = {
   simulado: "Simulado",
-  lab: "Lab",
+  lab: "Labs",
   quest: "Quest",
   kc: "Knowledge Check",
   revisao: "Revisão",
@@ -39,6 +39,7 @@ const PARENTS: [prefix: string, parent: string][] = [
 /** Subtelas com nome próprio, para o título não repetir o do botão "voltar". */
 const SUBSCREEN_NAMES: Record<string, string> = {
   "/simulado/configurar": "Configurar",
+  "/lab/colar": "Colar um lab",
 };
 
 export type AppPlace = {

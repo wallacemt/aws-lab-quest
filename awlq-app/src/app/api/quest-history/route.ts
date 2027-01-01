@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireApprovedUser } from "@/lib/user-auth";
-import { syncAndGetNewAchievements } from "@/lib/achievements";
 import { getOrCreateActiveJourney, resolveJourneyFilter } from "@/lib/certification-journey";
-import { cacheDel, cacheGetOrSet, CACHE_KEYS, CACHE_TTL } from "@/lib/cache";
-import { getLevel, getTaskXpByDifficulty } from "@/lib/levels";
+import { cacheGetOrSet, CACHE_KEYS, CACHE_TTL } from "@/lib/cache";
+import { applyLabRewards } from "@/lib/lab-rewards";
+import { getTaskXpByDifficulty } from "@/lib/levels";
 import { prisma } from "@/lib/prisma";
-import { publishLeaderboardUpdatedEvent } from "@/lib/realtime-events";
 import { Task } from "@/lib/types";
 import { applyWeightedXp, listXpWeightsByActivity, resolveXpWeight } from "@/lib/xp-weights";
 
@@ -25,7 +24,9 @@ function normalizeTaskSnapshot(tasks: unknown): Task[] {
         analogy: String(candidate.analogy ?? ""),
         steps: Array.isArray(candidate.steps) ? candidate.steps.map((step) => String(step)) : [],
         difficulty:
-          candidate.difficulty === "easy" || candidate.difficulty === "medium" || candidate.difficulty === "hard"
+          candidate.difficulty === "easy" ||
+          candidate.difficulty === "medium" ||
+          candidate.difficulty === "hard"
             ? candidate.difficulty
             : "medium",
         completed: Boolean(candidate.completed),
@@ -116,62 +117,7 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  // Recalculate total XP and persist all earned badges up to current level.
-  const totals = await prisma.questHistory.aggregate({
-    where: { userId: auth.user.id },
-    _sum: { xp: true },
-  });
-  const totalXp = totals._sum.xp ?? 0;
-  const currentLevel = getLevel(totalXp);
+  const rewards = await applyLabRewards(auth.user.id, item);
 
-  const eligibleBadges = await prisma.levelBadge.findMany({
-    where: { level: { lte: currentLevel.number } },
-    select: { id: true },
-  });
-
-  if (eligibleBadges.length > 0) {
-    await prisma.$transaction(
-      eligibleBadges.map((badge) =>
-        prisma.userBadge.upsert({
-          where: {
-            userId_badgeId: {
-              userId: auth.user.id,
-              badgeId: badge.id,
-            },
-          },
-          create: {
-            userId: auth.user.id,
-            badgeId: badge.id,
-          },
-          update: {},
-        }),
-      ),
-    );
-  }
-
-  const [prevQuestXp, prevStudyXp] = await Promise.all([
-    prisma.questHistory.aggregate({ where: { userId: auth.user.id, id: { not: item.id } }, _sum: { xp: true } }),
-    prisma.studySessionHistory.aggregate({ where: { userId: auth.user.id }, _sum: { gainedXp: true } }),
-  ]);
-  const prevXp = (prevQuestXp._sum.xp ?? 0) + (prevStudyXp._sum.gainedXp ?? 0);
-  const newXp = prevXp + item.xp;
-  const syncSince = new Date();
-
-  void publishLeaderboardUpdatedEvent({
-    userId: auth.user.id,
-    source: "LAB",
-    gainedXp: item.xp,
-  });
-
-  const [newAchievements] = await Promise.all([
-    syncAndGetNewAchievements(auth.user.id, syncSince),
-    cacheDel(
-      CACHE_KEYS.userQuestHistory(auth.user.id),
-      CACHE_KEYS.userPublicProfile(auth.user.id),
-      CACHE_KEYS.userAchievements(auth.user.id),
-      CACHE_KEYS.leaderboard(),
-    ),
-  ]);
-
-  return NextResponse.json({ item, prevXp, newXp, newAchievements }, { status: 201 });
+  return NextResponse.json({ item, ...rewards }, { status: 201 });
 }

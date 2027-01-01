@@ -1040,7 +1040,7 @@ export function SimuladoScreen() {
 
   function navigateToLabGaps() {
     router.push(
-      `/lab?focus=${encodeURIComponent(strongestGapTopics.join(", "))}&labText=${encodeURIComponent(buildGapLabSeed(strongestGapTopics))}`,
+      `/lab/colar?focus=${encodeURIComponent(strongestGapTopics.join(", "))}&labText=${encodeURIComponent(buildGapLabSeed(strongestGapTopics))}`,
     );
   }
 

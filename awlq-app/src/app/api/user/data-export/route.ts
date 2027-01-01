@@ -28,6 +28,7 @@ export async function GET(request: NextRequest) {
     weeklyEntries,
     quizAttempts,
     questProgress,
+    labProgress,
   ] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
@@ -142,7 +143,14 @@ export async function GET(request: NextRequest) {
     // Phase 4 — Arena / Weekly / Daily Quiz
     prisma.bossBattle.findMany({
       where: { userId },
-      select: { bossId: true, remainingHp: true, victory: true, gainedXp: true, finishedAt: true, createdAt: true },
+      select: {
+        bossId: true,
+        remainingHp: true,
+        victory: true,
+        gainedXp: true,
+        finishedAt: true,
+        createdAt: true,
+      },
     }),
     prisma.weeklyChallengeEntry.findMany({
       where: { userId },
@@ -156,6 +164,10 @@ export async function GET(request: NextRequest) {
     prisma.questChainProgress.findMany({
       where: { userId },
       select: { stageId: true, completed: true, completedAt: true },
+    }),
+    prisma.labProgress.findMany({
+      where: { userId },
+      select: { lab: { select: { title: true } }, completedSteps: true, completedAt: true },
     }),
   ]);
 
@@ -190,6 +202,7 @@ export async function GET(request: NextRequest) {
     weeklyEntries,
     quizAttempts,
     questProgress,
+    labProgress,
   };
 
   const json = JSON.stringify(exportPayload, null, 2);

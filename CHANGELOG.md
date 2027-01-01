@@ -9,6 +9,10 @@ versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado
+
+- Oficina dos Labs: 10 labs práticos da AWS, separados por dificuldade e certificação, com diagrama de arquitetura, passo a passo no console e na CLI e progresso salvo. O lab de alerta de gastos é obrigatório e libera os demais ([#162](https://github.com/wallacemt/aws-lab-quest/issues/162)).
+
 ---
 
 ## [2.9.0] — 2026-12-26

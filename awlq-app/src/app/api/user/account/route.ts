@@ -46,6 +46,7 @@ export async function DELETE(request: NextRequest) {
     prisma.dailyQuizAttempt.deleteMany({ where: { userId } }),
     prisma.userBehaviorProfile.deleteMany({ where: { userId } }),
     prisma.questChainProgress.deleteMany({ where: { userId } }),
+    prisma.labProgress.deleteMany({ where: { userId } }),
   ]);
 
   return NextResponse.json({ ok: true });
