@@ -202,7 +202,7 @@ export function ReviewScreen() {
                 variant="ghost"
                 onClick={() =>
                   router.push(
-                    `/lab?focus=${encodeURIComponent(priorityTopics.join(", "))}&labText=${encodeURIComponent(buildGapLabSeed(priorityTopics))}`,
+                    `/lab/colar?focus=${encodeURIComponent(priorityTopics.join(", "))}&labText=${encodeURIComponent(buildGapLabSeed(priorityTopics))}`,
                   )
                 }
               >

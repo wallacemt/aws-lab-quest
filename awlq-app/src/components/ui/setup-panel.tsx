@@ -3,6 +3,10 @@
 import { PixelButton } from "@/components/ui/pixel-button";
 import { PixelCard } from "@/components/ui/pixel-card";
 
+const LAB_TEXT_LIMIT = 25000;
+const FIELD_CLASS =
+  "mt-2 w-full rounded-xl border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 text-base font-normal text-[var(--pixel-text)]";
+
 export function SetupPanel({
   onGenerate,
   theme,
@@ -20,50 +24,46 @@ export function SetupPanel({
   loading: boolean;
   disabled?: boolean;
 }) {
-  const labTextLimit = 25000;
-  const isNearLimit = labText.length >= labTextLimit * 0.9;
+  const isNearLimit = labText.length >= LAB_TEXT_LIMIT * 0.9;
 
   return (
-    <PixelCard className="space-y-4">
-      <h2 className="font-mono text-xs uppercase text-[var(--pixel-primary)]">Configurar Quest</h2>
-      <label className="block text-sm">
-        Tema favorito
+    <PixelCard className="space-y-5 p-6">
+      <label className="block text-base font-bold">
+        Tema das missões
         <input
-          className="mt-1 w-full border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 font-[var(--font-body)]"
-          placeholder="musica, games, futebol, anime..."
+          className={`min-h-11 ${FIELD_CLASS}`}
+          placeholder="Música, games, futebol, anime..."
           value={theme}
           onChange={(e) => onThemeChange(e.target.value)}
           disabled={disabled}
         />
       </label>
-      <label className="block text-sm">
-        <div className="flex items-center justify-between">
-          <span>Texto do laboratorio AWS</span>
+      <label className="block text-base font-bold">
+        <span className="flex items-center justify-between gap-3">
+          Texto do lab
           <span
-            className={`font-mono text-[9px] uppercase ${
-              isNearLimit ? "text-yellow-300" : "text-[var(--pixel-subtext)]"
+            className={`text-sm tabular-nums ${
+              isNearLimit ? "text-[var(--pixel-danger)]" : "text-[var(--pixel-subtext)]"
             }`}
           >
-            {labText.length}/{labTextLimit}
+            {labText.length} de {LAB_TEXT_LIMIT}
           </span>
-        </div>
+        </span>
         <textarea
-          className="mt-1 min-h-52 w-full border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 font-[var(--font-body)]"
-          placeholder="Cole o laboratorio completo"
+          className={`min-h-64 ${FIELD_CLASS}`}
+          placeholder="Cole o enunciado completo, com objetivos e etapas."
           value={labText}
           onChange={(e) => onLabTextChange(e.target.value)}
-          maxLength={labTextLimit}
+          maxLength={LAB_TEXT_LIMIT}
           disabled={disabled}
         />
       </label>
       <PixelButton
         disabled={loading || disabled}
-        className="w-full"
-        onClick={async () => {
-          await onGenerate(theme.trim(), labText.trim());
-        }}
+        className="min-h-12 w-full"
+        onClick={() => void onGenerate(theme.trim(), labText.trim())}
       >
-        {loading ? "Gerando..." : "Gerar Quest"}
+        {loading ? "Criando a quest..." : "Criar quest"}
       </PixelButton>
     </PixelCard>
   );

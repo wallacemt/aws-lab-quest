@@ -23,6 +23,8 @@ describe("lugar da rota no cabeçalho", () => {
     ["/minha-conta/privacidade", "Privacidade", "/profile"],
     ["/leaderboard", "Ranking", "/home"],
     ["/quest", "Quest", "/lab"],
+    ["/lab/colar", "Colar um lab", "/lab"],
+    ["/lab/site-estatico-seguro", "Labs", "/lab"],
   ])("%s mostra %s e volta para %s", (path, title, back) => {
     expect(getAppPlace(path)).toMatchObject({ title, back: { href: back } });
   });

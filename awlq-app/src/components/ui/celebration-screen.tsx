@@ -1,6 +1,8 @@
 "use client";
 
+import { Nimbo } from "@/components/town/Nimbo";
 import { PixelButton } from "@/components/ui/pixel-button";
+import { PixelCard } from "@/components/ui/pixel-card";
 
 export function CelebrationScreen({
   open,
@@ -20,19 +22,26 @@ export function CelebrationScreen({
   }
 
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center bg-black/85 p-4">
-      <div className="w-full max-w-xl border-4 border-[var(--pixel-primary)] bg-[var(--pixel-card)] p-6 text-center shadow-[8px_8px_0_0_#000]">
-        <p className="font-mono text-xs uppercase text-[var(--pixel-accent)]">Quest Completo</p>
-        <h2 className="mt-2  text-4xl font-bold">AWS Hero</h2>
-        <p className="mt-2 font-[var(--font-body)] text-lg">Tema: {theme}</p>
-        <p className="mt-1 font-[var(--font-body)] text-lg">XP final: {xp}</p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-          <PixelButton onClick={onDoAnotherLab}>Fazer outro LAB</PixelButton>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quest-complete"
+      className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4"
+    >
+      <PixelCard className="flex w-full max-w-lg flex-col items-center gap-3 p-8 text-center">
+        <Nimbo pose="trophy" size={148} />
+        <h2 id="quest-complete" className="font-[family-name:var(--font-display)] text-4xl">
+          Quest completa
+        </h2>
+        <p className="text-lg">Você ganhou {xp} XP.</p>
+        <p className="text-base text-[var(--pixel-subtext)]">Tema: {theme}</p>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+          <PixelButton onClick={onDoAnotherLab}>Fazer outro lab</PixelButton>
           <PixelButton variant="ghost" onClick={onBackHome}>
-            Voltar ao inicio
+            Voltar ao início
           </PixelButton>
         </div>
-      </div>
+      </PixelCard>
     </div>
   );
 }

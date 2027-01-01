@@ -60,6 +60,7 @@ model User {
   accounts                Account[]
   profile                 UserProfile?
   questHistory            QuestHistory[]
+  labProgress             LabProgress[]
   studyHistory            StudySessionHistory[]
   userBadges              UserBadge[]
   achievements            UserAchievement[]
@@ -1383,4 +1384,66 @@ model AdminAuditEvent {
   @@index([status, createdAt])
   @@index([tokenId, createdAt])
   @@index([actorUserId, createdAt])
+}
+
+// ─── Labs próprios (Oficina) ─────────────────────────────────────────────────
+
+enum LabStatus {
+  draft
+  published
+  archived
+}
+
+enum LabDifficulty {
+  easy
+  medium
+  hard
+}
+
+enum LabSource {
+  curated
+  admin
+  ai
+}
+
+model Lab {
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  title            String
+  summary          String
+  difficulty       LabDifficulty
+  status           LabStatus     @default(draft)
+  source           LabSource     @default(admin)
+  estimatedMinutes Int
+  estimatedCost    String
+  // Família da prova, sem versão (SAA, DVA, AIF): o lab continua valendo quando a AWS troca o código.
+  certifications   String[]
+  services         String[]
+  // Formato em awlq-app/src/features/labs/lib/lab-diagram.ts
+  diagram          Json
+  // Markdown com as seções lidas por awlq-app/src/features/labs/lib/lab-body.ts
+  body             String
+  displayOrder     Int           @default(0)
+  publishedAt      DateTime?
+  createdByUserId  String?
+  progress         LabProgress[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([status, displayOrder])
+}
+
+model LabProgress {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  labId          String
+  lab            Lab       @relation(fields: [labId], references: [id], onDelete: Cascade)
+  completedSteps String[]
+  completedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([userId, labId])
+  @@index([labId])
 }

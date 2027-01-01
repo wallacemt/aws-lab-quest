@@ -45,15 +45,40 @@ const { mockRequireApprovedUser, mockPrisma } = vi.hoisted(() => {
     userBadge: { findMany: vi.fn() },
     userCertBadge: { findMany: vi.fn() },
     // Phase 1–4 models (LGPD F-01 deletion + F-02 export)
-    flashcard: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }), findMany: vi.fn().mockResolvedValue([]) },
+    flashcard: {
+      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+      findMany: vi.fn().mockResolvedValue([]),
+    },
     flashcardReview: { findMany: vi.fn().mockResolvedValue([]) },
-    falseBeliefSignal: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }), findMany: vi.fn().mockResolvedValue([]) },
-    mentorRecommendation: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }), findMany: vi.fn().mockResolvedValue([]) },
-    bossBattle: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }), findMany: vi.fn().mockResolvedValue([]) },
-    weeklyChallengeEntry: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }), findMany: vi.fn().mockResolvedValue([]) },
-    dailyQuizAttempt: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }), findMany: vi.fn().mockResolvedValue([]) },
+    falseBeliefSignal: {
+      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+      findMany: vi.fn().mockResolvedValue([]),
+    },
+    mentorRecommendation: {
+      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+      findMany: vi.fn().mockResolvedValue([]),
+    },
+    bossBattle: {
+      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+      findMany: vi.fn().mockResolvedValue([]),
+    },
+    weeklyChallengeEntry: {
+      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+      findMany: vi.fn().mockResolvedValue([]),
+    },
+    dailyQuizAttempt: {
+      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+      findMany: vi.fn().mockResolvedValue([]),
+    },
     userBehaviorProfile: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
-    questChainProgress: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }), findMany: vi.fn().mockResolvedValue([]) },
+    questChainProgress: {
+      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+      findMany: vi.fn().mockResolvedValue([]),
+    },
+    labProgress: {
+      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+      findMany: vi.fn().mockResolvedValue([]),
+    },
     $transaction: vi.fn(),
   };
 
@@ -140,7 +165,7 @@ describe("TC-001: DELETE /api/user/account without auth", () => {
     const res = await deleteAccount(req);
 
     expect(res.status).toBe(401);
-    const body = await res.json() as { error: string };
+    const body = (await res.json()) as { error: string };
     expect(body.error).toBe("Unauthorized");
   });
 });
@@ -167,7 +192,7 @@ describe("TC-002: DELETE /api/user/account with auth", () => {
     const res = await deleteAccount(req);
 
     expect(res.status).toBe(200);
-    const body = await res.json() as { ok: boolean };
+    const body = (await res.json()) as { ok: boolean };
     expect(body.ok).toBe(true);
   });
 
@@ -292,7 +317,7 @@ describe("TC-005b: GET /api/users/[userId]?fullHistory=true — other user, lead
     const res = await getUserById(req, { params: Promise.resolve({ userId: "user-456" }) });
 
     expect(res.status).toBe(403);
-    const body = await res.json() as { error: string };
+    const body = (await res.json()) as { error: string };
     expect(body.error).toBe("Forbidden");
   });
 });
@@ -314,11 +339,14 @@ describe("TC-005c: GET /api/users/[userId]?fullHistory=true — owner with leade
     ]);
     mockPrisma.studySessionHistory.findMany.mockResolvedValue([]);
 
-    const req = makeRequest("GET", `http://localhost/api/users/${SESSION_USER.id}?fullHistory=true`);
+    const req = makeRequest(
+      "GET",
+      `http://localhost/api/users/${SESSION_USER.id}?fullHistory=true`,
+    );
     const res = await getUserById(req, { params: Promise.resolve({ userId: SESSION_USER.id }) });
 
     expect(res.status).toBe(200);
-    const body = await res.json() as { labHistory: unknown[]; studyHistory: unknown[] };
+    const body = (await res.json()) as { labHistory: unknown[]; studyHistory: unknown[] };
     expect(Array.isArray(body.labHistory)).toBe(true);
     expect(Array.isArray(body.studyHistory)).toBe(true);
   });
@@ -339,7 +367,7 @@ describe("TC-006: PATCH /api/user/privacy-settings", () => {
     const res = await patchPrivacySettings(req);
 
     expect(res.status).toBe(200);
-    const body = await res.json() as { ok: boolean };
+    const body = (await res.json()) as { ok: boolean };
     expect(body.ok).toBe(true);
 
     expect(mockPrisma.userProfile.upsert).toHaveBeenCalledWith(
@@ -460,10 +488,10 @@ describe("TC-008: data-retention — anonymize study sessions older than 3 years
     // Invoke the exact Prisma call that anonymizeExpiredSessions makes.
     // The function is internal to data-retention.worker.ts; we test the
     // Prisma contract it depends on rather than wiring through BullMQ.
-    const result = await mockPrisma.studySessionHistory.updateMany({
+    const result = (await mockPrisma.studySessionHistory.updateMany({
       where: { createdAt: { lt: threeYearsAgo }, anonymized: false },
       data: { anonymized: true },
-    }) as { count: number };
+    })) as { count: number };
 
     expect(result.count).toBe(3);
     expect(mockPrisma.studySessionHistory.updateMany).toHaveBeenCalledWith(
@@ -565,6 +593,7 @@ describe("TC-049: GET /api/user/data-export — Phase 1–4 tables are included"
 
     const body = JSON.parse(await res.text()) as Record<string, unknown>;
     expect(body).toHaveProperty("questProgress");
+    expect(body).toHaveProperty("labProgress");
   });
 });
 
@@ -648,6 +677,12 @@ describe("TC-050: DELETE /api/user/account — Phase 1–4 deletion verified", (
     expect(mockPrisma.userBehaviorProfile.deleteMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { userId } }),
     );
+  });
+
+  it("calls labProgress.deleteMany with the user's id", async () => {
+    await deleteAccount(makeRequest("DELETE", "http://localhost/api/user/account"));
+
+    expect(mockPrisma.labProgress.deleteMany).toHaveBeenCalledWith({ where: { userId } });
   });
 
   it("calls questChainProgress.deleteMany with the user's id", async () => {

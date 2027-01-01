@@ -108,6 +108,17 @@ Todo modo de estudo tem uma arte só dele. Ela é a capa da tela (`PlaceCover`) 
 
 - `pickNextSteps` escolhe os próximos passos só com dados reais: quiz do dia, cards vencidos, sequência e destaques.
 
+## Oficina dos Labs (`awlq-app/src/features/labs/`)
+
+- `/lab` é o catálogo, `/lab/[slug]` é o lab e `/lab/colar` transforma um texto colado em quest.
+- O diagrama é dado, não imagem: ícones em uma grade, molduras aninhadas e setas numeradas, validados por `labDiagramSchema`. O app desenha em SVG e gira a grade no celular.
+- O diagrama segue o padrão da AWS. Tudo que roda na AWS fica na moldura "AWS Cloud"; usuário, cliente e e-mail ficam fora. Use VPC, sub-redes, conta e Auto Scaling quando o lab tiver esses limites.
+- Os ícones de `awlq-app/public/aws/` são os oficiais (AWS Architecture Icons), copiados do pacote `aws-icons` 3.3.0. Não mude cor nem forma. Ícone novo entra na pasta e em `LAB_ICONS`.
+- As cores das molduras são as da AWS e ficam fixas em `labs.css`. Texto, setas e números usam os tokens `--pixel-*`.
+- O SVG é decorativo. A lista numerada abaixo dele é a alternativa em texto e precisa contar o mesmo caminho.
+- O texto é um markdown com títulos fixos (`lab-body.ts`). Toda etapa tem Console, CLI e Conferir, e todo lab termina com Limpeza.
+- Os labs da equipe ficam em `awlq-app/prisma/labs/` e vão para o banco com `bun run db:seed:labs`, que não sobrescreve edições do admin.
+
 ## Regras de produção de arte
 
 - Gerar fora (prompts em `docs/artes/`), salvar em `awlq-landing/public/art/v9/<grupo>/`

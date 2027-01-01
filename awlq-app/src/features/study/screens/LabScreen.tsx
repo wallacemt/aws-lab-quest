@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { SetupPanel } from "@/components/ui/setup-panel";
+import { PixelButton } from "@/components/ui/pixel-button";
 import { PixelCard } from "@/components/ui/pixel-card";
 import { useQuest } from "@/hooks/useQuest";
 import { useUserProfile } from "@/hooks/useUserProfile";
@@ -69,7 +70,7 @@ export function LabScreen() {
       if (focus && !prev.labText.trim()) {
         return {
           ...prev,
-          labText: `Criar laboratorio unico para reforcar os gaps: ${focus}. Inclua etapas praticas, validacao e checklist final.`,
+          labText: `Criar um lab único para reforçar estes pontos: ${focus}. Inclua etapas práticas, validação e checklist final.`,
         };
       }
 
@@ -141,32 +142,25 @@ export function LabScreen() {
   return (
     <AppLayout credits>
       <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 xl:px-8">
-        <PixelCard>
+        <header>
           <div className="flex items-center gap-2">
-            <h1 className="font-mono text-sm uppercase text-[var(--pixel-primary)]">Modo Lab</h1>
+            <h1>Colar um lab meu</h1>
             <FeatureHelpButton
-              title="Modo Lab"
-              description="Cole o enunciado de um laboratório AWS (objetivos, etapas e serviços envolvidos) e escolha um tema — a IA transforma o conteúdo em uma quest gamificada, dividida em tarefas que você completa uma a uma para ganhar XP."
+              title="Colar um lab"
+              description="Cole o enunciado de um lab da AWS e escolha um tema. A IA divide o conteúdo em missões, que você marca uma a uma para ganhar XP."
             />
           </div>
-          <p className="mt-2 font-[var(--font-body)] text-base text-[var(--pixel-subtext)]">
-            Configure e gere quests a partir do conteúdo do seu laboratório AWS.
+          <p className="mt-2 text-lg text-[var(--pixel-subtext)]">
+            Transforme o texto de qualquer lab da AWS em missões.
           </p>
-        </PixelCard>
+        </header>
 
         {hasQuestInProgress && (
-          <PixelCard className="space-y-3 border-yellow-500 bg-yellow-900/10">
-            <p className="font-[var(--font-body)] text-sm text-yellow-300">
-              Você já tem uma quest em andamento. Continue de onde parou para evitar novo consumo de
-              tokens.
+          <PixelCard className="flex flex-wrap items-center justify-between gap-4 p-6">
+            <p className="flex-1 basis-64 text-lg">
+              Você já tem uma quest em andamento. Termine essa antes de criar outra.
             </p>
-            <button
-              type="button"
-              onClick={() => router.replace("/quest")}
-              className="border-2 border-[var(--pixel-border)] bg-[var(--pixel-card)] px-3 py-2 font-mono text-[10px] uppercase hover:bg-[var(--pixel-muted)]"
-            >
-              Continuar Quest Atual
-            </button>
+            <PixelButton onClick={() => router.replace("/quest")}>Continuar quest</PixelButton>
           </PixelCard>
         )}
 
@@ -183,8 +177,8 @@ export function LabScreen() {
         )}
 
         {error && (
-          <PixelCard className="border-red-500 bg-red-900/20">
-            <p className="font-[var(--font-body)] text-sm text-red-300">{error}</p>
+          <PixelCard role="alert" className="!border-[var(--pixel-danger)]">
+            <p className="text-base font-bold">{error}</p>
           </PixelCard>
         )}
       </main>
