@@ -34,16 +34,17 @@ async function fetchOpenRouter(
   messages: OpenRouterMessage[],
   model: string,
   apiKey: string,
+  maxTokens = DEFAULT_MAX_TOKENS,
 ): Promise<string> {
   const res = await fetch(OPENROUTER_URL, {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${apiKey}`,
+      Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
       "HTTP-Referer": process.env.APP_URL ?? "https://awslabquest.com",
       "X-Title": "AWS Lab Quest",
     },
-    body: JSON.stringify({ model, messages, max_tokens: DEFAULT_MAX_TOKENS }),
+    body: JSON.stringify({ model, messages, max_tokens: maxTokens }),
   });
 
   if (!res.ok) {
@@ -58,6 +59,16 @@ async function fetchOpenRouter(
 export async function callAI(prompt: string, context: AiContext): Promise<string> {
   const { model, apiKey } = await resolveConfig(context);
   return fetchOpenRouter([{ role: "user", content: prompt }], model, apiKey);
+}
+
+/** Chamada com limite ampliado para documentos completos, sem alterar os demais contextos. */
+export async function callAIWithTokenLimit(
+  prompt: string,
+  context: AiContext,
+  maxTokens: number,
+): Promise<string> {
+  const { model, apiKey } = await resolveConfig(context);
+  return fetchOpenRouter([{ role: "user", content: prompt }], model, apiKey, maxTokens);
 }
 
 export async function callAIWithSystem(

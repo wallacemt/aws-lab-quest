@@ -58,7 +58,9 @@ function buildFallbackTemplate(): { subject: string; html: string } {
 }
 
 /** Groups due cards by owner so each user gets one digest, not one email per card. */
-export function groupFrontsByUser(cards: Array<{ userId: string; front: string }>): Map<string, string[]> {
+export function groupFrontsByUser(
+  cards: Array<{ userId: string; front: string }>,
+): Map<string, string[]> {
   const byUser = new Map<string, string[]>();
   for (const card of cards) {
     const fronts = byUser.get(card.userId) ?? [];
@@ -121,10 +123,21 @@ export async function processFlashcardReminderJob(): Promise<void> {
   for (const [userId, fronts] of frontsByUser) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { email: true, name: true, emailNotifications: true, notifyFlashcardEmails: true },
+      select: {
+        email: true,
+        name: true,
+        emailNotifications: true,
+        notifyFlashcardEmails: true,
+        profile: { select: { studyPauseAt: true } },
+      },
     });
 
-    if (!user || !user.emailNotifications || !user.notifyFlashcardEmails) {
+    if (
+      !user ||
+      user.profile?.studyPauseAt ||
+      !user.emailNotifications ||
+      !user.notifyFlashcardEmails
+    ) {
       skipped++;
       continue;
     }
@@ -170,7 +183,12 @@ export async function processFlashcardReminderJob(): Promise<void> {
     const { html, subject } = buildEmailContent(template.html, template.subject, vars);
 
     try {
-      await sendEmail({ to: user.email, subject, html, from: process.env.RESEND_FROM_ENGAGEMENT_EMAIL });
+      await sendEmail({
+        to: user.email,
+        subject,
+        html,
+        from: process.env.RESEND_FROM_ENGAGEMENT_EMAIL,
+      });
       await prisma.userEmailEvent.create({
         data: { userId, triggerCode: REMINDER_TRIGGER_CODE, subject, sentAt: now },
       });

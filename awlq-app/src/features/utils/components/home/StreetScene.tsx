@@ -124,6 +124,10 @@ export function StreetScene({ enabled, greeting }: { enabled: string[]; greeting
           <source media="(max-width: 860px)" srcSet="/town/scenes/city-square-mobile.webp" />
           <img src="/town/scenes/city-square.webp" alt="" fetchPriority="high" />
         </picture>
+        <picture className="home-art home-art-night">
+          <source media="(max-width: 860px)" srcSet="/town/scenes/city-square-mobile-night.webp" />
+          <img src="/town/scenes/city-square-night.webp" alt="" loading="lazy" />
+        </picture>
         <div className="home-sky" aria-hidden="true">
           {CLOUDS.map(({ art, top, size, time, lag }) => (
             <span

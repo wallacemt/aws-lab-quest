@@ -8,6 +8,7 @@ import { cacheDel, CACHE_KEYS } from "@/lib/cache";
 import { publishLeaderboardUpdatedEvent } from "@/lib/realtime-events";
 import { applyWeightedXp, listXpWeightsByActivity, resolveXpWeight } from "@/lib/xp-weights";
 import { getTaskXpByDifficulty } from "@/lib/levels";
+import { recordStudyActivity } from "@/lib/streak";
 
 type AnswerItem = {
   questionId: string;
@@ -199,7 +200,11 @@ export async function POST(request: NextRequest) {
     const difficulty = (question.difficulty ?? "medium") as "easy" | "medium" | "hard";
     const topic = question.topic ?? "*";
     const baseXp = Math.max(15, Math.round(getTaskXpByDifficulty(difficulty) / 4));
-    const weight = resolveXpWeight(weights, { activityType: DAILY_QUIZ_ACTIVITY, topic, difficulty });
+    const weight = resolveXpWeight(weights, {
+      activityType: DAILY_QUIZ_ACTIVITY,
+      topic,
+      difficulty,
+    });
     return total + applyWeightedXp(baseXp, weight);
   }, 0);
 
@@ -287,6 +292,7 @@ export async function POST(request: NextRequest) {
 
   const [newAchievements] = await Promise.all([
     syncAndGetNewAchievements(user.id, since),
+    recordStudyActivity(user.id, "questions", totalCount),
     cacheDel(
       CACHE_KEYS.userStudyHistory(user.id),
       CACHE_KEYS.userPublicProfile(user.id),
@@ -298,5 +304,11 @@ export async function POST(request: NextRequest) {
   // Fire-and-forget realtime leaderboard event (same pattern as sprint/study-history).
   void publishLeaderboardUpdatedEvent({ userId: user.id, source: "KC", gainedXp });
 
-  return NextResponse.json({ score: correctCount, totalCount, gainedXp, newAchievements, historyId: historyItem.id });
+  return NextResponse.json({
+    score: correctCount,
+    totalCount,
+    gainedXp,
+    newAchievements,
+    historyId: historyItem.id,
+  });
 }

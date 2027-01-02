@@ -1,5 +1,7 @@
-import { redirect } from "next/navigation";
+import { ChangelogScreen } from "@/features/changelog/components/ChangelogScreen";
+
+export const metadata = { title: "Novidades" };
 
 export default function ChangelogPage() {
-  redirect("/noticias");
+  return <ChangelogScreen />;
 }

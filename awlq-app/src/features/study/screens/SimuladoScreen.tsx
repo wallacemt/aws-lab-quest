@@ -1135,7 +1135,7 @@ export function SimuladoScreen() {
   return (
     <SimuladoContext.Provider value={simuladoContextValue}>
       <TooltipProvider>
-        <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 xl:px-8">
+        <main data-study-session className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 xl:px-8">
           {process.env.NODE_ENV !== "production" && !inExamFlow && !inReviewFlow && (
             <div className="flex justify-end gap-2">
               <button

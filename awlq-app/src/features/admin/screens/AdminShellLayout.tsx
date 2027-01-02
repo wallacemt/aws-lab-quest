@@ -19,6 +19,7 @@ const ADMIN_MENU = [
   { href: "/admin/simulados", label: "Simulados" },
   { href: "/admin/biblioteca", label: "Biblioteca" },
   { href: "/admin/trilhas", label: "Trilhas" },
+  { href: "/admin/labs", label: "Labs" },
   { href: "/admin/worker", label: "Worker / Geracao" },
   { href: "/admin/config-ia", label: "Config de IA" },
   { href: "/admin/arena", label: "Arena" },
@@ -44,6 +45,7 @@ const BREADCRUMB_MAP: Record<string, string> = {
   "/admin/simulados": "Simulados",
   "/admin/biblioteca": "Biblioteca",
   "/admin/trilhas": "Trilhas",
+  "/admin/labs": "Labs",
   "/admin/worker": "Worker / Geracao",
   "/admin/config-ia": "Config de IA",
   "/admin/arena": "Arena",
@@ -144,7 +146,7 @@ export function AdminShellLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen  bg-admin-bg/90   text-[#e2e8f0] ">
+    <div data-admin-background className="min-h-screen bg-admin-bg/90 text-[#e2e8f0]">
       <header className="sticky top-0 z-30 flex items-center justify-between border-b  border-[#1e293b] bg-[#0f172a]/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="flex flex-col">
           <p className="font-mono text-xs uppercase text-[#f97316]">Admin Console</p>

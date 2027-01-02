@@ -230,3 +230,55 @@ export async function PUT(request: NextRequest) {
     certificationPresetCode: updatedProfile.certificationPreset?.code ?? certificationPreset.code,
   });
 }
+
+/** Alterna a pausa de estudos; a retomada distribui os cards vencidos uma única vez. */
+export async function PATCH(request: NextRequest) {
+  const auth = await requireApprovedUser(request);
+  if (auth.response) return auth.response;
+
+  const body = (await request.json()) as { studyPaused?: unknown };
+  if (typeof body.studyPaused !== "boolean") {
+    return NextResponse.json({ error: "Estado de pausa invalido." }, { status: 400 });
+  }
+
+  const userId = auth.user.id;
+  const existing = await prisma.userProfile.findUnique({
+    where: { userId },
+    select: { studyPauseAt: true },
+  });
+  if (body.studyPaused) {
+    const studyPauseAt = existing?.studyPauseAt ?? new Date();
+    const profile = await prisma.userProfile.upsert({
+      where: { userId },
+      create: { userId, studyPauseAt },
+      update: { studyPauseAt },
+      select: { studyPauseAt: true },
+    });
+    await cacheDel(CACHE_KEYS.userProfile(userId));
+    return NextResponse.json(profile);
+  }
+
+  const pausedAt = existing?.studyPauseAt;
+  if (!pausedAt) return NextResponse.json({ studyPauseAt: null });
+  const resumedAt = new Date();
+  const overdue = await prisma.flashcard.findMany({
+    where: { userId, suspended: false, dueAt: { lte: resumedAt } },
+    select: { id: true, dueAt: true },
+    orderBy: [{ dueAt: "asc" }, { id: "asc" }],
+  });
+  await prisma.$transaction(async (tx) => {
+    for (let index = 0; index < overdue.length; index++) {
+      const card = overdue[index]!;
+      // Fixed schedule from resumedAt is stable under retries and concurrent requests.
+      const dueAt = new Date(resumedAt);
+      dueAt.setDate(dueAt.getDate() + index + 1);
+      await tx.flashcard.updateMany({
+        where: { id: card.id, userId, dueAt: card.dueAt },
+        data: { dueAt },
+      });
+    }
+    await tx.userProfile.update({ where: { userId }, data: { studyPauseAt: null } });
+  });
+  await cacheDel(CACHE_KEYS.userProfile(userId));
+  return NextResponse.json({ studyPauseAt: null, rescheduledFlashcards: overdue.length });
+}

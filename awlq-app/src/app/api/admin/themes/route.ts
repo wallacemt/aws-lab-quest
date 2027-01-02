@@ -39,7 +39,14 @@ export async function GET(request: NextRequest) {
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * pageSize,
       take: pageSize,
-      include: { user: { select: { id: true, name: true, username: true, email: true } } },
+      select: {
+        id: true,
+        name: true,
+        colors: true,
+        isPublic: true,
+        createdAt: true,
+        user: { select: { id: true, name: true, username: true, email: true } },
+      },
     }),
     prisma.userTheme.count({ where }),
   ]);

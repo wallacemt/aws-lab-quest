@@ -32,9 +32,9 @@ export type UserProfile = {
   username: string;
   totalXp?: number;
   role?: string;
-  bgImageUrl?: string | null;
   themePreset?: string | null;
   customColors?: Record<string, string> | null;
+  studyPauseAt?: string | null;
 };
 
 export type CertificationPreset = {

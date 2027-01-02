@@ -33,6 +33,7 @@ export function createBehavioralEmailWorker(): Worker<BehavioralEmailJobData> {
           notifyEngagementEmails: true,
           profile: {
             select: {
+              studyPauseAt: true,
               certificationPreset: { select: { code: true } },
             },
           },
@@ -41,6 +42,11 @@ export function createBehavioralEmailWorker(): Worker<BehavioralEmailJobData> {
 
       if (!user) {
         logger.warn({ userId }, "behavioral-email: user not found, skipping");
+        return;
+      }
+
+      if (user.profile?.studyPauseAt) {
+        logger.info({ userId, triggerCode }, "behavioral-email: user is on study pause, skipping");
         return;
       }
 
@@ -70,7 +76,9 @@ export function createBehavioralEmailWorker(): Worker<BehavioralEmailJobData> {
 
       const recentScoreAvg =
         recentSessions.length > 0
-          ? Math.round(recentSessions.reduce((sum, s) => sum + s.scorePercent, 0) / recentSessions.length)
+          ? Math.round(
+              recentSessions.reduce((sum, s) => sum + s.scorePercent, 0) / recentSessions.length,
+            )
           : undefined;
 
       const daysSinceLastSession =
@@ -117,6 +125,6 @@ export function createBehavioralEmailWorker(): Worker<BehavioralEmailJobData> {
     {
       connection,
       concurrency: 1,
-    }
+    },
   );
 }

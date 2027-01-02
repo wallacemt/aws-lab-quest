@@ -12,6 +12,7 @@ const ROUTE_DOMAINS: Record<string, string> = {
   trails: "content",
   certifications: "content",
   library: "content",
+  labs: "content",
   changelog: "content",
   "news-sources": "content",
   "home-config": "content",

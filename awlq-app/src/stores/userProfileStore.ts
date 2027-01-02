@@ -11,9 +11,9 @@ type ApiProfileResponse = {
   certificationPresetCode: string;
   favoriteTheme: string;
   avatarUrl: string | null;
-  bgImageUrl?: string | null;
   themePreset?: string | null;
   customColors?: Record<string, string> | null;
+  studyPauseAt?: string | null;
   needsCertificationReview?: boolean;
   user: { name: string; email: string; username?: string | null };
 };
@@ -47,7 +47,6 @@ type UserProfileState = {
   setAvatarUrl: (next: string | null) => void;
   patchPersonalization: (patch: {
     themePreset?: string;
-    bgImageUrl?: string | null;
     customColors?: Record<string, string> | null;
   }) => void;
 };
@@ -163,8 +162,8 @@ export const useUserProfileStore = create<UserProfileState>((set, get) => ({
             role: profileData.role ?? "",
             favoriteTheme: profileData.favoriteTheme ?? "",
             totalXp,
-            bgImageUrl: profileData.bgImageUrl ?? null,
             themePreset: profileData.themePreset ?? "default",
+            studyPauseAt: profileData.studyPauseAt ?? null,
           },
           needsCertificationReview: Boolean(profileData.needsCertificationReview),
           avatarUrl: profileData.avatarUrl,
@@ -203,9 +202,9 @@ export const useUserProfileStore = create<UserProfileState>((set, get) => ({
           role: profileData.role ?? "",
           favoriteTheme: profileData.favoriteTheme ?? "",
           totalXp,
-          bgImageUrl: profileData.bgImageUrl ?? null,
           themePreset: profileData.themePreset ?? "default",
           customColors: profileData.customColors ?? null,
+          studyPauseAt: profileData.studyPauseAt ?? null,
         },
         needsCertificationReview: Boolean(profileData.needsCertificationReview),
         avatarUrl: profileData.avatarUrl,
@@ -253,8 +252,8 @@ export const useUserProfileStore = create<UserProfileState>((set, get) => ({
         favoriteTheme: data.favoriteTheme ?? "",
         role: data.role ?? state.profile.role,
         // PUT response doesn't include personalization fields — preserve current state
-        bgImageUrl: data.bgImageUrl ?? state.profile?.bgImageUrl,
         themePreset: data.themePreset ?? state.profile?.themePreset,
+        studyPauseAt: data.studyPauseAt ?? state.profile.studyPauseAt ?? null,
       },
       needsCertificationReview: Boolean(data.needsCertificationReview),
       avatarUrl: data.avatarUrl ?? null,

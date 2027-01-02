@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  Bell,
   HelpCircle,
   LogOut,
   MessageSquareHeart,
@@ -38,7 +39,8 @@ export const Header = () => {
   const { onlineCount } = useOnlineUsers();
   const { isActive: simulatedExamActive, remainingSeconds } = useSimulatedExam();
   const router = useRouter();
-  const place = getAppPlace(usePathname());
+  const pathname = usePathname();
+  const place = getAppPlace(pathname);
   const inBattle = useArenaBattleStore((s) => Boolean(s.session));
   // Na prova e na batalha a navegação fica travada: o botão só confundiria.
   const canGoBack = place && !simulatedExamActive && !inBattle;
@@ -50,9 +52,28 @@ export const Header = () => {
   const displayXpRef = useRef(xpTarget);
   const initializedRef = useRef(false);
   const [gains, setGains] = useState(0);
+  const [hasUnreadNews, setHasUnreadNews] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
   useHideOnScroll(headerRef, !simulatedExamActive);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (pathname === "/changelog") {
+      setHasUnreadNews(false);
+      return;
+    }
+    let active = true;
+    fetch("/api/changelog?summary=1")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (active && data) setHasUnreadNews(Boolean(data.hasUnread));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, pathname]);
 
   useEffect(() => {
     if (!initializedRef.current) {
@@ -171,6 +192,22 @@ export const Header = () => {
             </>
           )}
 
+          {!simulatedExamActive && isAuthenticated && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Link href="/changelog" className="app-icon-button relative" aria-label="Novidades">
+                  <Bell size={20} />
+                  {hasUnreadNews && (
+                    <span
+                      className="absolute right-1 top-1 size-2 rounded-full bg-[var(--pixel-primary)]"
+                      aria-label="Não lido"
+                    />
+                  )}
+                </Link>
+              </TooltipTrigger>
+              <TooltipContent>Novidades</TooltipContent>
+            </Tooltip>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -192,6 +229,11 @@ export const Header = () => {
                 <Link href="/help" className="app-menu-item">
                   <HelpCircle size={18} />
                   Ajuda
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/privacidade" className="app-menu-item">
+                  Política de Privacidade
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuContent>

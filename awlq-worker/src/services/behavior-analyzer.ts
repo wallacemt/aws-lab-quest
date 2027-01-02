@@ -85,6 +85,7 @@ export async function analyzeAndScheduleBehavioralEmails(): Promise<AnalysisResu
       name: true,
       profile: {
         select: {
+          studyPauseAt: true,
           certificationPreset: { select: { code: true } },
         },
       },
@@ -96,6 +97,10 @@ export async function analyzeAndScheduleBehavioralEmails(): Promise<AnalysisResu
   let skipped = 0;
 
   for (const user of users) {
+    if (user.profile?.studyPauseAt) {
+      skipped++;
+      continue;
+    }
     analyzed++;
 
     // Fetch sessions in the last 14 days
@@ -108,21 +113,33 @@ export async function analyzeAndScheduleBehavioralEmails(): Promise<AnalysisResu
       select: { completedAt: true, scorePercent: true, gainedXp: true },
     });
 
+    const dailyAttempts = await prisma.dailyQuizAttempt.findMany({
+      where: { userId: user.id, completedAt: { gte: fourteenDaysAgo } },
+      select: { completedAt: true },
+    });
+
     // Skip users with no sessions in the last 14 days — not enough data
-    if (recentSessions.length === 0) {
+    if (recentSessions.length === 0 && dailyAttempts.length === 0) {
       skipped++;
       continue;
     }
 
     const daysSinceLastSession = Math.floor(
-      (now.getTime() - recentSessions[0]!.completedAt.getTime()) / MS_PER_DAY
+      (now.getTime() -
+        [...recentSessions.map((s) => s.completedAt), ...dailyAttempts.map((a) => a.completedAt)]
+          .sort((a, b) => b.getTime() - a.getTime())[0]!
+          .getTime()) /
+        MS_PER_DAY,
     );
 
     const sessionCountLast7Days = recentSessions.filter(
-      (s) => s.completedAt >= sevenDaysAgo
+      (s) => s.completedAt >= sevenDaysAgo,
     ).length;
 
-    const sessionDates = recentSessions.map((s) => s.completedAt);
+    const sessionDates = [
+      ...recentSessions.map((s) => s.completedAt),
+      ...dailyAttempts.map((a) => a.completedAt),
+    ];
     const streakDays = computeStreak(sessionDates, now);
 
     const recentScores = recentSessions.slice(0, 3).map((s) => s.scorePercent);
@@ -151,10 +168,7 @@ export async function analyzeAndScheduleBehavioralEmails(): Promise<AnalysisResu
       recentScores[1]! > recentScores[2]!
     ) {
       triggerCode = "score_improvement";
-    } else if (
-      recentScores.length >= 3 &&
-      recentScores[2]! - recentScores[0]! >= 15
-    ) {
+    } else if (recentScores.length >= 3 && recentScores[2]! - recentScores[0]! >= 15) {
       triggerCode = "score_slump";
     }
 
@@ -183,7 +197,7 @@ export async function analyzeAndScheduleBehavioralEmails(): Promise<AnalysisResu
     await behavioralEmailQueue.add(
       `send-${user.id}-${triggerCode}`,
       { mode: "send", userId: user.id, triggerCode },
-      { delay: delayMs }
+      { delay: delayMs },
     );
 
     // Upsert behavior profile

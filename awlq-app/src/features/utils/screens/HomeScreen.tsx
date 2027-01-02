@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import type { AppEntry } from "@/app/api/admin/home-config/route";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { HomeBoard } from "@/features/utils/components/home/HomeBoard";
@@ -117,13 +118,31 @@ export function HomeScreen() {
       streak: today.streak,
       enabled,
       highlighted: visible.filter((card) => card.highlighted).map(({ mode }) => mode.id),
+      studyPaused: Boolean(profile.studyPauseAt),
     });
+
+  const homeStudy = profile.studyPauseAt
+    ? [...study, ...retention.filter(({ mode }) => mode.id === "quiz-diario")].sort(
+        (a, b) => Number(b.mode.id === "quiz-diario") - Number(a.mode.id === "quiz-diario"),
+      )
+    : study;
+  const homeRetention = profile.studyPauseAt ? [] : retention;
+  const homeAdventure = adventure;
+  const homeTools = tools;
 
   return (
     <AppLayout credits>
       <main className="home">
         <StreetScene enabled={enabled} greeting="Por onde começamos?" />
         <div className="home-body">
+          {profile.studyPauseAt && (
+            <p className="home-pause" role="status">
+              Em pausa entre certificações.{" "}
+              <Link href="/profile" className="home-retry">
+                Sair da pausa
+              </Link>
+            </p>
+          )}
           <HomeBoard
             name={profile.name}
             headline={headline}
@@ -135,18 +154,40 @@ export function HomeScreen() {
             failed={today?.failed ?? false}
             onRetry={refreshToday}
           />
-          {jornadaStages >= JORNADA_MIN_STAGES && <JornadaBanner stages={jornadaStages} />}
-          <Places title="Modos de estudo" cards={study} />
-          <Places title="Retenção de conhecimento" cards={retention} />
-          <Places title="Aventura e desafios" cards={adventure} />
-          <Places title="Ferramentas" cards={tools} />
+          {!profile.studyPauseAt && jornadaStages >= JORNADA_MIN_STAGES && (
+            <JornadaBanner stages={jornadaStages} />
+          )}
+          <Places
+            title="Modos de estudo"
+            cards={homeStudy}
+            paused={Boolean(profile.studyPauseAt)}
+          />
+          <Places
+            title="Retenção de conhecimento"
+            cards={homeRetention}
+            paused={Boolean(profile.studyPauseAt)}
+          />
+          <Places
+            title="Aventura e desafios"
+            cards={homeAdventure}
+            paused={Boolean(profile.studyPauseAt)}
+          />
+          <Places title="Ferramentas" cards={homeTools} paused={Boolean(profile.studyPauseAt)} />
         </div>
       </main>
     </AppLayout>
   );
 }
 
-function Places({ title, cards }: { title: string; cards: VisibleCard[] }) {
+function Places({
+  title,
+  cards,
+  paused = false,
+}: {
+  title: string;
+  cards: VisibleCard[];
+  paused?: boolean;
+}) {
   if (cards.length === 0) return null;
   return (
     <section>
@@ -156,7 +197,15 @@ function Places({ title, cards }: { title: string; cards: VisibleCard[] }) {
           <PlaceCard
             key={mode.id}
             mode={mode}
-            badge={highlighted ? "Destaque" : mode.id === "simulado" ? "Popular" : undefined}
+            badge={
+              paused
+                ? undefined
+                : highlighted
+                  ? "Destaque"
+                  : mode.id === "simulado"
+                    ? "Popular"
+                    : undefined
+            }
           />
         ))}
       </div>

@@ -46,7 +46,10 @@ function deriveSource(item: AnswerSnapshotItem): FlashcardSource | null {
  * Collects eligible question/source pairs from sessions since a given session id (or all).
  * Deduplicates by questionId so the same question doesn't produce two cards in one sweep.
  */
-async function collectEligibleAnswers(userId: string, sinceSessionId?: string): Promise<EligibleAnswer[]> {
+async function collectEligibleAnswers(
+  userId: string,
+  sinceSessionId?: string,
+): Promise<EligibleAnswer[]> {
   const whereClause = sinceSessionId
     ? { userId, id: sinceSessionId }
     : { userId, anonymized: false };
@@ -97,7 +100,18 @@ async function countCreatedToday(userId: string): Promise<number> {
  *
  * @returns The number of new flashcards created.
  */
-export async function generateFlashcardsForUser(userId: string, sinceSessionId?: string): Promise<number> {
+export async function generateFlashcardsForUser(
+  userId: string,
+  sinceSessionId?: string,
+): Promise<number> {
+  const profile = await prisma.userProfile.findUnique({
+    where: { userId },
+    select: { studyPauseAt: true },
+  });
+  if (profile?.studyPauseAt) {
+    logger.info({ userId }, "flashcard-generator: user is on study pause, skipping");
+    return 0;
+  }
   // Fetch user cap and target exam date for SM-2 context (stored but used on review, not here).
   const behaviorProfile = await prisma.userBehaviorProfile.findUnique({
     where: { userId },
@@ -147,9 +161,7 @@ export async function generateFlashcardsForUser(userId: string, sinceSessionId?:
     select: { sourceQuestionId: true, source: true },
   });
 
-  const existingKeys = new Set(
-    existingCards.map((c) => `${c.sourceQuestionId}::${c.source}`)
-  );
+  const existingKeys = new Set(existingCards.map((c) => `${c.sourceQuestionId}::${c.source}`));
 
   let created = 0;
 

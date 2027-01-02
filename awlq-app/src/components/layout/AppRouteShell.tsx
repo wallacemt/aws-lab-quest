@@ -12,7 +12,6 @@ import { findArenaScenario } from "@/lib/arena-scenarios";
 import { abandonBattle } from "@/features/arena/services/arena-api";
 
 import type { HomeConfig } from "@/app/api/admin/home-config/route";
-import { APP_VERSION } from "@/lib/app-version";
 import BottomNav from "../ui/bottom-nav";
 import TownLoading from "@/components/town/TownLoading";
 import { Header } from "@/components/layout/header";
@@ -23,7 +22,6 @@ import { PixelDialog } from "@/components/ui/pixel-dialog";
 import "@/components/layout/shell.css";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { AdminModePickerModal } from "@/components/layout/AdminModePickerModal";
-import Link from "next/link";
 
 type AppRouteShellProps = {
   children: ReactNode;
@@ -304,15 +302,6 @@ export function AppRouteShell({ children }: AppRouteShellProps) {
           {children}
           {pathname !== "/simulado" && pathname !== arenaSession?.path && (
             <>
-              <footer className="relative pb-2 pt-6 text-center font-reading text-sm text-pixel-subtext">
-                <Link
-                  href="/privacidade"
-                  className="underline underline-offset-4 hover:text-pixel-text"
-                >
-                  Política de Privacidade
-                </Link>
-                <p className="mt-1">v{APP_VERSION}</p>
-              </footer>
               <BottomNav />
             </>
           )}

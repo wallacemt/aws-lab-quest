@@ -82,35 +82,5 @@ export function ThemeApplier() {
     }
   }, [hydrated, profile.themePreset, profile.customColors]);
 
-  // Apply background image to body and signal data-has-bg on <html> so
-  // CSS adaptive shell rules (.pixel-shell, .pixel-bg-adaptive) can react.
-  useEffect(() => {
-    if (!hydrated) return;
-
-    const root = document.documentElement;
-    const body = document.body;
-    const bgUrl = profile.bgImageUrl;
-    const isPixelArt = bgUrl?.startsWith("/backgrounds/");
-
-    if (bgUrl) {
-      body.style.backgroundImage = `url('${bgUrl}')`;
-      body.style.backgroundSize = "cover";
-      body.style.backgroundAttachment = "fixed";
-      body.style.backgroundPosition = "center";
-      body.style.imageRendering = isPixelArt ? "pixelated" : "";
-      root.setAttribute("data-has-bg", "1");
-    } else {
-      const existing = body.style.backgroundImage;
-      if (existing && existing !== "none") {
-        body.style.backgroundImage = "";
-        body.style.backgroundSize = "";
-        body.style.backgroundAttachment = "";
-        body.style.backgroundPosition = "";
-        body.style.imageRendering = "";
-      }
-      root.removeAttribute("data-has-bg");
-    }
-  }, [hydrated, profile.bgImageUrl]);
-
   return null;
 }
