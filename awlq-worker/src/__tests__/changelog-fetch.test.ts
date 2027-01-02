@@ -37,14 +37,12 @@ describe("changelog-fetch email idempotency", () => {
     createChangelogFetchWorker();
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue({
-          ok: true,
-          json: async () => [
-            { id: 1, tag_name: "v1", name: "Release", body: "Update", published_at: "2027-01-01" },
-          ],
-        }),
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => [
+          { id: 1, tag_name: "v1", name: "Release", body: "Update", published_at: "2027-01-01" },
+        ],
+      }),
     );
   });
   it("does not send historic releases; only rows without emailedAt are considered", async () => {
