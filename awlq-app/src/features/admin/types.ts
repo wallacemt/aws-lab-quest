@@ -168,7 +168,13 @@ export type AdminQuestionsListParams = {
   awsServiceCode?: string;
   reportStatus?: "REPORTED" | "OPEN" | "IN_REVIEW" | "RESOLVED" | "DISMISSED";
   sortBy?:
-    "createdAt" | "difficulty" | "usage" | "topic" | "externalId" | "active" | "questionType";
+    | "createdAt"
+    | "difficulty"
+    | "usage"
+    | "topic"
+    | "externalId"
+    | "active"
+    | "questionType";
   sortOrder?: AdminListSortOrder;
   createdFrom?: string;
   createdTo?: string;
@@ -311,7 +317,11 @@ export type AdminQuestionReportUpdateResult = {
 };
 
 export type AdminQuestionsBatchAction =
-  "set-active" | "set-usage" | "set-certification" | "set-difficulty" | "delete";
+  | "set-active"
+  | "set-usage"
+  | "set-certification"
+  | "set-difficulty"
+  | "delete";
 
 export type AdminQuestionsBatchPayload = {
   ids: string[];
@@ -697,7 +707,13 @@ export type IngestionJobResponse = {
   job: {
     id: string;
     status:
-      "PENDING" | "UPLOADING" | "EXTRACTING" | "GENERATING" | "SAVING" | "COMPLETED" | "FAILED";
+      | "PENDING"
+      | "UPLOADING"
+      | "EXTRACTING"
+      | "GENERATING"
+      | "SAVING"
+      | "COMPLETED"
+      | "FAILED";
     uploadType: "EXAM_GUIDE" | "SIMULADO_PDF" | "SIMULADO_GENERATION";
     fileName: string | null;
     progressPercent: number;
