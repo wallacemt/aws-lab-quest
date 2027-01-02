@@ -53,17 +53,23 @@ export function ProfileScreen() {
     setNeedsCertificationReview,
   } = useUserProfile();
 
-  const [activeTab, setActiveTab] = useState<"perfil" | "conquistas" | "evolucao" | "personalizar" | "privacidade">("perfil");
+  const [activeTab, setActiveTab] = useState<
+    "perfil" | "conquistas" | "evolucao" | "personalizar" | "privacidade"
+  >("perfil");
   const [editProfileOpen, setEditProfileOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [avatarLoading, setAvatarLoading] = useState(false);
+  const [pauseSaving, setPauseSaving] = useState(false);
 
   const [levelBadges, setLevelBadges] = useState<LevelBadgeModel[]>([]);
   const [ownedBadgeIds, setOwnedBadgeIds] = useState<string[]>([]);
   const [achievements, setAchievements] = useState<AchievementItem[]>([]);
-  const [shareMsg, setShareMsg] = useState<{ message: string; type: "badge" | "achievement" } | null>(null);
+  const [shareMsg, setShareMsg] = useState<{
+    message: string;
+    type: "badge" | "achievement";
+  } | null>(null);
   const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [certBadges, setCertBadges] = useState<CertBadge[]>([]);
   const [certAchievementOpen, setCertAchievementOpen] = useState(false);
@@ -130,8 +136,8 @@ export function ProfileScreen() {
     favoriteTheme: string;
   }) {
     const selectedCertificationName =
-      certificationOptions.find((option) => option.code === nextDraft.certificationPresetCode)?.name ??
-      nextDraft.certification;
+      certificationOptions.find((option) => option.code === nextDraft.certificationPresetCode)
+        ?.name ?? nextDraft.certification;
 
     const nextProfile = sanitizeProfileInput({
       name: nextDraft.name,
@@ -194,6 +200,30 @@ export function ProfileScreen() {
     }
   }
 
+  async function toggleStudyPause() {
+    if (pauseSaving) return;
+    setPauseSaving(true);
+    try {
+      const response = await fetch("/api/user/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studyPaused: !profile.studyPauseAt }),
+      });
+      const data = (await response.json()) as { studyPauseAt?: string | null; error?: string };
+      if (!response.ok) throw new Error(data.error ?? "Não foi possível atualizar a pausa.");
+      await reloadProfile();
+      toast.success(
+        data.studyPauseAt
+          ? "Pausa entre certificações ativada."
+          : "Estudos retomados. Os flashcards vencidos foram distribuídos pelos próximos dias.",
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível atualizar a pausa.");
+    } finally {
+      setPauseSaving(false);
+    }
+  }
+
   const currentLevel = getLevel(profile.totalXp ?? 0);
   const progress = getLevelProgressPercent(profile.totalXp ?? 0);
   const currentBadge = levelBadges.find((b) => b.level === currentLevel.number);
@@ -220,7 +250,9 @@ export function ProfileScreen() {
             className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4"
           >
             <div className="w-full max-w-sm space-y-5 border-2 border-[var(--pixel-border)] bg-[var(--pixel-card)] p-5 shadow-[6px_6px_0_0_var(--pixel-shadow)]">
-              <p className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]">AWS Quest</p>
+              <p className="font-mono text-[10px] uppercase text-[var(--pixel-accent)]">
+                AWS Quest
+              </p>
               <h2 className="font-mono text-sm uppercase leading-6 text-[var(--pixel-primary)]">
                 Bem-vindo, aventureiro!
               </h2>
@@ -264,7 +296,13 @@ export function ProfileScreen() {
           <div className="relative flex shrink-0 flex-col items-center gap-2">
             <div className="h-24 w-24 overflow-hidden border-4 border-[var(--pixel-border)] shadow-[4px_4px_0_0_var(--pixel-shadow)]">
               {avatarUrl ? (
-                <Image src={avatarUrl} alt="Avatar" width={96} height={96} className="h-full w-full object-cover" />
+                <Image
+                  src={avatarUrl}
+                  alt="Avatar"
+                  width={96}
+                  height={96}
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-[var(--pixel-muted)] font-mono text-2xl text-[var(--pixel-subtext)]">
                   {(user?.name ?? "?").charAt(0).toUpperCase()}
@@ -289,7 +327,9 @@ export function ProfileScreen() {
 
           {/* Player info */}
           <div className="flex-1 space-y-1 text-center sm:text-left">
-            <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">{user?.email}</p>
+            <p className="font-mono text-[10px] uppercase text-[var(--pixel-subtext)]">
+              {user?.email}
+            </p>
             <h2 className="font-sans text-2xl">@{profile.username || "Sem nome"}</h2>
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               <LevelBadge xp={profile.totalXp ?? 0} />
@@ -298,11 +338,16 @@ export function ProfileScreen() {
 
             {/* XP progress bar */}
             <div className="mt-2 h-4 overflow-hidden border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] p-[2px]">
-              <div className="h-full bg-[var(--pixel-primary)] transition-all" style={{ width: `${progress}%` }} />
+              <div
+                className="h-full bg-[var(--pixel-primary)] transition-all"
+                style={{ width: `${progress}%` }}
+              />
             </div>
-            <p className="font-mono text-[9px] uppercase text-[var(--pixel-subtext)]">{currentLevel.next}</p>
+            <p className="font-mono text-[9px] uppercase text-[var(--pixel-subtext)]">
+              {currentLevel.next}
+            </p>
           </div>
-              
+
           {/* Level badge image — animated */}
           <AnimatePresence>
             {currentBadge?.imageUrl && (
@@ -319,7 +364,13 @@ export function ProfileScreen() {
                   <motion.div
                     animate={
                       currentLevel.tone === "legendary"
-                        ? { boxShadow: ["0 0 8px 2px #ffd70080", "0 0 24px 8px #ffd700cc", "0 0 8px 2px #ffd70080"] }
+                        ? {
+                            boxShadow: [
+                              "0 0 8px 2px #ffd70080",
+                              "0 0 24px 8px #ffd700cc",
+                              "0 0 8px 2px #ffd70080",
+                            ],
+                          }
                         : {
                             boxShadow: [
                               "0 0 0px 0px transparent",
@@ -365,29 +416,31 @@ export function ProfileScreen() {
 
         {/* Tab bar */}
         <div className="flex overflow-x-auto border-b-2 border-[var(--pixel-border)]">
-          {(["perfil", "conquistas", "evolucao", "personalizar", "privacidade"] as const).map((tab) => {
-            const labels: Record<typeof tab, string> = {
-              perfil: "Perfil",
-              conquistas: "Conquistas",
-              evolucao: "Evolucao",
-              personalizar: "Personalizar",
-              privacidade: "Privacidade",
-            };
-            return (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveTab(tab)}
-                className={`border-b-2 px-4 py-2 font-mono text-[10px] uppercase transition-colors ${
-                  activeTab === tab
-                    ? "border-[var(--pixel-primary)] text-[var(--pixel-primary)]"
-                    : "border-transparent text-[var(--pixel-subtext)] hover:text-[var(--pixel-text)]"
-                }`}
-              >
-                {labels[tab]}
-              </button>
-            );
-          })}
+          {(["perfil", "conquistas", "evolucao", "personalizar", "privacidade"] as const).map(
+            (tab) => {
+              const labels: Record<typeof tab, string> = {
+                perfil: "Perfil",
+                conquistas: "Conquistas",
+                evolucao: "Evolucao",
+                personalizar: "Personalizar",
+                privacidade: "Privacidade",
+              };
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setActiveTab(tab)}
+                  className={`border-b-2 px-4 py-2 font-mono text-[10px] uppercase transition-colors ${
+                    activeTab === tab
+                      ? "border-[var(--pixel-primary)] text-[var(--pixel-primary)]"
+                      : "border-transparent text-[var(--pixel-subtext)] hover:text-[var(--pixel-text)]"
+                  }`}
+                >
+                  {labels[tab]}
+                </button>
+              );
+            },
+          )}
         </div>
 
         {/* Tab: Perfil */}
@@ -399,9 +452,12 @@ export function ProfileScreen() {
 
               {isOnboardingProfile && (
                 <PixelCard className="space-y-3 border-[var(--pixel-primary)] bg-[var(--pixel-primary)]/10">
-                  <p className="font-mono text-[10px] uppercase text-[var(--pixel-primary)]">Etapa obrigatoria</p>
+                  <p className="font-mono text-[10px] uppercase text-[var(--pixel-primary)]">
+                    Etapa obrigatoria
+                  </p>
                   <p className="font-sans text-sm leading-6 text-pixel-text">
-                    Complete nome, certificacao AWS alvo e tema favorito para liberar a Home e o restante da experiencia.
+                    Complete nome, certificacao AWS alvo e tema favorito para liberar a Home e o
+                    restante da experiencia.
                   </p>
                 </PixelCard>
               )}
@@ -411,7 +467,8 @@ export function ProfileScreen() {
                   <strong>Nome:</strong> {profile.name || "Nao definido"}
                 </p>
                 <p>
-                  <strong>Username:</strong> {profile.username ? `@${profile.username}` : "Nao definido"}
+                  <strong>Username:</strong>{" "}
+                  {profile.username ? `@${profile.username}` : "Nao definido"}
                 </p>
                 <p>
                   <strong>Certificacao alvo:</strong> {profile.certification || "Nao definida"}
@@ -421,11 +478,33 @@ export function ProfileScreen() {
                 </p>
               </div>
 
+              <PixelCard className="space-y-3 border-[var(--pixel-border)] bg-[var(--pixel-surface)]">
+                <h4 className="font-mono text-[10px] uppercase text-[var(--pixel-primary)]">
+                  Pausa entre certificações
+                </h4>
+                <p className="font-sans text-sm leading-6 text-pixel-text">
+                  {profile.studyPauseAt
+                    ? "Você está em pausa. O Quiz Diário continua disponível e os lembretes de estudo ficam suspensos."
+                    : "Terminou as provas? Pause as cobranças de estudo e continue só com o Quiz Diário."}
+                </p>
+                <PixelButton
+                  variant="ghost"
+                  onClick={() => void toggleStudyPause()}
+                  disabled={pauseSaving}
+                >
+                  {pauseSaving
+                    ? "Salvando..."
+                    : profile.studyPauseAt
+                      ? "Retomar estudos"
+                      : "Fazer uma pausa"}
+                </PixelButton>
+              </PixelCard>
+
               {needsCertificationReview && (
                 <PixelCard className="border-yellow-500 bg-yellow-900/20 py-2">
                   <p className="font-sans text-sm text-yellow-300">
-                    Nao conseguimos mapear automaticamente sua certificacao antiga. Selecione a certificacao alvo para
-                    concluir a migracao.
+                    Nao conseguimos mapear automaticamente sua certificacao antiga. Selecione a
+                    certificacao alvo para concluir a migracao.
                   </p>
                 </PixelCard>
               )}
@@ -438,7 +517,11 @@ export function ProfileScreen() {
 
               <div className="flex flex-col   gap-3">
                 <div className="flex items-center justify-evenly flex-wrap gap-2">
-                  <PixelButton id="edit-profile-btn" onClick={() => setEditProfileOpen(true)} disabled={saving}>
+                  <PixelButton
+                    id="edit-profile-btn"
+                    onClick={() => setEditProfileOpen(true)}
+                    disabled={saving}
+                  >
                     {isOnboardingProfile ? "Completar perfil" : "Editar perfil"}
                   </PixelButton>
                   <PixelButton
@@ -453,10 +536,16 @@ export function ProfileScreen() {
                     Atualizar dados
                   </PixelButton>
                 </div>
-                <PixelButton variant="ghost" onClick={() => setStartJourneyOpen(true)} disabled={saving}>
+                <PixelButton
+                  variant="ghost"
+                  onClick={() => setStartJourneyOpen(true)}
+                  disabled={saving}
+                >
                   Iniciar nova certificação
                 </PixelButton>
-                {saveMsg && <span className="font-sans text-sm text-[var(--pixel-accent)]">{saveMsg}</span>}
+                {saveMsg && (
+                  <span className="font-sans text-sm text-[var(--pixel-accent)]">{saveMsg}</span>
+                )}
               </div>
             </PixelCard>
 
@@ -479,9 +568,7 @@ export function ProfileScreen() {
                 <p className="font-mono text-[10px] uppercase text-[var(--pixel-primary)]">
                   Certificacoes Conquistadas ({certBadges.length})
                 </p>
-                <PixelButton onClick={() => setCertAchievementOpen(true)}>
-                  + Adicionar
-                </PixelButton>
+                <PixelButton onClick={() => setCertAchievementOpen(true)}>+ Adicionar</PixelButton>
               </div>
 
               {certBadges.length === 0 ? (
@@ -561,7 +648,8 @@ export function ProfileScreen() {
                   className="flex w-full items-center justify-between border-2 border-[var(--pixel-border)] bg-[var(--pixel-bg)] px-3 py-2 text-left"
                 >
                   <span className="font-mono text-[10px] uppercase text-[var(--pixel-primary)]">
-                    Conquistas ({achievements.filter((item) => item.unlocked).length}/{achievements.length})
+                    Conquistas ({achievements.filter((item) => item.unlocked).length}/
+                    {achievements.length})
                   </span>
                   <ChevronDown
                     className={`h-4 w-4 transition-transform ${achievementsOpen ? "rotate-180" : "rotate-0"}`}
@@ -570,14 +658,20 @@ export function ProfileScreen() {
                 </button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-3">
-                <AchievementsView items={achievements} handleCopyShareLink={handleCopyShareLink} shareMsg={shareMsg} />
+                <AchievementsView
+                  items={achievements}
+                  handleCopyShareLink={handleCopyShareLink}
+                  shareMsg={shareMsg}
+                />
               </CollapsibleContent>
             </Collapsible>
           </PixelCard>
         )}
         {activeTab === "conquistas" && achievements.length === 0 && (
           <PixelCard>
-            <p className="font-mono text-xs text-[var(--pixel-subtext)]">Nenhuma conquista desbloqueada ainda.</p>
+            <p className="font-mono text-xs text-[var(--pixel-subtext)]">
+              Nenhuma conquista desbloqueada ainda.
+            </p>
           </PixelCard>
         )}
 
@@ -617,7 +711,9 @@ export function ProfileScreen() {
           certificationOptions={certificationOptions}
           currentCertification={profile.certification}
           onStarted={() => {
-            toast.custom(() => <InfoToast message="Nova jornada iniciada!" icon="🚀" />, { duration: 3000 });
+            toast.custom(() => <InfoToast message="Nova jornada iniciada!" icon="🚀" />, {
+              duration: 3000,
+            });
             void reloadProfile();
           }}
         />
@@ -629,9 +725,7 @@ export function ProfileScreen() {
           onSaved={(updated) =>
             setCertBadges((prev) => prev.map((b) => (b.id === updated.id ? updated : b)))
           }
-          onDeleted={(id) =>
-            setCertBadges((prev) => prev.filter((b) => b.id !== id))
-          }
+          onDeleted={(id) => setCertBadges((prev) => prev.filter((b) => b.id !== id))}
         />
       </main>
     </AppLayout>

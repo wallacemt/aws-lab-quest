@@ -63,7 +63,12 @@ export async function GET(request: NextRequest) {
       const [users, profiles] = await Promise.all([
         prisma.user.findMany({
           where: { id: { in: candidateIds } },
-          select: { id: true, name: true, username: true, profile: { select: { avatarUrl: true } } },
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            profile: { select: { avatarUrl: true } },
+          },
         }),
         prisma.userProfile.findMany({
           where: { userId: { in: candidateIds } },
@@ -89,9 +94,7 @@ export async function GET(request: NextRequest) {
           name: user?.name ?? "Anonimo",
           username: user?.username ?? null,
           certification: profile?.certification ?? "",
-          avatarUrl:
-            user?.profile?.avatarUrl ??
-            "https://djitwkagdqgbhanenonk.supabase.co/storage/v1/object/public/aws-lab-quest/avatars/49f46e8c-1062-4a9d-adbd-f92027e75e31.jpg",
+          avatarUrl: user?.profile?.avatarUrl ?? "/default-avatar.png",
           totalXp: entry.totalXp,
           labsCompleted: entry.labsCompleted,
         };

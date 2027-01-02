@@ -3,7 +3,7 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Céu atrás das telas. Some quando o usuário escolhe uma imagem de fundo ou entra na arena. */
+/* Céu único do app: os tokens próprios não são sobrescritos pelos temas de cores. */
 .app-sky {
   position: fixed;
   inset: 0;
@@ -11,8 +11,61 @@
   overflow: hidden;
   pointer-events: none;
 }
-:root:is([data-has-bg], [data-arena-bg]) .app-sky {
+:root[data-arena-bg] .app-sky,
+:root[data-study-session] .app-sky,
+.town-app:has([data-study-session]) .app-sky,
+.town-app:has([data-admin-background]) .app-sky {
   display: none;
+}
+:root:has([data-study-session]) .place-cover {
+  display: none;
+}
+body {
+  background-color: var(--scene-sky-day);
+  background-image: linear-gradient(180deg, var(--scene-sky-day), var(--scene-ground-day));
+  transition:
+    background-color 400ms var(--ease),
+    background-image 400ms var(--ease);
+}
+:root {
+  --scene-sky-day: #f4d9ef;
+  --scene-ground-day: #f3e6fb;
+  --scene-day-filter: none;
+  --scene-cover-fade: linear-gradient(#000 62%, transparent);
+}
+.dark {
+  --scene-sky-day: #140b2e;
+  --scene-ground-day: #1c1038;
+  --scene-day-filter: brightness(0.68) saturate(0.82);
+}
+.town-app:has([data-study-session]) {
+  background-color: var(--study-surface);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--pixel-text) 4%, transparent) 0.7px,
+    transparent 0.7px
+  );
+  background-size: 7px 7px;
+  transition: background-color 400ms var(--ease);
+}
+.town-app:has([data-study-session]) .pixel-bg-adaptive {
+  background-color: transparent;
+  backdrop-filter: none;
+}
+:root {
+  --study-surface: #f4ede5;
+}
+.dark {
+  --study-surface: #1b1724;
+}
+.town-app:has([data-admin-background]) {
+  background-color: #172235;
+  background-image:
+    linear-gradient(135deg, rgb(18 28 44 / 94%), rgb(38 31 55 / 96%)),
+    url("/town/scenes/city-square.webp");
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+  color: #f4eadb;
 }
 .app-cloud {
   position: absolute;
@@ -24,6 +77,10 @@
 }
 .dark .app-cloud {
   opacity: 0.16;
+}
+.app-cloud,
+.app-stars {
+  transition: opacity 400ms var(--ease);
 }
 .app-cloud[data-art="a"] {
   background-image: url("/town/sprites/cloud-a.webp");
@@ -182,10 +239,12 @@
   background: var(--pixel-muted);
   font: 800 18px/1 var(--font-body);
 }
+/* 44px do botão menos 3px de borda por lado; % não resolve na linha auto do grid */
 .app-avatar img {
-  width: 100%;
-  height: 100%;
+  width: 38px;
+  height: 38px;
   object-fit: cover;
+  object-position: center;
 }
 .app-enter {
   display: inline-flex;
@@ -231,7 +290,8 @@
   height: clamp(210px, 27vw, 400px);
   margin-top: -68px;
   overflow: hidden;
-  mask-image: linear-gradient(#000 72%, transparent);
+  -webkit-mask-image: var(--scene-cover-fade);
+  mask-image: var(--scene-cover-fade);
   transition: height 420ms var(--ease);
 }
 .place-cover + * {
@@ -246,8 +306,27 @@
   object-fit: cover;
   object-position: 70% 45%;
 }
-.dark .place-cover-art img {
-  filter: brightness(0.72) saturate(0.95);
+.place-cover-night-art {
+  opacity: 0;
+  transition: opacity 400ms var(--ease);
+}
+.dark .place-cover-night-art {
+  opacity: 1;
+}
+.home-card-night-art {
+  opacity: 0;
+  transition: opacity 400ms var(--ease);
+}
+.dark .home-card-night-art {
+  opacity: 1;
+}
+.dark .home-card-day-art {
+  filter: brightness(0.68) saturate(0.82);
+  transition: filter 400ms var(--ease);
+}
+.place-cover-art img:not(.place-cover-night-art) {
+  filter: var(--scene-day-filter);
+  transition: filter 400ms var(--ease);
 }
 .place-cover-glow {
   position: absolute;
@@ -294,9 +373,35 @@
 /* Com questão na tela, a leitura manda: a capa vira uma faixa atrás da placa. */
 .town-app:has([data-study-session]) .place-cover {
   height: 112px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+  mask-image: linear-gradient(to bottom, #000, transparent);
+}
+.town-app:has([data-admin-background]) .place-cover {
+  mask-image: linear-gradient(to bottom, #000, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
 }
 .town-app:has([data-study-session]) :is(.place-cover-text, .place-cover-glow) {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .town-app:has([data-study-session]),
+  .app-cloud,
+  .app-stars,
+  .place-cover,
+  .place-cover-night-art,
+  .place-cover-art img {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  .home-card-night-art,
+  .home-card-day-art {
+    transition-duration: 0.01ms !important;
+  }
+  .place-cover-art {
+    animation: none !important;
+  }
 }
 
 /* Aviso de atividade em andamento */

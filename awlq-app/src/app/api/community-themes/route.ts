@@ -7,7 +7,6 @@ type CommunityTheme = {
   id: string;
   name: string;
   colors: Record<string, string>;
-  bgImageUrl: string | null;
   createdAt: string;
   authorUsername: string | null;
   authorName: string;
@@ -30,7 +29,6 @@ export async function GET(request: NextRequest) {
           id: true,
           name: true,
           colors: true,
-          bgImageUrl: true,
           createdAt: true,
           user: { select: { username: true, name: true } },
         },
@@ -40,7 +38,6 @@ export async function GET(request: NextRequest) {
         id: row.id,
         name: row.name,
         colors: row.colors as Record<string, string>,
-        bgImageUrl: row.bgImageUrl,
         createdAt: row.createdAt.toISOString(),
         authorUsername: row.user.username,
         authorName: row.user.name,

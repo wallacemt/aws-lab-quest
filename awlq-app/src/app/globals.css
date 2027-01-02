@@ -305,24 +305,13 @@ textarea {
 /* ─── Adaptive shell ─────────────────────────────────────────────────────── */
 /*
  * pixel-shell: wraps full pages that already have bg-[var(--pixel-bg)].
- * When a background image is active (html[data-has-bg]), the solid colour
- * becomes semi-transparent so the body image shows through with contrast.
+ * Fundos de conteúdo preservam a legibilidade sobre o céu compartilhado.
  */
-:root[data-has-bg] .pixel-shell {
-  background-color: color-mix(in srgb, var(--pixel-bg) 80%, transparent) !important;
-  backdrop-filter: blur(1.5px);
-  -webkit-backdrop-filter: blur(1.5px);
+.pixel-shell {
+  background-color: color-mix(in srgb, var(--pixel-bg) 84%, transparent);
 }
-
-/*
- * pixel-bg-adaptive: adds a tinted overlay ONLY when a bg image is active.
- * Use on transparent content wrappers (AppRouteShell) that need legibility
- * without affecting the default no-image appearance.
- */
-:root[data-has-bg] .pixel-bg-adaptive {
-  background-color: color-mix(in srgb, var(--pixel-bg) 72%, transparent);
-  backdrop-filter: blur(1px);
-  -webkit-backdrop-filter: blur(1px);
+.pixel-bg-adaptive {
+  background-color: color-mix(in srgb, var(--pixel-bg) 76%, transparent);
 }
 
 /*

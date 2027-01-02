@@ -171,7 +171,7 @@ model UserProfile {
   certificationPresetId String?
   certificationPreset   CertificationPreset? @relation(fields: [certificationPresetId], references: [id], onDelete: SetNull)
   favoriteTheme         String               @default("")
-  avatarUrl             String?              @default("https://djitwkagdqgbhanenonk.supabase.co/storage/v1/object/public/aws-lab-quest/avatars/49f46e8c-1062-4a9d-adbd-f92027e75e31.jpg")
+  avatarUrl             String?             
   bgImageUrl            String?
   themePreset           String?              @default("default")
   // Colors copied from a UserTheme when the user has an active custom theme.
@@ -179,6 +179,8 @@ model UserProfile {
   customColors          Json?
   leaderboardVisible    Boolean              @default(true)
   targetExamDate        DateTime?
+  changelogSeenAt       DateTime?
+  studyPauseAt          DateTime?
 }
 
 model UserTheme {
@@ -1173,6 +1175,7 @@ model ChangelogRelease {
   highlight    Boolean          @default(false)
   published    Boolean          @default(false)
   releasedAt   DateTime?
+  emailedAt    DateTime?
   entries      ChangelogEntry[]
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt

@@ -45,6 +45,22 @@ describe("próximos passos da home", () => {
   it("não cobra sequência de quem já estudou hoje", () => {
     expect(ids({ streak: { streakDays: 3, studiedToday: true } })).toEqual(["simulado"]);
   });
+
+  it("em pausa só recomenda o Quiz Diário mesmo com cards e destaques", () => {
+    expect(
+      ids({
+        studyPaused: true,
+        quizAvailable: true,
+        flashcardsDue: 12,
+        streak: { streakDays: 4, studiedToday: false },
+        highlighted: ["simulado"],
+      }),
+    ).toEqual(["quiz-diario"]);
+  });
+
+  it("em pausa não adiciona cobranças quando o quiz já foi concluído", () => {
+    expect(ids({ studyPaused: true, flashcardsDue: 12, highlighted: ["simulado"] })).toEqual([]);
+  });
 });
 
 describe("rua principal", () => {

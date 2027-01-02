@@ -67,7 +67,6 @@ export type AdminThemeListItem = {
   id: string;
   name: string;
   colors: Record<string, string>;
-  bgImageUrl: string | null;
   isPublic: boolean;
   createdAt: string;
   user: {
@@ -105,7 +104,13 @@ export type AdminCertificationListItem = {
 
 export type AdminCertificationDetail = AdminCertificationListItem & {
   createdAt: string;
-  simuladoPacks: Array<{ id: string; name: string; questionCount: number; difficultyScore: number; active: boolean }>;
+  simuladoPacks: Array<{
+    id: string;
+    name: string;
+    questionCount: number;
+    difficultyScore: number;
+    active: boolean;
+  }>;
   questionPerformance: { averageCorrectRate: number | null; flaggedForReviewCount: number };
   latestWeakAreaReport: {
     id: string;
@@ -162,7 +167,14 @@ export type AdminQuestionsListParams = {
   certificationCode?: string;
   awsServiceCode?: string;
   reportStatus?: "REPORTED" | "OPEN" | "IN_REVIEW" | "RESOLVED" | "DISMISSED";
-  sortBy?: "createdAt" | "difficulty" | "usage" | "topic" | "externalId" | "active" | "questionType";
+  sortBy?:
+    | "createdAt"
+    | "difficulty"
+    | "usage"
+    | "topic"
+    | "externalId"
+    | "active"
+    | "questionType";
   sortOrder?: AdminListSortOrder;
   createdFrom?: string;
   createdTo?: string;
@@ -304,7 +316,12 @@ export type AdminQuestionReportUpdateResult = {
   };
 };
 
-export type AdminQuestionsBatchAction = "set-active" | "set-usage" | "set-certification" | "set-difficulty" | "delete";
+export type AdminQuestionsBatchAction =
+  | "set-active"
+  | "set-usage"
+  | "set-certification"
+  | "set-difficulty"
+  | "delete";
 
 export type AdminQuestionsBatchPayload = {
   ids: string[];
@@ -689,7 +706,14 @@ export type UploadMode = "exam-guide" | "simulado" | "simulado-completo";
 export type IngestionJobResponse = {
   job: {
     id: string;
-    status: "PENDING" | "UPLOADING" | "EXTRACTING" | "GENERATING" | "SAVING" | "COMPLETED" | "FAILED";
+    status:
+      | "PENDING"
+      | "UPLOADING"
+      | "EXTRACTING"
+      | "GENERATING"
+      | "SAVING"
+      | "COMPLETED"
+      | "FAILED";
     uploadType: "EXAM_GUIDE" | "SIMULADO_PDF" | "SIMULADO_GENERATION";
     fileName: string | null;
     progressPercent: number;
@@ -759,7 +783,13 @@ export type AdminMetricsUsers = {
   newUsersOverTime: Array<{ date: string; count: number }>;
   accessStatusBreakdown: Array<{ status: string; count: number }>;
   topPerformers: Array<{ userId: string; name: string; totalXp: number; sessions: number }>;
-  atRisk: Array<{ userId: string; name: string; email: string; lastSeen: string; daysSilent: number }>;
+  atRisk: Array<{
+    userId: string;
+    name: string;
+    email: string;
+    lastSeen: string;
+    daysSilent: number;
+  }>;
 };
 
 export type AdminMetricsEngagement = {
@@ -875,6 +905,12 @@ export type AutoGenStats = {
 
 export type AutoGenResult = {
   created: number;
-  packs: Array<{ id: string; name: string; certCode: string; hasArtwork: boolean; hasNarrative: boolean }>;
+  packs: Array<{
+    id: string;
+    name: string;
+    certCode: string;
+    hasArtwork: boolean;
+    hasNarrative: boolean;
+  }>;
   errors: string[];
 };

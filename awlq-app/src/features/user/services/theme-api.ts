@@ -4,7 +4,6 @@ export type UserTheme = {
   id: string;
   name: string;
   colors: Record<string, string>;
-  bgImageUrl: string | null;
   isPublic: boolean;
   createdAt: string;
 };
@@ -13,7 +12,6 @@ export type CommunityTheme = {
   id: string;
   name: string;
   colors: Record<string, string>;
-  bgImageUrl: string | null;
   createdAt: string;
   authorUsername: string | null;
   authorName: string;
@@ -33,7 +31,6 @@ export async function fetchMyThemes(): Promise<{ themes: UserTheme[] }> {
 export async function createTheme(input: {
   name: string;
   colors: Record<string, string>;
-  bgImageUrl?: string | null;
 }): Promise<{ theme: UserTheme }> {
   return apiFetch("/api/user/themes", {
     method: "POST",
@@ -61,17 +58,10 @@ export async function fetchCommunityThemes(): Promise<{ themes: CommunityTheme[]
   return apiFetch("/api/community-themes");
 }
 
-export async function uploadThemeImage(file: File): Promise<{ imageUrl: string }> {
-  const formData = new FormData();
-  formData.append("image", file);
-  return apiFetch("/api/user/theme-image", { method: "POST", body: formData });
-}
-
 export async function updatePersonalization(input: {
   themePreset?: string;
-  bgImageUrl?: string | null;
   customThemeId?: string | null;
-}): Promise<{ bgImageUrl: string | null; themePreset: string; customColors: Record<string, string> | null }> {
+}): Promise<{ themePreset: string; customColors: Record<string, string> | null }> {
   return apiFetch("/api/user/personalization", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },

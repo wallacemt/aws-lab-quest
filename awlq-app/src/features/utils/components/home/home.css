@@ -51,8 +51,12 @@
   width: 100%;
   height: 100%;
 }
-.dark .home-art img {
-  filter: brightness(0.6) saturate(0.95);
+.home-art-night {
+  opacity: 0;
+  transition: opacity 400ms var(--ease);
+}
+.dark .home-art-night {
+  opacity: 1;
 }
 /* As nuvens somem atrás da cúpula e da torre. */
 .home-sky {
@@ -360,6 +364,16 @@
   transform-origin: left;
   animation: home-fill 900ms var(--ease);
 }
+.home-pause {
+  position: relative;
+  justify-self: center;
+  margin-bottom: -32px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--pixel-card);
+  color: var(--pixel-text);
+  font-size: 14px;
+}
 .home-hint {
   margin-top: 6px;
   font-size: 14px;
@@ -531,8 +545,22 @@
   object-position: 74% 50%;
   transition: scale 700ms var(--ease);
 }
-.dark .home-card-art img {
-  filter: brightness(0.82);
+.home-card-art .home-card-day-art {
+  transition:
+    scale 700ms var(--ease),
+    filter 400ms var(--ease);
+}
+.home-card-art .home-card-night-art {
+  opacity: 0;
+  transition:
+    opacity 400ms var(--ease),
+    scale 700ms var(--ease);
+}
+.dark .home-card-art .home-card-day-art {
+  filter: brightness(0.68) saturate(0.82);
+}
+.dark .home-card-art .home-card-night-art {
+  opacity: 1;
 }
 .home-badge {
   position: absolute;

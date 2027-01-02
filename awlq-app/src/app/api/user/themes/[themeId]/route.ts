@@ -5,7 +5,10 @@ import { cacheDel, CACHE_KEYS } from "@/lib/cache";
 
 const MAX_NAME_LENGTH = 40;
 
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ themeId: string }> }) {
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ themeId: string }> },
+) {
   const auth = await requireApprovedUser(request);
   if (auth.response) return auth.response;
 
@@ -48,11 +51,17 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   await cacheDel(CACHE_KEYS.communityThemes());
 
-  const theme = await prisma.userTheme.findUnique({ where: { id: themeId } });
+  const theme = await prisma.userTheme.findUnique({
+    where: { id: themeId },
+    select: { id: true, name: true, colors: true, isPublic: true, createdAt: true },
+  });
   return NextResponse.json({ theme });
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ themeId: string }> }) {
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ themeId: string }> },
+) {
   const auth = await requireApprovedUser(request);
   if (auth.response) return auth.response;
 

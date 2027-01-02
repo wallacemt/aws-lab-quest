@@ -9,9 +9,27 @@ versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+---
+
+## [2.10.0] — 2027-01-02
+
 ### Adicionado
 
 - Oficina dos Labs: 10 labs práticos da AWS, separados por dificuldade e certificação, com diagrama de arquitetura, passo a passo no console e na CLI e progresso salvo. O lab de alerta de gastos é obrigatório e libera os demais ([#162](https://github.com/wallacemt/aws-lab-quest/issues/162)).
+- Gestão de labs no painel administrativo, geração por IA (sempre como rascunho) e ferramentas no MCP ([#180](https://github.com/wallacemt/aws-lab-quest/issues/180)).
+- Botão de novidades no topo, com indicador de não lido e e-mail opcional a cada versão.
+- Pausa entre certificações: a tela inicial deixa de cobrar estudo e os lembretes param até você voltar.
+- Cenário de noite com arte própria em cada modo e na praça.
+
+### Alterado
+
+- O fundo personalizado deu lugar a um cenário único de dia e noite; a personalização de cores continua.
+- Nova imagem padrão de perfil.
+- O Quiz Diário passa a contar para a sequência de estudo.
+
+### Corrigido
+
+- Foto de perfil descentralizada no cabeçalho.
 
 ---
 

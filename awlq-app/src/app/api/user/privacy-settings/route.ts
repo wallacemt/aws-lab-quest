@@ -10,7 +10,11 @@ type PrivacySettingsBody = {
   notifyProductUpdateEmails?: boolean;
 };
 
-const EMAIL_PREF_KEYS = ["notifyFlashcardEmails", "notifyEngagementEmails", "notifyProductUpdateEmails"] as const;
+const EMAIL_PREF_KEYS = [
+  "notifyFlashcardEmails",
+  "notifyEngagementEmails",
+  "notifyProductUpdateEmails",
+] as const;
 
 export async function PATCH(request: NextRequest) {
   const auth = await requireApprovedUser(request);
@@ -51,4 +55,14 @@ export async function PATCH(request: NextRequest) {
   }
 
   return NextResponse.json({ ok: true });
+}
+
+export async function GET(request: NextRequest) {
+  const auth = await requireApprovedUser(request);
+  if (auth.response) return auth.response;
+  const user = await prisma.user.findUnique({
+    where: { id: auth.user.id },
+    select: { notifyProductUpdateEmails: true },
+  });
+  return NextResponse.json({ notifyProductUpdateEmails: user?.notifyProductUpdateEmails ?? false });
 }

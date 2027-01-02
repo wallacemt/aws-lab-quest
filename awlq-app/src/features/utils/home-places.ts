@@ -113,8 +113,9 @@ export function pickNextSteps(state: {
   streak: { streakDays: number; studiedToday: boolean } | null;
   enabled: string[];
   highlighted: string[];
+  studyPaused?: boolean;
 }): NextStep[] {
-  const { quizAvailable, flashcardsDue, streak, enabled, highlighted } = state;
+  const { quizAvailable, flashcardsDue, streak, enabled, highlighted, studyPaused = false } = state;
   const steps = new Map<string, string>();
   const add = (id: string, reason: string) => {
     if (enabled.includes(id) && !steps.has(id)) steps.set(id, reason);
@@ -122,6 +123,10 @@ export function pickNextSteps(state: {
 
   if (quizAvailable)
     steps.set("quiz-diario", "Responda antes da meia-noite para ganhar o XP de hoje.");
+  if (studyPaused)
+    return [...steps]
+      .slice(0, 1)
+      .map(([id, reason]) => ({ id, reason, title: MODES.get(id)?.title ?? id }));
   if (flashcardsDue > 0) {
     add(
       "flashcards",
